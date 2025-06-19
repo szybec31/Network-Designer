@@ -1,0 +1,7 @@
+Django
+djangorestframework
+djangorestframework-simplejwt
+django-cors-headers
+mysqlclient==2.2.7
+python-dotenv==1.0.1
+pip~=25.1

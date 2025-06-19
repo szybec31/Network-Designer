@@ -1,0 +1,57 @@
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import PermissionsMixin
+from django.db import models
+from django.utils.timezone import now
+# Create your models here.
+
+# Model Admina
+class CustomUserManager(BaseUserManager):
+    def create_user(self, login, password=None, **extra_fields):  # Tworzenie nowego użytkownika
+        if not login:  # Sprawdzanie, czy podano login
+            raise ValueError('The Username field must be set')
+
+        # Ustawienie domyślnych wartości dla opcjonalnych pól
+        extra_fields.setdefault('is_superuser', 0)
+        extra_fields.setdefault('last_login', now())
+        extra_fields.setdefault('date_joined', now())
+        extra_fields.setdefault('code_count', 3)
+        user = self.model(login=login, **extra_fields)  # Tworzenie instancji modelu użytkownika
+        user.set_password(password)  # Haszowanie hasła
+        user.save(using=self._db)  # Zapis użytkownika w bazie danych
+        return user
+
+# model Usera
+class UserModel(AbstractBaseUser, PermissionsMixin):
+
+    id = models.BigAutoField(primary_key=True, db_column='id')
+    login = models.CharField(max_length=150,unique=True, db_column='login')
+    email = models.EmailField(unique=True, db_column='email')
+    code_count = models.IntegerField(default=3, db_column='code_count')
+
+    is_superuser = models.IntegerField(default=0,db_column='is_superuser')
+    is_staff = models.IntegerField(default=0,db_column='is_staff')
+    is_active = models.IntegerField(default=1,db_column='is_active')
+    last_login = models.DateTimeField(db_column='last_login', default=now)
+    date_joined = models.DateTimeField(db_column='date_joined', default=now)
+
+    objects = CustomUserManager()
+
+    REQUIRED_FIELDS = []
+    USERNAME_FIELD = "login"
+
+    class Meta:
+        db_table = "users"
+
+    def __str__(self):
+        return self.login
+
+class Projects(models.Model):
+    project_id = models.BigAutoField(primary_key=True, db_column='project_id')
+    user = models.ForeignKey(UserModel, on_delete=models.CASCADE, related_name="projects", db_column="owner_id")
+    title = models.CharField(max_length=30, db_column='title')
+    description = models.CharField(max_length=200, db_column='description')
+    date_created = models.DateTimeField(db_column='date_created', default=now)
+    last_visited = models.DateTimeField(db_column='last_visited', default=now)
+
+    class Meta:
+        db_table = "projects"
