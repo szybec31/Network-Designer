@@ -16,14 +16,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from api.views import Registration
+from api.views import Registration, ActivateAccount
 from api.views import User_Info
 from api.views import CustomTokenObtainPairView
 from api.views import ConfirmCode
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/users/', Registration.as_view(), name='create-user'),
     path('api/users_info/', User_Info.as_view(), name='user-info'),
     path('api/login/', CustomTokenObtainPairView.as_view(), name='user-info'),
-    path('api/code/', ConfirmCode.as_view(), name='user-info')
+    path('api/code/', ConfirmCode.as_view(), name='user-info'),
+    path('activate/<int:uid>/<str:token>/', ActivateAccount.as_view(), name='activate'),
 ]

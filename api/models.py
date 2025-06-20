@@ -25,12 +25,12 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
 
     id = models.BigAutoField(primary_key=True, db_column='id')
     login = models.CharField(max_length=150,unique=True, db_column='login')
-    email = models.EmailField(unique=True, db_column='email')
+    email = models.EmailField(db_column='email')
     code_count = models.IntegerField(default=3, db_column='code_count')
 
     is_superuser = models.IntegerField(default=0,db_column='is_superuser')
     is_staff = models.IntegerField(default=0,db_column='is_staff')
-    is_active = models.IntegerField(default=1,db_column='is_active')
+    is_active = models.BooleanField(default=False,db_column='is_active')
     last_login = models.DateTimeField(db_column='last_login', default=now)
     date_joined = models.DateTimeField(db_column='date_joined', default=now)
 
