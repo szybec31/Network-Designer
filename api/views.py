@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.middleware import get_user
+from django.contrib.auth.tokens import default_token_generator
 from django.shortcuts import render
 from django.views.static import serve
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -8,9 +9,12 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.utils.timezone import now
+from api.models import UserModel
 from api.serializers import UserSerializer, User_InfoSerializer
 from django.core.cache import cache
-from generator import generate_verify_code
+#from generator import generate_verify_code
+from rest_framework import status
+from .mail import ConfirmCode, activate_account
 
 # Create your views here.
 
@@ -21,8 +25,31 @@ class Registration(APIView):
         serializer = UserSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
-            return Response("Utworzono użytkownika")
-        return Response("Błąd w tworzeniu użytkownika")
+            user.is_active = False
+            user.save()
+
+            token = default_token_generator.make_token(user)
+            uid = user.pk
+            activation_link = f"http://localhost:8000/activate/{uid}/{token}/"
+            activate_account(user.email,activation_link)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class ActivateAccount(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, uid, token):
+        try:
+            user = UserModel.objects.get(pk=uid)
+        except UserModel.DoesNotExist:
+            return render(request, 'activation_failed.html')
+
+        if default_token_generator.check_token(user, token):
+            user.is_active = True
+            user.save()
+            return render(request, 'activation_success.html')
+        else:
+            return render(request, 'activation_failed.html')
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
