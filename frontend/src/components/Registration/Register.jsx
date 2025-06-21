@@ -21,7 +21,7 @@ const Register = () => {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/users/", {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -35,7 +35,6 @@ const Register = () => {
         login: '',
         password: '',
         email: ''})
-        // ewentualnie wyczyść formę lub przekieruj
       } else {
         alert(data.detail || "Rejestracja nie powiodła się.");
       }
@@ -45,14 +44,14 @@ const Register = () => {
   };
 
   return (
-<div className="register-page">
+<div className="page">
       <header className="header">
         <span className="logo">Network Designer</span>
-        <a href="/" className="back-link">powrót</a>
+        <a href="/" className="back-link">Powrót</a>
       </header>
 
-      <main className="form-wrapper">
-        <form onSubmit={handleSubmit} className="register-form">
+      <main className="main-content">
+        <form onSubmit={handleSubmit} className="main-form">
           <h2>Utwórz nowego użytkownika</h2>
 
           <label>
@@ -93,8 +92,8 @@ const Register = () => {
       </main>
 
       <footer className="footer">
-        <p>2025 Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej</p>
+        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
+        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
       </footer>
     </div>
   );

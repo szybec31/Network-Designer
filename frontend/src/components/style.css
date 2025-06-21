@@ -1,0 +1,87 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: sans-serif;
+  background-color: red;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid #ccc;
+  font-weight: bold;
+  margin-bottom: 30px;
+  background-color: black;
+  color:white
+}
+
+.back-link {
+  text-decoration: none;
+  color: white;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid #ccc;
+  font-weight: bold;
+  margin-bottom: 30px;
+  background-color: black;
+  color:white
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.main-form {
+  padding: 40px;
+  border: 2px solid black;
+  border-radius: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 400px;
+  background-color: white;
+}
+
+.main-form h2 {
+  text-align: center;
+}
+
+.main-form label {
+  display: flex;
+  flex-direction: column;
+  font-weight: bold;
+}
+
+.main-form input {
+  padding: 8px;
+  border: 1px solid black;
+  border-radius: 5px;
+  margin-top: 5px;
+}
+
+.main-form button {
+  padding: 10px;
+  border: 1px solid black;
+  border-radius: 5px;
+  background-color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  border-top: 1px solid #ccc;
+  font-size: 14px;
+  margin-top: 30px;
+  background-color: gray;
+}
