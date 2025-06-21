@@ -20,6 +20,8 @@ from api.views import Registration, ActivateAccount
 from api.views import User_Info
 from api.views import CustomTokenObtainPairView
 from api.views import ConfirmCode
+from api.views import ProjectView
+from api.views import ProjectDetails
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,4 +30,7 @@ urlpatterns = [
     path('api/login/', CustomTokenObtainPairView.as_view(), name='user-info'),
     path('api/code/', ConfirmCode.as_view(), name='user-info'),
     path('activate/<int:uid>/<str:token>/', ActivateAccount.as_view(), name='activate'),
+    path('api/projects/', ProjectView.as_view(), name='projects'),
+    path('api/projects/<int:pk>/', ProjectDetails.as_view(), name="project-detail"),
+
 ]

@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.middleware import get_user
 from django.contrib.auth.tokens import default_token_generator
+from django.core.serializers import serialize
 from django.shortcuts import render
 from django.views.static import serve
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -9,8 +10,10 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.utils.timezone import now
-from api.models import UserModel
-from api.serializers import UserSerializer, User_InfoSerializer
+from urllib3 import request
+
+from api.models import UserModel, Projects
+from api.serializers import UserSerializer, User_InfoSerializer, ProjectSerializer
 from django.core.cache import cache
 #from generator import generate_verify_code
 from rest_framework import status
@@ -18,6 +21,7 @@ from .mail import ConfirmCode, activate_account
 
 # Create your views here.
 
+#Rejestracja nowego użytkownika
 class Registration(APIView):
     permission_classes = [AllowAny]
     def post(self,request):
@@ -27,23 +31,26 @@ class Registration(APIView):
             user = serializer.save()
             user.is_active = False
             user.save()
-
+            # Uwtorzenie liku do aktywacji konta
             token = default_token_generator.make_token(user)
             uid = user.pk
             activation_link = f"http://localhost:8000/activate/{uid}/{token}/"
-            activate_account(user.email,activation_link)
+            activate_account(user.email,activation_link)    # Wysłanie emaila z linkiem
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+# Aktywacja konta użytkownika
 class ActivateAccount(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, uid, token):
+        # Sprawdzenie czy użytkonik istnieje
         try:
             user = UserModel.objects.get(pk=uid)
         except UserModel.DoesNotExist:
             return render(request, 'activation_failed.html')
 
+        # Sprawdzenie tokenu aktywacyjnego i aktywacja konta
         if default_token_generator.check_token(user, token):
             user.is_active = True
             user.save()
@@ -51,12 +58,14 @@ class ActivateAccount(APIView):
         else:
             return render(request, 'activation_failed.html')
 
+# Logowanie
 class CustomTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
         login = request.data.get("login")
         password = request.data.get("password")
         user = get_user_model().objects.filter(login=login).first()
         email = user.email
+        # pierwsze i co trzecie logowanie wysyła kod weryfikacyjny na email
         if user and user.check_password(password):
             if user.code_count != 3:
                 refresh = RefreshToken.for_user(user)
@@ -73,16 +82,17 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                 # new_mail(email,code)               # Tymczasowo wyłączony  !!!!
                 print(email)
                 print(code)
-                return Response("Kod weryfikacyjny wysłany na email")
+                return Response({"requires_2fa": "true"})
         return Response("nieprawidłowy login lub hasło")
 
+# Sprawdzenie poprawności kodu weryfikacyjnego do przypisanego emaila użytkownika
 class ConfirmCode(APIView):
     permission_classes = [AllowAny]
     def post(self,request):
         code = request.data.get("code")
         email = cache.get(f"2fa_code_user_{code}")
         if not email:
-            return Response("Nieprawidłowy kod lub kod wygasł")
+            return Response({"detail": "Nieprawidłowy kod lub kod wygasł"}, status=status.HTTP_400_BAD_REQUEST)
 
         user = get_user_model().objects.get(email=email)
         refresh = RefreshToken.for_user(user)
@@ -96,13 +106,14 @@ class ConfirmCode(APIView):
 
 class User_Info(APIView):
     permission_classes = [IsAuthenticated]
+    # Wyświetlenie informacji o zalogowanym użytkowniku
     def get(self,request):
         id = request.user.id
         user = get_user_model()
         user_info = user.objects.get(id=id)
         serializer = User_InfoSerializer(user_info)
         return Response(serializer.data)
-
+    # Zmiana hasła użytkownika
     def post(self,request):
         user = request.user
         old_password = request.data.get("old_password")
@@ -114,10 +125,46 @@ class User_Info(APIView):
         user.set_password(new_password)
         user.save()
         return Response({"Szczegóły": "Hasło zostało zmienione."})
-
+    # Zmiana emaila użytkownika
     def put(self, request):
         user = request.user
         new_email = request.data.get("new_email")
         user.email = new_email
         user.save()
         return Response("Zmieniono email")
+
+class ProjectView(APIView):
+    permission_classes = [IsAuthenticated]
+    # Wyświetlenie wszystkich projektów użytkownika
+    def get(self,request):
+        projects = Projects.objects.filter(user=request.user).order_by('-date_created')
+        serializer = ProjectSerializer(projects,many=True)
+        return Response(serializer.data)
+
+    # Utworzenie nowego projektu
+    def post(self,request):
+        user = request.user
+        data = request.data
+        data['user'] = user.id
+        data['date_created'] = now()
+        data['last_visited'] = now()
+        serializer = ProjectSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors)
+
+class ProjectDetails(APIView):
+    permission_classes = [IsAuthenticated]
+    def get(self,request,pk):
+        try:
+            project = Projects.objects.get(pk=pk,user=request.user)
+
+            # Zaktualizuj pole `last_visited`
+            project.last_visited = now()
+            project.save(update_fields=["last_visited"])
+            serializer = ProjectSerializer(project)
+            return Response(serializer.data)
+        except Projects.DoesNotExist:
+            return Response({"error":"Projekt nie istnieje"})

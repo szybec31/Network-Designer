@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from .models import UserModel
+from .models import UserModel,Projects
 
 
 # Serializer od użytkownika
@@ -23,3 +23,12 @@ class User_InfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserModel  # Powiązanie z modelem od klienta
         fields = ['login', 'email','last_login','date_joined']
+
+class ProjectSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Projects  # Powiązanie z modelem projekt
+        fields = ['project_id','user', 'title','description','date_created','last_visited']
+        extra_kwargs = {
+            'date_created': {'required': False},
+            'last_visited': {'required': False},
+        }

@@ -25,7 +25,7 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
 
     id = models.BigAutoField(primary_key=True, db_column='id')
     login = models.CharField(max_length=150,unique=True, db_column='login')
-    email = models.EmailField(db_column='email')
+    email = models.EmailField(unique=True,db_column='email')
     code_count = models.IntegerField(default=3, db_column='code_count')
 
     is_superuser = models.IntegerField(default=0,db_column='is_superuser')
@@ -52,6 +52,8 @@ class Projects(models.Model):
     description = models.CharField(max_length=200, db_column='description')
     date_created = models.DateTimeField(db_column='date_created', default=now)
     last_visited = models.DateTimeField(db_column='last_visited', default=now)
+
+    cost_estimate = models.JSONField(null=True, blank=True)
 
     class Meta:
         db_table = "projects"
