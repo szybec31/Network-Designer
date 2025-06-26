@@ -1,0 +1,41 @@
+.ProjectInfo{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 5vh;
+    font-size:30px;
+}
+
+.sub-container {
+  margin:20px;
+  padding:20px;
+  width:200px;
+  box-sizing: border-box;
+  background-color:#b1b1b1;
+  align-items: center;
+  text-align: center;
+  border: 2px solid black;
+  border-radius: 20px;
+  min-height:200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.menuButton {
+  border: 4px solid black;
+  border-radius: 10px;
+  background-color:blue;
+  color:white;
+  min-width:150px;
+  padding:10px;
+  font-weight: bold;
+  font-size:15px;
+  margin-top: auto;
+
+}
+
+.menuButton:hover {
+  background-color: #05eaf2;
+  color:black;
+}

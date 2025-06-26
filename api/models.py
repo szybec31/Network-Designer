@@ -54,6 +54,11 @@ class Projects(models.Model):
     last_visited = models.DateTimeField(db_column='last_visited', default=now)
 
     cost_estimate = models.JSONField(null=True, blank=True)
-
+    vlan = models.JSONField(null=True, blank=True)
+    ipv4 = models.JSONField(null=True, blank=True)
+    devices = models.JSONField(null=True, blank=True)
+    topology = models.JSONField(null=True, blank=True)
+    ai = models.JSONField(null=True, blank=True)
+    security = models.JSONField(null=True, blank=True)
     class Meta:
         db_table = "projects"

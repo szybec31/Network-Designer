@@ -1,0 +1,173 @@
+import React, {useEffect, useState} from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import '../style.css';
+
+const VLAN = () => {
+    const [rows, setRows] = useState ([
+        {id:'', work_group:'',hosts:''}
+        ])
+    const navigate = useNavigate();
+    const { id } = useParams();
+    const [error, setError] = useState(null);
+    const makeNav = (path) => () => navigate(path);
+    const makeNavProject = () => () => navigate(`/project/${id}/`);
+    const handleChange = (index,field,value) => {
+        const newRows = [...rows]
+        newRows[index][field] = value;
+        const id = parseFloat(newRows[index].id);
+        const work_group = parseFloat(newRows[index].work_group);
+        const hosts = parseFloat(newRows[index].hosts);
+        setRows(newRows);
+    };
+    const addRow = () => {
+        setRows([...rows, {id:'', work_group:'',hosts:''}]);
+    };
+
+    const removeRow = () => {
+        if (rows.length > 1) {
+            setRows(rows.slice(0, -1));
+        }
+    };
+    const handleSave = async () => {
+        const token = localStorage.getItem('access');
+        if (!token) {
+          setError('Brak autoryzacji.');
+          return;
+        }
+
+        try {
+          const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({vlan: rows })
+          });
+
+          if (!response.ok) {
+            throw new Error('Błąd zapisu.');
+          }
+
+          alert('Vlan zapisany pomyślnie.');
+        } catch (err) {
+          setError(err.message);
+        }
+    };
+    useEffect(() => {
+        const token = localStorage.getItem("access");
+        if (!token) return;
+
+        const fetchVlans = async () => {
+          try {
+            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`,
+              {
+                method: 'GET',
+                headers: {
+                  Authorization: `Bearer ${token}`
+                }
+              }
+            );
+            if (!res.ok) throw new Error("Nie udało się pobrać danych");
+            const data = await res.json();
+
+            if (data.vlan && Array.isArray(data.vlan)) {
+              setRows(data.vlan);
+            }
+          } catch (err) {
+            setError(err.message);
+          }
+        };
+
+        fetchVlans();
+      }, [id]);
+
+  const downloadCSV = async () => {
+  const token = localStorage.getItem("access");
+
+  try {
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_vlan/`, {
+      headers: {
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error("Nie udało się pobrać pliku CSV");
+    }
+
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vlan_projekt_${id}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert("Błąd podczas pobierania pliku CSV");
+  }
+};
+    return(
+        <div className="page">
+        <header className="header">
+            <span className="logo">Network Designer</span>
+            <button onClick={makeNavProject()} >Cofnij</button>
+        </header>
+
+        <main className="main-content">
+            <div className="container1">
+              <h2>Kosztorys projektu</h2>
+              <table border="1" cellPadding="10">
+                <thead>
+                  <tr>
+                    <th>VLAN ID</th>
+                    <th>Nazwa Grupy Roboczej</th>
+                    <th>Ilość hostów</th>
+                  </tr>
+                </thead>
+                 <tbody>
+                 {rows.map((row, index) => (
+                    <tr key={index}>
+                      <td><input type="number" min="0"
+                        value={row.id}
+                        onKeyDown={(e) => {
+                          if (e.key === '-' || e.key === 'e') {
+                            e.preventDefault();}
+                        }}
+                        onChange={(e) => handleChange(index, 'id', e.target.value)} /></td>
+                      <td><input value={row.work_group} onChange={(e) => handleChange(index, 'work_group', e.target.value)} /></td>
+                      <td><input type="number" min="0"
+                        value={row.hosts}
+                        onKeyDown={(e) => {
+                          if (e.key === '-' || e.key === 'e') {
+                            e.preventDefault();}
+                        }}
+                       onChange={(e) => handleChange(index, 'hosts', e.target.value)} /></td>
+                    </tr>
+                 ))}
+                 </tbody>
+              </table>
+
+               <div style={{ marginTop: '20px' }}>
+                <button onClick={addRow}>➕ Dodaj wiersz</button>
+                <button onClick={removeRow} style={{ marginLeft: '10px' }}>➖ Usuń ostatni</button>
+                <button onClick={handleSave} style={{ marginLeft: '10px' }}>Zapisz</button>
+                <button onClick={downloadCSV}>Pobierz kosztorys CSV</button>
+              </div>
+
+            </div>
+        </main>
+
+        <footer className="footer">
+            <p>Semestr Zimowy 2025/2026 - Network Designer</p>
+            <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+        </footer>
+        </div>
+        )
+    }
+export default VLAN;

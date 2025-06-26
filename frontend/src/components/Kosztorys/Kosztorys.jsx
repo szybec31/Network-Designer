@@ -1,0 +1,187 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import '../style.css';
+
+const CostTable = () => {
+  const [rows, setRows] = useState([
+    { item: '', quantity: '', price: '', total: 0 }
+  ]);
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const [error, setError] = useState(null);
+  const makeNav = (path) => () => navigate(path);
+  const makeNavProject = () => () => navigate(`/project/${id}/`);
+  const handleChange = (index, field, value) => {
+    const newRows = [...rows];
+    newRows[index][field] = value;
+
+    const quantity = parseFloat(newRows[index].quantity);
+    const price = parseFloat(newRows[index].price);
+    newRows[index].total = !isNaN(quantity) && !isNaN(price) ? parseFloat((quantity * price).toFixed(2)) : 0;
+
+    setRows(newRows);
+  };
+
+  const addRow = () => {
+    setRows([...rows, { item: '', quantity: '', price: '', total: 0 }]);
+  };
+
+  const removeRow = () => {
+    if (rows.length > 1) {
+      setRows(rows.slice(0, -1));
+    }
+  };
+
+  const handleSave = async () => {
+    const token = localStorage.getItem('access');
+    if (!token) {
+      setError('Brak autoryzacji.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({cost_estimate: rows })
+      });
+
+      if (!response.ok) {
+        throw new Error('Błąd zapisu.');
+      }
+
+      alert('Kosztorys zapisany pomyślnie.');
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const totalSum = rows.reduce((sum, row) => sum + row.total, 0).toFixed(2);
+
+useEffect(() => {
+    const token = localStorage.getItem("access");
+    if (!token) return;
+
+    const fetchEstimate = async () => {
+      try {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+        if (!res.ok) throw new Error("Nie udało się pobrać danych");
+        const data = await res.json();
+
+        if (data.cost_estimate && Array.isArray(data.cost_estimate)) {
+          setRows(data.cost_estimate);
+        }
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+
+    fetchEstimate();
+  }, [id]);
+
+  const downloadCSV = async () => {
+  const token = localStorage.getItem("access");
+
+  try {
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_cost_estimate/`, {
+      headers: {
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error("Nie udało się pobrać pliku CSV");
+    }
+
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kosztorys_projekt_${id}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert("Błąd podczas pobierania pliku CSV");
+  }
+};
+  return (
+    <div className="page">
+    <header className="header">
+        <span className="logo">Network Designer</span>
+        <button onClick={makeNavProject()} >Cofnij</button>
+    </header>
+
+    <main className="main-content">
+    <div className="container1">
+      <h2>Kosztorys projektu</h2>
+      <table border="1" cellPadding="10">
+        <thead>
+          <tr>
+            <th>Urządzenie / Usługa</th>
+            <th>Ilość [szt.]</th>
+            <th>Cena jedn. [zł]</th>
+            <th>Suma [zł]</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={index}>
+              <td><input value={row.item} onChange={(e) => handleChange(index, 'item', e.target.value)} /></td>
+              <td><input type="number" min="0"
+                value={row.quantity}
+                onKeyDown={(e) => {
+                  if (e.key === '-' || e.key === 'e') {
+                    e.preventDefault();}
+                }}
+                onChange={(e) => handleChange(index, 'quantity', e.target.value)} /></td>
+              <td><input type="number" min="0"
+                value={row.price}
+                onKeyDown={(e) => {
+                  if (e.key === '-' || e.key === 'e') {
+                    e.preventDefault();}
+                }}
+               onChange={(e) => handleChange(index, 'price', e.target.value)} /></td>
+              <td>{row.total}</td>
+            </tr>
+          ))}
+          <tr>
+            <td colSpan="3"><strong>SUMA:</strong></td>
+            <td><strong>{totalSum}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style={{ marginTop: '20px' }}>
+        <button onClick={addRow}>➕ Dodaj wiersz</button>
+        <button onClick={removeRow} style={{ marginLeft: '10px' }}>➖ Usuń ostatni</button>
+        <button onClick={handleSave} style={{ marginLeft: '10px' }}>Zapisz</button>
+        <button onClick={downloadCSV}>Pobierz kosztorys CSV</button>
+      </div>
+
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+    </div>
+    </main>
+    <footer className="footer">
+        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
+        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+    </footer>
+    </div>
+  );
+};
+
+export default CostTable;

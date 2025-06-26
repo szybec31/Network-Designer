@@ -1,0 +1,128 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import './ProjectMenu.css';
+import '../style.css';
+
+const ProjectMenu = () => {
+    const [projects, setProjects] = useState({
+        user: '',
+        title: '',
+        description: '',
+        date_created: '',
+        last_visited: '',
+    });
+    const { id } = useParams();
+    const [error, setError] = useState("");
+    const navigate = useNavigate();
+
+const makeNav = (path) => () => navigate(path);
+const makeNavProject = (path) => () => navigate(`/project/${id}/${path}`);
+    useEffect(() => {
+      const fetchProjetInfo = async () => {
+      const token = localStorage.getItem("access");
+
+      if (!token) {
+        setError("Brak tokenu dostępu. Zaloguj się ponownie.");
+        return;
+      }
+      try {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          }
+        });
+        if (!res.ok) {
+          throw new Error("Błąd podczas pobierania danych użytkownika.");
+        }
+        const data = await res.json();
+        setProjects(data);
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+        fetchProjetInfo();
+    }, []);
+
+const DeleteProject = async (e) => {
+  e.preventDefault();
+  const token = localStorage.getItem("access");
+  try {
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${token}`
+      },
+    });
+    if (res.ok){
+        alert("Usunięto projekt.");
+        navigate("/dashboard");
+    } else {
+        throw new Error("Błąd podczas usuwania projektu");
+    }
+    }
+    catch (err) {
+        setError(err.message);
+      }
+    }
+    return(
+        <div className="page">
+            <header className="header">
+                <span className="logo">Network Designer</span>
+                <button onClick={makeNav("/dashboard")} >Powrót</button>
+            </header>
+                    <div className="ProjectInfo"><strong>{projects.title}</strong></div>
+                    <div className="ProjectInfo">{projects.description}</div>
+            <main className="main-content">
+                <div className="container">
+                    <div className="sub-container">
+                        <p><strong>Schemat Logiczny</strong></p>
+                        <p>Zaprojektuj sieć</p>
+                        <button className="menuButton" onClick={makeNavProject("schemat-logiczny/")} >Utwórz</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>VLANy</strong></p>
+                        <p>Zaprojektuj sieć</p>
+                        <button className="menuButton" onClick={makeNavProject("vlan/")} >Utwórz</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>Adresacja IPv4</strong></p>
+                        <p>Zaprojektuj sieć</p>
+                        <button className="menuButton" onClick={makeNavProject("adresacja-ipv4/")} >Utwórz</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>Asystent AI</strong></p>
+                        <p>Zaprojektuj sieć</p>
+                        <button className="menuButton" onClick={makeNavProject("ai/")} >Rozmawiaj</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>Zagrożenia bezpieczeństwa</strong></p>
+                        <p>Zaprojektuj sieć</p>
+                        <button className="menuButton" onClick={makeNavProject("bezpieczeństwo/")} >Zobacz</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>Inwentaryzacja</strong></p>
+                        <p>Zaprojektuj sieć</p>
+                        <button className="menuButton" onClick={makeNavProject("inwentaryzacja/")} >Utwórz</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>Kosztorys</strong></p>
+                        <p>Zaprojektuj sieć</p>
+                        <button className="menuButton" onClick={makeNavProject("kosztorys/")} >Utwórz</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>Usuń projekt</strong></p>
+                        <p>Usuń cały projekt</p>
+                        <button className="menuButton" onClick={DeleteProject} >Usuń</button>
+                    </div>
+                </div>
+            </main>
+            <footer className="footer">
+                <p>Semestr Zimowy 2025/2026 - Network Designer</p>
+                <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+            </footer>
+        </div>
+        )};
+export default ProjectMenu;

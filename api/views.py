@@ -4,6 +4,8 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.serializers import serialize
 from django.shortcuts import render
 from django.views.static import serve
+from markdown_it.rules_block import table
+from requests import delete
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,13 +13,19 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.utils.timezone import now
 from urllib3 import request
-
+from django.db import IntegrityError
 from api.models import UserModel, Projects
 from api.serializers import UserSerializer, User_InfoSerializer, ProjectSerializer
 from django.core.cache import cache
 #from generator import generate_verify_code
 from rest_framework import status
 from .mail import ConfirmCode, activate_account
+from .models import Projects
+from django.shortcuts import get_object_or_404
+import csv
+from django.http import HttpResponse
+from .Adresacja_IP import generuj_podsieci,  wypisz_tabele, serialize_ipv4_table
+
 
 # Create your views here.
 
@@ -129,10 +137,16 @@ class User_Info(APIView):
     def put(self, request):
         user = request.user
         new_email = request.data.get("new_email")
-        user.email = new_email
-        user.save()
+        if new_email:
+            try:
+                user.email = new_email
+                user.save()
+            except IntegrityError:
+                return Response(
+                    {"error": "Ten adres e-mail jest już zajęty."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
         return Response("Zmieniono email")
-
 class ProjectView(APIView):
     permission_classes = [IsAuthenticated]
     # Wyświetlenie wszystkich projektów użytkownika
@@ -168,3 +182,128 @@ class ProjectDetails(APIView):
             return Response(serializer.data)
         except Projects.DoesNotExist:
             return Response({"error":"Projekt nie istnieje"})
+    def delete(self,request,pk):
+        try:
+            project = Projects.objects.get(pk=pk, user=request.user)
+            project.delete()
+            return Response({"details": "Projekt usunięty"})
+        except Projects.DoesNotExist:
+            return Response({"error":"Projekt nie istnieje"})
+
+class CostEstimateView (APIView):
+    permission_classes = [IsAuthenticated]
+    def patch(self,request,pk):
+        cost_estimate = request.data.get("cost_estimate")
+        project = get_object_or_404(Projects,pk=pk, user=request.user)
+        project.cost_estimate = cost_estimate
+        project.save()
+        return Response({"message": "Kosztorys zapisany."}, status=status.HTTP_200_OK)
+    def get(self,request,pk):
+        project = get_object_or_404(Projects,pk=pk, user=request.user)
+        data = project.cost_estimate
+        return Response({"cost_estimate": data})
+
+
+class ExportCostEstimateCSV(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        cost_estimate = project.cost_estimate or []
+
+        if not cost_estimate:
+            return HttpResponse("Brak danych kosztorysu", content_type="text/plain")
+
+        # Przygotowanie odpowiedzi CSV
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = f'attachment; filename="kosztorys_projekt_{pk}.csv"'
+        response.write('\ufeff')
+
+        writer = csv.writer(response)
+        writer.writerow(['Nazwa', 'Liczba', 'Koszt', 'Total'])
+        for row in cost_estimate:
+            writer.writerow([row.get('item', ''), row.get('quantity', ''), row.get('price', ''), row.get('total', '')])
+
+        return response
+
+class VlanView (APIView):
+    permission_classes = [IsAuthenticated]
+    def patch(self,request,pk):
+        vlan = request.data.get("vlan")
+        project = get_object_or_404(Projects,pk=pk, user=request.user)
+        project.vlan = vlan
+        project.save()
+        return Response({"message": "VLAN zapisany."}, status=status.HTTP_200_OK)
+    def get(self,request,pk):
+        project = get_object_or_404(Projects,pk=pk, user=request.user)
+        data = project.vlan
+        return Response({"vlan": data})
+
+class ExportVlanCSV(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        vlan = project.vlan or []
+
+        if not vlan:
+            return HttpResponse("Brak danych kosztorysu", content_type="text/plain")
+
+        # Przygotowanie odpowiedzi CSV
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = f'attachment; filename="vlan_projekt_{pk}.csv"'
+        response.write('\ufeff')
+
+        writer = csv.writer(response)
+        writer.writerow(['Id', 'Grupa Robocza', 'Ilość hostów'])
+        for row in vlan:
+            writer.writerow([row.get('id', ''), row.get('work_group', ''), row.get('hosts', '')])
+
+        return response
+
+class IPv4View(APIView):
+    permission_classes = [IsAuthenticated]
+    def post(self,request,pk):
+        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        adres_sieci = request.data.get("adres")
+        wektor = request.data.get("wektor")
+        try:
+            tabela = generuj_podsieci(adres_sieci, wektor)
+            wypisz_tabele(tabela)
+            tabela_serialized = serialize_ipv4_table(tabela)
+            project.ipv4 = tabela_serialized
+            project.save()
+            return Response(tabela_serialized)
+        except ValueError as e:
+            print("Błąd:", e)
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def get(self,request,pk):
+        project = get_object_or_404(Projects,pk=pk, user=request.user)
+        data = project.ipv4
+        return Response({"ipv4": data})
+
+class ExportIPv4CSV(APIView):
+    permission_classes = [IsAuthenticated]
+    def get(self,request,pk):
+        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        print(project.ipv4)
+        ipv4 = project.ipv4 or []
+
+        if not ipv4:
+            return HttpResponse("Brak danych adresacji", content_type="text/plain")
+
+        # Przygotowanie odpowiedzi CSV
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = f'attachment; filename="ipv4_projekt_{pk}.csv"'
+        response.write('\ufeff')
+
+        writer = csv.writer(response)
+        writer.writerow(['Numer', 'Hosty', 'Adres sieci', 'Pierwszy host', 'Ostatni host', 'Broadcast', 'Maska', 'Prefiks'])
+        for row in ipv4:
+            writer.writerow([
+            row.get('Numer', ''), row.get('Hosty', ''), row.get('Adres sieci', ''),
+            row.get('Pierwszy host', ''), row.get('Ostatni host', ''), row.get('Broadcast', ''),
+            row.get('Maska', ''), row.get('Prefiks', '')])
+
+        return response

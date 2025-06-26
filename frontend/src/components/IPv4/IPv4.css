@@ -1,0 +1,52 @@
+.main-content{
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+}
+.container2 {
+    width:250px;
+    background-color: lightblue;
+    margin:20px;
+    min-height:800px;
+    border: 1px solid black;
+}
+
+.container3 {
+    display: inline-block;
+    background-color: green;
+    margin: 20px;
+    min-height: 800px;
+    min-width:500px;
+    border: 1px solid black;
+}
+
+.quantity-adres-row {
+    width:50px;
+    margin:10px;
+}
+.adres-row{
+    display:flex;
+}
+
+.ilosc {
+    padding:10px;
+    width:50px;
+}
+
+.adresacja-tabela {
+  width: max-content;
+  border-collapse: collapse;
+  margin: 1rem;
+  background-color: white;
+}
+
+.adresacja-tabela th,
+.adresacja-tabela td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: left;
+}
+
+.adresacja-tabela th {
+  background-color: #f2f2f2;
+}
