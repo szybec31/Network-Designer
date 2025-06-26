@@ -22,15 +22,22 @@ from api.views import CustomTokenObtainPairView
 from api.views import ConfirmCode
 from api.views import ProjectView
 from api.views import ProjectDetails
-
+from api.views import CostEstimateView, ExportCostEstimateCSV
+from api.views import VlanView, ExportVlanCSV
+from api.views import IPv4View, ExportIPv4CSV
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/users/', Registration.as_view(), name='create-user'),
     path('api/users_info/', User_Info.as_view(), name='user-info'),
-    path('api/login/', CustomTokenObtainPairView.as_view(), name='user-info'),
+    path('api/login/', CustomTokenObtainPairView.as_view(), name='user-login'),
     path('api/code/', ConfirmCode.as_view(), name='user-info'),
     path('activate/<int:uid>/<str:token>/', ActivateAccount.as_view(), name='activate'),
     path('api/projects/', ProjectView.as_view(), name='projects'),
     path('api/projects/<int:pk>/', ProjectDetails.as_view(), name="project-detail"),
-
+    path('api/projects/<int:pk>/costs/', CostEstimateView .as_view(), name="project-detail-cost"),
+    path("api/projects/<int:pk>/export_cost_estimate/", ExportCostEstimateCSV.as_view(), name="export-cost-csv"),
+    path('api/projects/<int:pk>/vlan/', VlanView.as_view(), name="project-vlan"),
+    path('api/projects/<int:pk>/export_vlan/', ExportVlanCSV.as_view(), name="project-vlan"),
+    path('api/projects/<int:pk>/ipv4/', IPv4View.as_view(), name="project-ipv4"),
+    path('api/projects/<int:pk>/export_ipv4/', ExportIPv4CSV.as_view(), name="project-ipv4"),
 ]

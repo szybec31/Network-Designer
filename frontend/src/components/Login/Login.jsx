@@ -29,24 +29,31 @@ const Login = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-    const data = await res.json();
 
-    if (!res.ok) {
-       setError(data.detail || "Błąd logowania");
-       return;
-    }if (data.requires_2fa) {
-       // np. serwer mówi, że trzeba przejść do 2FA
-       navigate('/verify', { state: { login: formData.login } });
-    }else {
-       // jeśli wszystko ok, zapisujemy tokeny
-       localStorage.setItem("access", data.access);
-       localStorage.setItem("refresh", data.refresh);
-       navigate('/dashboard'); // lub np. '/projects'
-    }
-    } catch (err) {
-      setError("Błąd połączenia z serwerem");
-    }
-  };
+const data = await res.json();
+  if (data.requires_2fa) {
+    navigate('/verify', { state: { login: formData.login } });
+    return;
+  }
+
+  if (data.detail) {
+    setError(data.detail || "Błąd logowania");
+    alert("błąd");
+    return;
+  }
+
+  if (data.access && data.refresh) {
+    localStorage.setItem("access", data.access);
+    localStorage.setItem("refresh", data.refresh);
+    navigate('/dashboard');
+  } else {
+    setError("Brak tokenów w odpowiedzi");
+    alert("Brak dostępu");
+  }
+} catch (err) {
+  setError("Błąd połączenia z serwerem");
+}
+}
 
   const goToRegister = () => {
     navigate("/register");

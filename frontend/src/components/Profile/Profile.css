@@ -1,0 +1,16 @@
+
+.main-content h2 {
+  text-align: center;
+}
+.email-form{
+  border-top: 1px solid #ccc;
+  padding-top: 1rem;
+  margin-top: 2rem;
+}
+
+.pass-form{
+  border-top: 1px solid #ccc;
+  padding-top: 1rem;
+  margin-top: 2rem;
+}
+

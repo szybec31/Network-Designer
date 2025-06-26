@@ -19,7 +19,7 @@ const Dashboard = () => {
   }
 
   const goToNewProject = () => {
-    navigate("/new");
+    navigate("/new-project");
   }
 
   const goToProjectDetails = (projectId) => {
@@ -35,7 +35,9 @@ const Dashboard = () => {
       }
       try {
         const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/`, {
+          method: "GET",
           headers: {
+            "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
           }
         });
