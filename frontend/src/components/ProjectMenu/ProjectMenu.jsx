@@ -70,13 +70,13 @@ const DeleteProject = async (e) => {
     return(
         <div className="page">
             <header className="header">
-                <span className="logo">Network Designer</span>
+                <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
                 <button onClick={makeNav("/dashboard")} >Powrót</button>
             </header>
                     <div className="ProjectInfo"><strong>{projects.title}</strong></div>
                     <div className="ProjectInfo">{projects.description}</div>
             <main className="main-content">
-                <div className="container">
+                <div className="container-menu">
                     <div className="sub-container">
                         <p><strong>Schemat Logiczny</strong></p>
                         <p>Zaprojektuj sieć</p>

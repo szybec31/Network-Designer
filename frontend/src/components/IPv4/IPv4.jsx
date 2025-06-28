@@ -17,6 +17,10 @@ const Adresacja = () => {
 
     const [liczby, setLiczby] = useState(Array(hosty.length).fill(0));
     const [wynikiAdresacji, setWynikiAdresacji] = useState([]);
+    const [vlanData, setVlanData] = useState([]);
+    const [dodajVLANY, setDodajVLANY] = useState(false);
+
+
 
     const navigate = useNavigate();
     const { id } = useParams();
@@ -30,14 +34,48 @@ const Adresacja = () => {
     setLiczby(nowe);
     };
 
-    const utworzWektor = async  () => {
+    useEffect(() => {
+      const fetchVlans = async () => {
+        try {
+          const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`, {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          if (!res.ok) throw new Error('Nie udało się pobrać VLAN-ów');
+          const data = await res.json();
+          console.log("VLAN data from API:", data);
+          setVlanData(Array.isArray(data.vlan) ? data.vlan : []);
+        } catch (err) {
+          console.error('Błąd pobierania VLAN-ów:', err);
+        }
+      };
+
+  if (token) fetchVlans();
+}, [id, token]);
+
+    const handleSubmit = async (e) => {
+      e.preventDefault(); // ważne, by nie przeładować strony
+
+      if (!data.adres.trim()) {
+        alert("Adres sieci jest wymagany!");
+        return;
+      }
       const wynik = [];
       hosty.forEach((adres, i) => {
         for (let j = 0; j < liczby[i]; j++) {
-          wynik.push(adres);
+          wynik.push({ hosts: adres, vlan: false });
         }
       });
-
+      if (dodajVLANY && Array.isArray(vlanData)) {
+        vlanData.forEach(vlan => {
+          const hostCount = parseInt(vlan.hosts);
+          if (!isNaN(hostCount)) {
+            wynik.push({ hosts: hostCount, vlan: true, work_group: vlan.work_group });
+          }
+        });
+      }
     const nowyObiekt = {
       adres: data.adres,
       wektor: wynik,
@@ -65,6 +103,7 @@ const Adresacja = () => {
   } catch (err) {
     console.error('Błąd zapisu:', err);
     setError('Nie udało się wysłać danych.');
+    alert("Błąd przy podziale adresacji")
   }
 };
   const downloadCSV = async () => {
@@ -129,27 +168,39 @@ useEffect(() => {
     return(
         <div className="page">
         <header className="header">
-            <span className="logo">Network Designer</span>
+            <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
             <button onClick={makeNavProject()} >Cofnij</button>
         </header>
 
         <main className="main-content">
-            <div className="container2">
-                <form>
-                    <label>Adres Sieci</label>
+            <div className="container-create">
+                <form onSubmit={handleSubmit}>
+                    <label className="subtitle">Adres Sieci</label>
                     <input
                         type="text"
+                        className='adres-sieci-input'
                         value={data.adres}
                         placeholder="150.48.128.0/18"
                         onChange={(e) => setdata(prev => ({ ...prev, adres: e.target.value }))}
                         required
                     />
+                  <div className="checkbox-container">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={dodajVLANY}
+                      onChange={(e) => setDodajVLANY(e.target.checked)}
+                    />
+                    Uwzględnij sieci z VLAN-ów
+                  </label>
+                </div>
+                  <label className="subtitle" >Adresy użyteczne / Ilość podsieci</label>
                   {hosty.map((adres, index) => (
-                    <div key={index} className="adres-row">
-                      <div className="ilosc">{adres}</div>
+                    <div key={index} className="row-usable-number">
+                      <div className="usable-addresses">{adres}</div>
                       <input
                         type="number"
-                        className="quantity-adres-row"
+                        className="number-of-networks"
                         min="0"
                         max="10000"
                         value={liczby[index]}
@@ -157,15 +208,16 @@ useEffect(() => {
                       />
                     </div>
                   ))}
-                  <button type="button" className="adres-button" onClick={utworzWektor}>
+                  <button type="submit" className="buttons-vlan">
                     Dokonaj adresacji
                   </button>
                 </form>
             </div>
-            <div className="container3">
-            <button onClick={downloadCSV}>Pobierz adresacje CSV</button>
+            <div className="container-show-ip-table">
+            <h2>Tabela Adresacji IPv4</h2>
+            <button className="buttons-vlan" onClick={downloadCSV}>Pobierz adresacje CSV</button>
             {wynikiAdresacji.length > 0 && (
-            <table className="adresacja-tabela">
+            <table className="table-ip">
               <thead>
                 <tr>
                   <th>Numer</th>
@@ -176,6 +228,7 @@ useEffect(() => {
                   <th>Broadcast</th>
                   <th>Maska</th>
                   <th>Prefiks</th>
+                  <th>VLAN</th>
                 </tr>
               </thead>
               <tbody>
@@ -189,6 +242,7 @@ useEffect(() => {
                     <td>{String(r.Broadcast)}</td>
                     <td>{String(r.Maska)}</td>
                     <td>{r.Prefiks}</td>
+                    <td>{r["VLAN"] || "-"}</td>
                   </tr>
                 ))}
               </tbody>

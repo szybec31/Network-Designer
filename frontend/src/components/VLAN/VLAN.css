@@ -1,0 +1,80 @@
+
+.container-vlan {
+  padding: 40px;
+  border: 2px solid black;
+  border-radius: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 900px;
+  background-color: #a9aaab;
+}
+
+.container-vlan h2 {
+  text-align: center;
+}
+
+.button-row-vlan{
+    display: flex;
+    margin:0 auto;
+}
+
+/* Przycisk */
+.container-vlan button{
+  display: block;
+  margin:10px;
+  justify-content: center;
+  min-width:200px;
+  min-height:40px;
+  font-size:16px;
+  border: 3px solid black;
+  border-radius: 10px;
+  background-color:#2d2d2d;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.container-vlan button:hover{
+  background-color: #444;
+  color: #00d1ff;
+}
+.container-vlan button:active {
+  background-color:#a9aaab;
+  background-color: #555;
+}
+
+
+/* Inputy */
+.container-vlan input {
+  display: block;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  font-size:16px;
+  padding:0;
+  border: none;
+  box-sizing: border-box;
+}
+
+.table-vlan {
+  width: 100%;
+  border-collapse: collapse;
+  border: 3px solid black;
+  margin: 1rem;
+  background-color: white;
+}
+
+.table-vlan th,
+.table-vlan td {
+  height:40px;
+  border: 3px solid black;
+  text-align: center;
+  padding: 0;
+}
+
+.table-vlan th {
+  background-color: #00bcd4;
+  text-align: center;
+  border: 3px solid black;
+}

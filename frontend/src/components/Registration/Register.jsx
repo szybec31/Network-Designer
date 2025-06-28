@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Register.css';
-
+import '../style.css';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -8,7 +9,8 @@ const Register = () => {
     password: '',
     email: '',
   });
-
+  const navigate = useNavigate();
+  const makeNav = (path) => () => navigate(path);
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({
@@ -46,16 +48,16 @@ const Register = () => {
   return (
 <div className="page">
       <header className="header">
-        <span className="logo">Network Designer</span>
-        <a href="/" className="back-link">Powrót</a>
+        <div className="logo" style={{ cursor: 'default' }}>Network Designer</div>
+        <button onClick={makeNav("/login")} >Powrót</button>
       </header>
 
       <main className="main-content">
-        <form onSubmit={handleSubmit} className="main-form">
+          <div className="container-registration">
+        <form onSubmit={handleSubmit} className="form-reg">
           <h2>Utwórz nowego użytkownika</h2>
-
-          <label>
-            Login
+        <div className="div-login-reg">
+          <label>Login</label>
             <input
               type="text"
               name="login"
@@ -63,10 +65,9 @@ const Register = () => {
               onChange={handleChange}
               required
             />
-          </label>
-
-          <label>
-            Hasło
+        </div>
+        <div className="div-password-reg">
+          <label>Hasło</label>
             <input
               type="password"
               name="password"
@@ -74,10 +75,9 @@ const Register = () => {
               onChange={handleChange}
               required
             />
-          </label>
-
-          <label>
-            Email
+        </div>
+        <div className="div-email-reg">
+          <label>Email</label>
             <input
               type="email"
               name="email"
@@ -85,10 +85,10 @@ const Register = () => {
               onChange={handleChange}
               required
             />
-          </label>
-
+        </div>
           <button type="submit">Utwórz użytkownika</button>
         </form>
+        </div>
       </main>
 
       <footer className="footer">

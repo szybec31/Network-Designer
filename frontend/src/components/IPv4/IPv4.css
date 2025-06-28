@@ -1,52 +1,140 @@
 .main-content{
     display: flex;
-    flex-direction: row;
+    justify-content: center; /* Centruje elementy w poziomie */
     align-items: flex-start;
+    gap: 20px; /* Odstęp między kontenerami */
+    padding: 20px;
 }
-.container2 {
-    width:250px;
-    background-color: lightblue;
+
+.container-create {
+    padding:30px;
+    width:300px;
+    align-self: flex-start;
+    background-color: #a9aaab;
     margin:20px;
-    min-height:800px;
+    min-height:500px;
     border: 1px solid black;
+    border-radius: 40px;
+}
+.adres-sieci-input{
+    width:200px;
+    display: block;
+    margin:0 auto;
+    text-align: center;
+    font-size:16px;
+
+}
+.checkbox-container {
+    margin: 10px 0;
+    font-size: 16px;
+    text-align: center;
+}
+.checkbox-container input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+}
+.subtitle {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-top:10px;
+    margin-bottom:10px;
 }
 
-.container3 {
-    display: inline-block;
-    background-color: green;
-    margin: 20px;
-    min-height: 800px;
-    min-width:500px;
-    border: 1px solid black;
-}
-
-.quantity-adres-row {
-    width:50px;
-    margin:10px;
-}
-.adres-row{
+.row-usable-number {
     display:flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.ilosc {
+.number-of-networks {
+    width:60px;
+    margin:10px;
+    text-align: center;
+    font-size:16px;
+}
+
+
+.usable-addresses {
     padding:10px;
-    width:50px;
+    width:100px;
+    margin:10px;
+    height:20px;
+    background-color: white;
+    text-align: center;
+    border: 1px solid black;
 }
 
-.adresacja-tabela {
-  width: max-content;
-  border-collapse: collapse;
-  margin: 1rem;
-  background-color: white;
+/* -------------------------------------- */
+.container-show-ip-table {
+    padding: 30px;
+    display: inline-block;
+    background-color: #a9aaab;
+    margin: 20px;
+    min-height: 500px;
+    min-width:900px;
+    border: 1px solid black;
+    border-radius: 40px;
+}
+.container-show-ip-table h2 {
+  text-align: center;
 }
 
-.adresacja-tabela th,
-.adresacja-tabela td {
-  border: 1px solid #ccc;
-  padding: 8px;
-  text-align: left;
+.table-ip {
+    width: 100%;
+    border-collapse: collapse;
+    border: 3px solid black;
+    margin: 1rem;
+    background-color: white;
 }
 
-.adresacja-tabela th {
-  background-color: #f2f2f2;
+.table-ip th,
+.table-ip td {
+    height:40px;
+    border: 3px solid black;
+    text-align: center;
+}
+
+.table-ip th {
+    background-color: #00bcd4;
+    text-align: center;
+    border: 3px solid black;
+}
+
+
+/* -------------------------------------- */
+/* Przycisk */
+.buttons-vlan {
+  display: block;
+  margin:0 auto;
+  margin-top:20px;
+  justify-content: center;
+  min-width:200px;
+  min-height:40px;
+  font-size:16px;
+  border: 3px solid black;
+  border-radius: 10px;
+  background-color:#2d2d2d;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.buttons-vlan:hover{
+  background-color: #444;
+  color: #00d1ff;
+}
+.buttons-vlan:active {
+  background-color:#a9aaab;
+  background-color: #555;
+}
+
+/* Inputy */
+.adres-sieci-input {
+  min-width:250px;
+  min-height:30px;
+  border: 2px solid black;
+  border-radius: 10px;
+  font-size:16px;
 }

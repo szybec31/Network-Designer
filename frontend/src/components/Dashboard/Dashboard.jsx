@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './Dashboard.css';
 import '../style.css';
+import './Dashboard.css';
+
 
 const Dashboard = () => {
   const [projects, setProjects] = useState([]);
@@ -56,20 +57,21 @@ const Dashboard = () => {
   return (
     <div className="page">
       <header className="header">
-        <span className="logo">Network Designer</span>
+        <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <div className="header_buttons">
         <button onClick={goToProfile}>Profil</button>
-        <button onClick={goToNewProject}>Utwórz nowy projekt</button>
+        <button onClick={goToNewProject}>Nowy projekt</button>
         <button className="logout-button" onClick={handleLogout}>Wyloguj</button>
         </div>
       </header>
+
         <main className="main-content">
-          <div className="projects-container">
-            <h2 className="table-header">Spis Twoich projektów</h2>
+          <div className="container-dashboard">
+            <h2>Spis Twoich projektów</h2>
             {error && <p className="error">{error}</p>}
 
             {projects.length > 0 ? (
-              <table className="projects-table">
+              <table className="table-dashboard">
                 <thead>
                   <tr>
                     <th>Tytuł</th>
@@ -96,6 +98,7 @@ const Dashboard = () => {
             )}
           </div>
         </main>
+
       <footer className="footer">
         <p>Semestr Zimowy 2025/2026 - Network Designer</p>
         <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>

@@ -61,14 +61,16 @@ const data = await res.json();
 return (
     <div className="page">
     <header className="header">
-        <span className="logo">Network Designer</span>
+        <div className="logo" style={{ cursor: 'default' }}>Network Designer</div>
     </header>
 
     <main className="main-content">
-        <form onSubmit={handleSubmit} className="main-form">
+        <div className="container-login">
+        <form onSubmit={handleSubmit} className="form-login">
             <h2>Zaloguj się na stronę</h2>
-            <label>
-                Login:
+            <div className="div-login">
+            <label>Login:</label>
+
                 <input
                   type="text"
                   name="login"
@@ -76,9 +78,9 @@ return (
                   onChange={handleChange}
                   required
                 />
-            </label>
-            <label>
-                Hasło:
+            </div>
+            <div className="div-password">
+            <label>Hasło:</label>
                 <input
                   type="password"
                   name="password"
@@ -87,14 +89,15 @@ return (
                   required
                   autoComplete="current-password"
                 />
-            </label>
+            </div>
             <div className="button-row">
                 <button type="submit">Zaloguj</button>
                 <button onClick={goToRegister}>Rejestracja</button>
             </div>
         </form>
-
+        </div>
     </main>
+
     <footer className="footer">
         <p>Semestr Zimowy 2025/2026 - Network Designer</p>
         <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>

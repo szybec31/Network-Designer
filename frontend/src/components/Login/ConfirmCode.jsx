@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../style.css';
-
+import './ConfirmCode.css';
 const ConfirmCode = () => {
   const [formData, setFormData] = useState({
     code: "",
@@ -44,14 +44,15 @@ const ConfirmCode = () => {
   return (
     <div className="page">
     <header className="header">
-        <span className="logo">Network Designer</span>
+        <div className="logo" style={{ cursor: 'default' }}>Network Designer</div>
     </header>
 
     <main className="main-content">
-        <form onSubmit={handleSubmit} className="main-form">
+        <div className="container-code">
+        <form onSubmit={handleSubmit} className="form-code">
             <h2>Podaj kod weryfikacyjny</h2>
-            <label>
-                Kod:
+            <div className="div-code">
+            <label>Kod:</label>
                 <input
                   type="text"
                   name="code"
@@ -60,10 +61,10 @@ const ConfirmCode = () => {
                   required
                   autoComplete="one-time-code"
                 />
-            </label>
+            </div>
             <button type="submit">potwierdź</button>
         </form>
-
+        </div>
     </main>
     <footer className="footer">
         <p>Semestr Zimowy 2025/2026 - Network Designer</p>
