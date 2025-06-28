@@ -299,11 +299,11 @@ class ExportIPv4CSV(APIView):
         response.write('\ufeff')
 
         writer = csv.writer(response)
-        writer.writerow(['Numer', 'Hosty', 'Adres sieci', 'Pierwszy host', 'Ostatni host', 'Broadcast', 'Maska', 'Prefiks'])
+        writer.writerow(['Numer', 'Hosty', 'Adres sieci', 'Pierwszy host', 'Ostatni host', 'Broadcast', 'Maska', 'Prefiks', 'VLAN'])
         for row in ipv4:
             writer.writerow([
             row.get('Numer', ''), row.get('Hosty', ''), row.get('Adres sieci', ''),
             row.get('Pierwszy host', ''), row.get('Ostatni host', ''), row.get('Broadcast', ''),
-            row.get('Maska', ''), row.get('Prefiks', '')])
+            row.get('Maska', ''), row.get('Prefiks', ''), row.get('VLAN', '')])
 
         return response

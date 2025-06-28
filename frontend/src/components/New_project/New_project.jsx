@@ -50,37 +50,42 @@ const CreateNewProject = async (e) => {
 return (
     <div className="page">
     <header className="header">
-        <span className="logo">Network Designer</span>
+        <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNav("/dashboard")} >Powrót</button>
     </header>
 
     <main className="main-content">
-        <div className="container1">
+        <div className="container-newproject">
             <h2>Utwórz nowy projekt</h2>
-            <form onSubmit={CreateNewProject}>
-            <label>
-                Tytuł projektu:
+            <form className="form-newproject" onSubmit={CreateNewProject}>
+                <div className='div-title'>
+                <label>Tytuł projektu:</label>
                 <input
+                  maxlength="30"
                   type="text"
                   name="title"
                   value={project.title}
                   onChange={handleProjectData}
                   required
                 />
-            </label>
-
-          <label>Opis projektu:</label>
-            <input
-              type="text"
-              name="description"
-              value={project.description}
-              onChange={handleProjectData}
-              required
-            />
+                </div>
+                <div className='div-description'>
+                <label>Opis projektu:</label>
+                <textarea
+                  id="description"
+                  maxlength="300"
+                  className="desc"
+                  name="description"
+                  value={project.description}
+                  onChange={handleProjectData}
+                  required
+                />
+                </div>
             <button type="submit">Utwórz</button>
             </form>
         </div>
     </main>
+
     <footer className="footer">
         <p>Semestr Zimowy 2025/2026 - Network Designer</p>
         <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>

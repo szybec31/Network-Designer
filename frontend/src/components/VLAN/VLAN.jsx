@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import '../style.css';
+import './VLAN.css';
 
 const VLAN = () => {
     const [rows, setRows] = useState ([
@@ -115,14 +116,14 @@ const VLAN = () => {
     return(
         <div className="page">
         <header className="header">
-            <span className="logo">Network Designer</span>
+            <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
             <button onClick={makeNavProject()} >Cofnij</button>
         </header>
 
         <main className="main-content">
-            <div className="container1">
+            <div className="container-vlan">
               <h2>Kosztorys projektu</h2>
-              <table border="1" cellPadding="10">
+              <table className="table-vlan" border="1" cellPadding="10">
                 <thead>
                   <tr>
                     <th>VLAN ID</th>
@@ -153,10 +154,10 @@ const VLAN = () => {
                  </tbody>
               </table>
 
-               <div style={{ marginTop: '20px' }}>
+               <div className="button-row-vlan">
                 <button onClick={addRow}>➕ Dodaj wiersz</button>
-                <button onClick={removeRow} style={{ marginLeft: '10px' }}>➖ Usuń ostatni</button>
-                <button onClick={handleSave} style={{ marginLeft: '10px' }}>Zapisz</button>
+                <button onClick={removeRow}>➖ Usuń ostatni</button>
+                <button onClick={handleSave}>Zapisz</button>
                 <button onClick={downloadCSV}>Pobierz kosztorys CSV</button>
               </div>
 

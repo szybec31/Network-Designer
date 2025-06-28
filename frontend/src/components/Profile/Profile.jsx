@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './Profile.css';
 import '../style.css';
+import './Profile.css';
 
 const Profile = () => {
   const [user, setUser] = useState([]);
@@ -129,12 +129,12 @@ const changePassword = async (e) => {
 return (
     <div className="page">
     <header className="header">
-        <span className="logo">Network Designer</span>
+        <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNav("/dashboard")} >Powrót</button>
     </header>
 
     <main className="main-content">
-        <div className="container1">
+        <div className="profile-container">
         <h2>Profil użytkownika</h2>
         <label><strong>Login: </strong>{user.login}</label>
         <label><strong>Email: </strong>{user.email}</label>

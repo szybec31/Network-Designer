@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import '../style.css';
-
+import './Kosztorys.css';
 const CostTable = () => {
   const [rows, setRows] = useState([
     { item: '', quantity: '', price: '', total: 0 }
@@ -122,20 +122,20 @@ useEffect(() => {
   return (
     <div className="page">
     <header className="header">
-        <span className="logo">Network Designer</span>
+        <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNavProject()} >Cofnij</button>
     </header>
 
     <main className="main-content">
-    <div className="container1">
+    <div className="container-cost">
       <h2>Kosztorys projektu</h2>
-      <table border="1" cellPadding="10">
+      <table className='table-cost' border="1" cellPadding="10">
         <thead>
           <tr>
-            <th>Urządzenie / Usługa</th>
-            <th>Ilość [szt.]</th>
-            <th>Cena jedn. [zł]</th>
-            <th>Suma [zł]</th>
+            <th className="device">Urządzenie / Usługa</th>
+            <th className="quantity">Ilość [szt.] / Długość [m]</th>
+            <th className="cost">Cena jednostkowa / za metr [zł]</th>
+            <th className="total">Suma [zł]</th>
           </tr>
         </thead>
         <tbody>
@@ -166,10 +166,10 @@ useEffect(() => {
         </tbody>
       </table>
 
-      <div style={{ marginTop: '20px' }}>
+      <div className="button-row-cost">
         <button onClick={addRow}>➕ Dodaj wiersz</button>
-        <button onClick={removeRow} style={{ marginLeft: '10px' }}>➖ Usuń ostatni</button>
-        <button onClick={handleSave} style={{ marginLeft: '10px' }}>Zapisz</button>
+        <button onClick={removeRow}>➖ Usuń ostatni</button>
+        <button onClick={handleSave}>Zapisz</button>
         <button onClick={downloadCSV}>Pobierz kosztorys CSV</button>
       </div>
 

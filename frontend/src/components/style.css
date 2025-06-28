@@ -3,67 +3,52 @@
   flex-direction: column;
   min-height: 100vh;
   font-family: sans-serif;
-  background-color: red;
+  background-color: #121212;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
-  padding: 20px;
   border-bottom: 1px solid #ccc;
+  padding: 10px;
   font-weight: bold;
   margin-bottom: 30px;
-  background-color: black;
-  color:white
+  background-color: #1f1f1f;
+  min-height:50px;
+  color:#e0e0e0;
 }
 
-.back-link {
-  text-decoration: none;
-  color: white;
+.logo{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size:25px;
+  min-height:50px;
+  min-width:200px;
+  cursor:pointer;
+}
+
+.header button{
+  width:130px;
+  font-size:16px;
+  font-weight: bold;
+  border: 2px solid black;
+  color:black;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: #00bcd4;
+}
+
+.header button:hover {
+  background-color: #008ba3;
+  color:white;
 }
 
 .main-content {
-  flex: 1;
-  align-items: stretch;
-  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: auto;
-}
-
-.main-form {
-  padding: 40px;
-  border: 2px solid black;
-  border-radius: 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 400px;
-  background-color: white;
-}
-
-.main-form h2 {
-  text-align: center;
-}
-
-.main-form label {
-  display: flex;
-  flex-direction: column;
-  font-weight: bold;
-}
-
-.main-form input {
-  padding: 8px;
-  border: 1px solid black;
-  border-radius: 5px;
-  margin-top: 5px;
-}
-
-.main-form button {
-  padding: 10px;
-  border: 1px solid black;
-  border-radius: 5px;
-  background-color: white;
-  cursor: pointer;
-  font-weight: bold;
 }
 
 .footer {
@@ -72,31 +57,8 @@
   border-top: 1px solid #ccc;
   font-size: 14px;
   margin-top: 30px;
-  background-color: gray;
+  background-color: #1f1f1f;
+  font-size:14px;
+  color:#e0e0e0;
 }
 
-.container {
-  padding-top:60px;
-  padding-bottom:60px;
-  border: 2px solid black;
-  border-radius: 40px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  background-color:white;
-}
-
-.container1 {
-  padding: 40px;
-  border: 2px solid black;
-  border-radius: 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 900px;
-  background-color: white;
-}

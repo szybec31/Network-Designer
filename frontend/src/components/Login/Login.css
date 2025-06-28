@@ -1,11 +1,66 @@
+/* Główny kontener - szary */
+.container-login {
+  padding: 20px;
+  border: 2px solid black;
+  border-radius: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  background-color:#a9aaab;
+  font-size:16px;
 
+}
+/* label ligin i hasło */
+.container-login label {
+  padding-right:20px;
+}
+
+/* Inputy */
+.container-login input {
+  min-width:300px;
+  min-height:30px;
+  border: 2px solid black;
+  border-radius: 10px;
+  font-size:16px;
+}
+
+/* Label + input */
+.div-login{
+padding:10px;
+}
+
+.div-password{
+padding:10px;
+}
+
+/* Przyciski zaloguj i rejestracja */
 .button-row{
   display: flex;
   gap: 10px;
   margin-top: 10px;
   justify-content: center;
 }
-
-.main-form button{
+/* Przyciski */
+.form-login button{
   min-width:200px;
+  min-height:40px;
+  font-size:16px;
+  border: 3px solid black;
+  border-radius: 40px;
+  background-color:#2d2d2d;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.form-login button:hover{
+  background-color: #444;
+  color: #00d1ff;
+}
+.form-login button:active {
+  background-color:#a9aaab;
+  background-color: #555;
 }
