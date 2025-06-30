@@ -43,25 +43,6 @@
   background-color: #555;
 }
 
-
-.table-dashboard {
-  width: 100%;
-  border-collapse: collapse;
-  border: 3px solid black;
-  margin: 1rem;
-  background-color: white;
-}
-
-.table-dashboard th,
 .table-dashboard td {
-  height:40px;
-  border: 2px solid black;
-  text-align: center;
-  padding: 0;
-}
-
-.table-dashboard th {
-  background-color: #00bcd4;
-  text-align: center;
-  border: 3px solid black;
+    padding:0;
 }

@@ -217,7 +217,7 @@ useEffect(() => {
             <h2>Tabela Adresacji IPv4</h2>
             <button className="buttons-vlan" onClick={downloadCSV}>Pobierz adresacje CSV</button>
             {wynikiAdresacji.length > 0 && (
-            <table className="table-ip">
+            <table className="table">
               <thead>
                 <tr>
                   <th>Numer</th>
