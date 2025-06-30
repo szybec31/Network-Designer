@@ -80,7 +80,7 @@ const DeleteProject = async (e) => {
                     <div className="sub-container">
                         <p><strong>Schemat Logiczny</strong></p>
                         <p>Zaprojektuj sieć</p>
-                        <button className="menuButton" onClick={makeNavProject("schemat-logiczny/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("logical-diagram/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>VLANy</strong></p>
@@ -90,7 +90,7 @@ const DeleteProject = async (e) => {
                     <div className="sub-container">
                         <p><strong>Adresacja IPv4</strong></p>
                         <p>Zaprojektuj sieć</p>
-                        <button className="menuButton" onClick={makeNavProject("adresacja-ipv4/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("ipv4-addressing/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Asystent AI</strong></p>
@@ -100,17 +100,22 @@ const DeleteProject = async (e) => {
                     <div className="sub-container">
                         <p><strong>Zagrożenia bezpieczeństwa</strong></p>
                         <p>Zaprojektuj sieć</p>
-                        <button className="menuButton" onClick={makeNavProject("bezpieczeństwo/")} >Zobacz</button>
+                        <button className="menuButton" onClick={makeNavProject("security/")} >Zobacz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Inwentaryzacja</strong></p>
                         <p>Zaprojektuj sieć</p>
-                        <button className="menuButton" onClick={makeNavProject("inwentaryzacja/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("inventory/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Kosztorys</strong></p>
                         <p>Zaprojektuj sieć</p>
-                        <button className="menuButton" onClick={makeNavProject("kosztorys/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("cost/")} >Utwórz</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>Tytuł i opis projektu</strong></p>
+                        <p>taa</p>
+                        <button className="menuButton" onClick={makeNavProject("modification/")} >Zmień</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Usuń projekt</strong></p>

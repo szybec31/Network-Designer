@@ -7,9 +7,13 @@ import Dashboard from './components/Dashboard/Dashboard';
 import Profile from './components/Profile/Profile';
 import NewProject from './components/New_project/New_project';
 import ProjectMenu from './components/ProjectMenu/ProjectMenu';
-import CostTable from './components/Kosztorys/Kosztorys';
+import CostTable from './components/Cost/Cost';
 import VLAN from './components/VLAN/VLAN';
 import Adresacja from './components/IPv4/IPv4';
+import Mod from './components/Modification/Mod';
+import Diagram from './components/Diagram/Diagram';
+
+
 function App() {
   return (
     <BrowserRouter>
@@ -22,9 +26,12 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/new-project" element={<NewProject />} />
         <Route path="/project/:id/" element={<ProjectMenu />} />
-        <Route path="/project/:id/kosztorys" element={<CostTable />} />
+        <Route path="/project/:id/cost" element={<CostTable />} />
         <Route path="/project/:id/vlan" element={<VLAN />} />
-        <Route path="/project/:id/adresacja-ipv4" element={<Adresacja />} />
+        <Route path="/project/:id/ipv4-addressing" element={<Adresacja />} />
+        <Route path="/project/:id/modification" element={<Mod />} />
+        <Route path="/project/:id/logical-diagram" element={<Diagram />} />
+
       </Routes>
     </BrowserRouter>
   );

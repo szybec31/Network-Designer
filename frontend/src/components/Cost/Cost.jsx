@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import '../style.css';
-import './Kosztorys.css';
+import './Cost.css';
+
+
 const CostTable = () => {
   const [rows, setRows] = useState([
     { item: '', quantity: '', price: '', total: 0 }
@@ -129,7 +131,7 @@ useEffect(() => {
     <main className="main-content">
     <div className="container-cost">
       <h2>Kosztorys projektu</h2>
-      <table className='table-cost' border="1" cellPadding="10">
+      <table className='table' border="1" cellPadding="10">
         <thead>
           <tr>
             <th className="device">Urządzenie / Usługa</th>

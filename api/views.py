@@ -169,6 +169,18 @@ class ProjectView(APIView):
         else:
             return Response(serializer.errors)
 
+    def put(self, request,pk):
+        try:
+            title = request.data.get("title")
+            description = request.data.get("description")
+            project = Projects.objects.get(pk=pk, user=request.user)
+            project.title = title
+            project.description = description
+            project.save()
+            return Response({"details": "Projekt zmodyfikowany"})
+        except Projects.DoesNotExist:
+            return Response({"error":"Projekt nie istnieje"})
+
 class ProjectDetails(APIView):
     permission_classes = [IsAuthenticated]
     def get(self,request,pk):
@@ -198,6 +210,7 @@ class CostEstimateView (APIView):
         project.cost_estimate = cost_estimate
         project.save()
         return Response({"message": "Kosztorys zapisany."}, status=status.HTTP_200_OK)
+
     def get(self,request,pk):
         project = get_object_or_404(Projects,pk=pk, user=request.user)
         data = project.cost_estimate

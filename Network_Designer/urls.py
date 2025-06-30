@@ -40,4 +40,5 @@ urlpatterns = [
     path('api/projects/<int:pk>/export_vlan/', ExportVlanCSV.as_view(), name="project-vlan"),
     path('api/projects/<int:pk>/ipv4/', IPv4View.as_view(), name="project-ipv4"),
     path('api/projects/<int:pk>/export_ipv4/', ExportIPv4CSV.as_view(), name="project-ipv4"),
+    path('api/projects/<int:pk>/modify/', ProjectView.as_view(), name="project-modify"),
 ]

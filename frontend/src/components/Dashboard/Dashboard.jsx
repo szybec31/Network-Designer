@@ -71,7 +71,7 @@ const Dashboard = () => {
             {error && <p className="error">{error}</p>}
 
             {projects.length > 0 ? (
-              <table className="table-dashboard">
+              <table className="table table-dashboard">
                 <thead>
                   <tr>
                     <th>Tytuł</th>
