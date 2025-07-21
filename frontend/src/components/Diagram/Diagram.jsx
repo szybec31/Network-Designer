@@ -7,7 +7,7 @@ import { Stage, Layer, Image as KonvaImage, Text, Line, Rect } from "react-konva
 import '../style.css';
 import './Diagram.css';
 
-const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick }) => (
+const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) => (
   <>
     <KonvaImage
       x={x}
@@ -16,6 +16,7 @@ const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick }) => (
       height={64}
       image={img}
       draggable
+      onClick={onClick}
       onDragMove={onDragMove}
       dragBoundFunc={(pos) => {
         const maxX = 1000 - 64;
@@ -82,11 +83,50 @@ const Diagram = () => {
   const [editingDevice, setEditingDevice] = useState(null);
 
 
+
+  const [linkType, setLinkType] = useState(null); // 'copper', 'fiber', 'vpn', 'wifi', itp.
+  const [selectedDeviceId, setSelectedDeviceId] = useState(null);
+  const [connections, setConnections] = useState([]);
+  const cableIcons = {
+      copper: "/icons/copper.png",
+      fiber: "/icons/fiber.png",
+      vpn: "/icons/vpn.png",
+      wifi: "/icons/wifi.png",
+  };
+
+const getLinkIndex = (fromId, toId, allConnections, currentIndex) => {
+  const sameLinks = allConnections.filter(
+    (conn) =>
+      (conn.fromId === fromId && conn.toId === toId) ||
+      (conn.fromId === toId && conn.toId === fromId)
+  );
+
+  const indexInSame = sameLinks.findIndex(
+    (conn) => conn === allConnections[currentIndex]
+  );
+
+  return indexInSame;
+};
+
+const handleDeviceClick = (clickedId) => {
+  if (!linkType) return;
+
+  if (selectedDeviceId === null) {
+    setSelectedDeviceId(clickedId);
+  } else if (selectedDeviceId !== clickedId) {
+    setConnections((prev) => [
+      ...prev,
+      { fromId: selectedDeviceId, toId: clickedId, type: linkType }
+    ]);
+    setSelectedDeviceId(null);
+  }
+};
+
     useEffect(() => {
         setDeviceTypes({
           Router: { name: 'Router', image: routerImg },
-          Switch: { name: 'Switch', image: switchImg },
-          Switch3: { name: 'Switch', image: switch3Img },
+          Switch: { name: 'Switch L2', image: switchImg },
+          Switch3: { name: 'Switch L3', image: switch3Img },
           Firewall: { name: 'Firewall', image: firewallImg },
           PC: { name: 'PC', image: pcImg },
 
@@ -94,9 +134,9 @@ const Diagram = () => {
           AP: { name: 'AP', image: APImg },
           IPS: { name: 'IPS/IDS', image: ipsImg },
           Server: { name: 'Serwer', image: serwerImg },
-          Printer: { name: 'Printer', image: printerImg },
+          Printer: { name: 'Drukarka', image: printerImg },
           VoIP: { name: 'VoIP', image: voipImg },
-          Cloud: { name: 'Cloud', image: cloudImg },
+          Cloud: { name: 'Chmura', image: cloudImg },
           });
         }, [routerImg, switchImg, switch3Img, firewallImg, pcImg, laptopImg, APImg, ipsImg, serwerImg, printerImg, voipImg, cloudImg]);
 
@@ -163,7 +203,6 @@ const Diagram = () => {
 
             <main className="main-content">
                 <div className="container-devices">
-
                 {Object.entries(deviceTypes).map(([type, { name, image }]) => (
                   <button key={type} className="device-button" onClick={() => addDevice(type)}>
                     {image && <img src={image.src} alt={name} className="device-icon" />}
@@ -192,8 +231,48 @@ const Diagram = () => {
                     )}
 
                 <Stage ref={stageRef} width={1000} height={600} >
+
                       <Layer>
-                      <Rect x={0} y={0} width={1000} height={600} fill="white" />
+                            <Rect x={0} y={0} width={1000} height={600} fill="white" />
+                            {connections.map((conn, i) => {
+                              const from = devices.find(d => d.id === conn.fromId);
+                              const to = devices.find(d => d.id === conn.toId);
+                              if (!from || !to) return null;
+
+                                const styleMap = {
+                                    copper: { color: "black", width: 3 },
+                                    fiber: { color: "gold", width: 3 },
+                                    vpn: { color: "blue", width: 5, },
+                                    wifi: { color: "black", width: 1.5, dash: [10, 5] },
+                                };
+                                 const style = styleMap[conn.type] || { color: "gray", width: 1 };
+                                 const linkIndex = getLinkIndex(conn.fromId, conn.toId, connections, i);
+                                 const offset = 10 * linkIndex;
+                                 const dx = to.x - from.x;
+                                 const dy = to.y - from.y;
+                                 const length = Math.sqrt(dx * dx + dy * dy);
+
+                                 // Wektor prostopadły (unit vector)
+                                 const offsetX = (dy / length) * offset;
+                                 const offsetY = (-dx / length) * offset;
+
+                              return (
+                                <Line
+                                  key={i}
+                                  points={[
+                                      from.x + 32 + offsetX,
+                                      from.y + 32 + offsetY,
+                                      to.x + 32 + offsetX,
+                                      to.y + 32 + offsetY,]}
+                                  stroke={style.color}
+                                  strokeWidth={style.width}
+                                  dash={style.dash}
+                                />
+                              );
+                            })}
+                      </Layer>
+
+                      <Layer>
                         {/* Urządzenia */}
                         {devices.map((d) =>
                           d.img ? (
@@ -206,6 +285,7 @@ const Diagram = () => {
                               img={d.img}
                               onDragMove={(e) => handleDragMove(d.id, e)}
                               onDoubleClick={handleDoubleClick}
+                              onClick={() => handleDeviceClick(d.id)}
                             />
                           ) : null
                         )}
@@ -215,6 +295,23 @@ const Diagram = () => {
                 </div>
 
                 <div className="container-devices">
+
+                    <div className="link-buttons">
+                      <p>Tryb łączenia: {linkType || "brak"}</p>
+                      {["copper", "fiber", "vpn", "wifi"].map((type) => (
+                        <button
+                          key={type}
+                          className={`link-button $linkType === type ? "active-button" : ""}`}
+                          onClick={() => {
+                            setLinkType(linkType === type ? null : type);
+                            setSelectedDeviceId(null);
+                          }}
+                        >
+                          <img className="link-icon" src={cableIcons[type]} />
+                          {type.toUpperCase()}
+                        </button>
+                      ))}
+                    </div>
 
                 </div>
             </main>

@@ -17,9 +17,9 @@ from django.db import IntegrityError
 from api.models import UserModel, Projects
 from api.serializers import UserSerializer, User_InfoSerializer, ProjectSerializer
 from django.core.cache import cache
-#from generator import generate_verify_code
+from .generator import generate_verify_code
 from rest_framework import status
-from .mail import ConfirmCode, activate_account
+from .mail import ConfirmCodeMail, activate_account
 from .models import Projects
 from django.shortcuts import get_object_or_404
 import csv
@@ -85,9 +85,9 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                     "access": str(refresh.access_token),
                 })
             else:
-                code =  "11" #generate_verify_code() # Tymczasowo wyłączony  !!!!
+                code = generate_verify_code() # Tymczasowo wyłączony  !!!!
                 cache.set(f"2fa_code_user_{code}", email, timeout=300)
-                # new_mail(email,code)               # Tymczasowo wyłączony  !!!!
+                ConfirmCodeMail(email,code)               # Tymczasowo wyłączony  !!!!
                 print(email)
                 print(code)
                 return Response({"requires_2fa": "true"})

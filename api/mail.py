@@ -8,7 +8,7 @@ load_dotenv()
 sender_em = os.getenv("sender")
 app_key = os.getenv("app_key")
 
-def ConfirmCode(reciver,code):
+def ConfirmCodeMail(reciver,code):
     print(reciver,code)
     sender_email = sender_em
     app_password = app_key  # Wygenerowane hasło aplikacji
