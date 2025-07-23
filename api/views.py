@@ -85,9 +85,9 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                     "access": str(refresh.access_token),
                 })
             else:
-                code = generate_verify_code() # Tymczasowo wyłączony  !!!!
+                code = 11#generate_verify_code() # Tymczasowo wyłączony  !!!!
                 cache.set(f"2fa_code_user_{code}", email, timeout=300)
-                ConfirmCodeMail(email,code)               # Tymczasowo wyłączony  !!!!
+                #ConfirmCodeMail(email,code)               # Tymczasowo wyłączony  !!!!
                 print(email)
                 print(code)
                 return Response({"requires_2fa": "true"})
