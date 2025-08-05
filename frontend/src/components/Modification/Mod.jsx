@@ -59,7 +59,7 @@ return (
 
     <main className="main-content">
         <div className="container-newproject">
-            <h2>Utwórz nowy projekt</h2>
+            <h2>Zmień dane projektu</h2>
             <form className="form-newproject" onSubmit={CreateNewProject}>
                 <div className='div-title'>
                 <label>Tytuł projektu:</label>
