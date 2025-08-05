@@ -7,14 +7,16 @@ import { Stage, Layer, Image as KonvaImage, Text, Line, Rect } from "react-konva
 import '../style.css';
 import './Diagram.css';
 
-const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) => (
-  <>
+const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) => {
+    const [image] = useImage(img);
+    return(
+    <>
     <KonvaImage
       x={x}
       y={y}
       width={64}
       height={64}
-      image={img}
+      image={image}
       draggable
       onClick={onClick}
       onDragMove={onDragMove}
@@ -38,8 +40,10 @@ const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) =>
       />
   </>
 );
+};
 
 const Diagram = () => {
+  const token = localStorage.getItem("access");
   const navigate = useNavigate();
   const { id } = useParams();
   const [error, setError] = useState(null);
@@ -47,35 +51,21 @@ const Diagram = () => {
   const makeNavProject = () => () => navigate(`/project/${id}/`);
   const stageRef = useRef(null);
 
+const DEVICE_TYPES = {
+  Router: { name: 'Router', image: "/icons/ruter.png" },
+  Switch: { name: 'Switch L2', image: "/icons/switchL2.png" },
+  Switch3: { name: 'Switch L3', image: "/icons/switchL3.png" },
+  Firewall: { name: 'Firewall', image: "/icons/firewall.png" },
+  PC: { name: 'PC', image: "/icons/pc.png" },
+  Laptop: { name: 'Laptop', image: "/icons/laptop.png" },
+  AP: { name: 'AP', image: "/icons/AP.png" },
+  IPS: { name: 'IPS/IDS', image: "/icons/ips.png" },
+  Server: { name: 'Serwer', image: "/icons/serwer.png" },
+  Printer: { name: 'Printer', image: "/icons/printer.png" },
+  VoIP: { name: 'VoIP', image: "/icons/voip.png" },
+  Cloud: { name: 'Cloud', image: "/icons/internet.png" },
+};
 
-  const [routerImg] = useImage("/icons/ruter.png");
-  const [switchImg] = useImage("/icons/switchL2.png");
-  const [switch3Img] = useImage("/icons/switchL3.png");
-  const [firewallImg] = useImage("/icons/firewall.png");
-  const [pcImg] = useImage("/icons/pc.png");
-  const [laptopImg] = useImage("/icons/laptop.png");
-  const [APImg] = useImage("/icons/AP.png");
-  const [ipsImg] = useImage("/icons/ips.png");
-  const [serwerImg] = useImage("/icons/serwer.png");
-  const [printerImg] = useImage("/icons/printer.png");
-  const [voipImg] = useImage("/icons/voip.png");
-  const [cloudImg] = useImage("/icons/internet.png");
-
-    const DEVICE_TYPES = {
-      Router: { name: 'Router', image: routerImg },
-      Switch: { name: 'Switch', image: switchImg },
-      Switch3: { name: 'Switch', image: switch3Img },
-      Firewall: { name: 'Firewall', image: firewallImg },
-      PC: { name: 'PC', image: pcImg },
-
-      Laptop: { name: 'Laptop', image: laptopImg },
-      AP: { name: 'AP', image: APImg },
-      IPS: { name: 'IPS/IDS', image: ipsImg },
-      Server: { name: 'Serwer', image: serwerImg },
-      Printer: { name: 'Printer', image: printerImg },
-      VoIP: { name: 'VoIP', image: voipImg },
-      Cloud: { name: 'Cloud', image: cloudImg },
-    };
 
 
   const [devices, setDevices] = useState([]);
@@ -99,6 +89,34 @@ const Diagram = () => {
   const [zones, setZones] = useState([]);
   const pointer = stageRef.current?.getPointerPosition();
   const [editingZone, setEditingZone] = useState(null);
+
+  const [deleteMode, setDeleteMode] = useState(false);
+
+
+useEffect(() => {
+  const fetchDiagram = async () => {
+    try {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      if (!res.ok) throw new Error("Nie udało się pobrać danych");
+      const data = await res.json();
+
+      setDevices(data.devices || []);
+      setConnections(data.connections || []);
+      setZones(data.zones || []);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  fetchDiagram();
+}, [id, token]);
+
+
 
 const getLinkIndex = (fromId, toId, connections, currentIndex) => {
   const relatedLinks = connections
@@ -125,7 +143,7 @@ const handleDeviceClick = (clickedId) => {
     const toId = clickedId;
 
     if (getLinkCount(fromId, toId, connections) >= 3) {
-      alert("Nie można dodać więcej niż 3 połączenia między tymi urządzeniami (łącznie, niezależnie od kierunku).");
+      alert("Nie można dodać więcej niż 3 połączenia między tymi urządzeniami.");
       return;
     }
 
@@ -151,22 +169,8 @@ const handleDeviceClick = (clickedId) => {
     }, [zoneDrawing, zoneStart]);
 
     useEffect(() => {
-        setDeviceTypes({
-          Router: { name: 'Router', image: routerImg },
-          Switch: { name: 'Switch L2', image: switchImg },
-          Switch3: { name: 'Switch L3', image: switch3Img },
-          Firewall: { name: 'Firewall', image: firewallImg },
-          PC: { name: 'PC', image: pcImg },
-
-          Laptop: { name: 'Laptop', image: laptopImg },
-          AP: { name: 'AP', image: APImg },
-          IPS: { name: 'IPS/IDS', image: ipsImg },
-          Server: { name: 'Serwer', image: serwerImg },
-          Printer: { name: 'Drukarka', image: printerImg },
-          VoIP: { name: 'VoIP', image: voipImg },
-          Cloud: { name: 'Chmura', image: cloudImg },
-          });
-    }, [routerImg, switchImg, switch3Img, firewallImg, pcImg, laptopImg, APImg, ipsImg, serwerImg, printerImg, voipImg, cloudImg]);
+      setDeviceTypes(DEVICE_TYPES); // just use static paths
+    }, []);
 
       const handleDragMove = (id, e) => {
         setDevices((prev) =>
@@ -183,8 +187,8 @@ const handleDeviceClick = (clickedId) => {
 
       const newDevice = {
         id: newId,
-        x: 50 + newId * 30,
-        y: 50,
+        x: 500,
+        y: 500,
         name: config.name,
         img: config.image
       };
@@ -222,6 +226,54 @@ const handleDeviceClick = (clickedId) => {
       setEditingDevice(null);
     };
 
+/* Funkcje akcji - projektu */
+
+/* Pobierz obraz - wszystkie warstwy */
+  const handleDownload = () => {
+    const uri = stageRef.current.toDataURL({ pixelRatio: 2 });
+    const link = document.createElement('a');
+    link.download = 'Diagram.png';
+    link.href = uri;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+/* Wyczyść projekt - poza tłem i rozmiarami */
+const handleClear = () => {
+  setDevices([]);
+  setConnections([]);
+  setZones([]);
+  setEditingDevice(null);
+  setEditingZone(null);
+};
+const saveDiagram = async () => {
+  const diagramData = {
+    devices,
+    connections,
+    zones,
+  };
+
+  try {
+    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+      method: "POST",
+      headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(diagramData)
+    });
+
+    if (response.ok) {
+      alert("Schemat zapisany!");
+      console.log("diagramData:", diagramData);
+    } else {
+      alert("Błąd zapisu schematu.");
+    }
+  } catch (error) {
+    console.error("Błąd sieci:", error);
+  }
+};
+
     return(
         <div className="page">
             <header className="header">
@@ -235,7 +287,7 @@ const handleDeviceClick = (clickedId) => {
                 <div className="container-devices">
                 {Object.entries(deviceTypes).map(([type, { name, image }]) => (
                   <button key={type} className="buttons" onClick={() => addDevice(type)}>
-                    {image && <img src={image.src} alt={name} className="device-icon" />}
+                    {image && <img src={image} alt={name} className="device-icon" />}
                     <span>{name}</span>
                   </button>
                 ))}
@@ -344,6 +396,11 @@ const handleDeviceClick = (clickedId) => {
                                   stroke={style.color}
                                   strokeWidth={style.width}
                                   dash={style.dash}
+                                  onClick={() => {
+                                    if (deleteMode) {
+                                      setConnections((prev) => prev.filter((_, index2) => index2 !== i));
+                                    }
+                                  }}
                                 />
                               );
                             })}
@@ -361,6 +418,11 @@ const handleDeviceClick = (clickedId) => {
                             stroke="blue"
                             strokeWidth={2}
                             cornerRadius={4}
+                            onClick={() => {
+                                if (deleteMode) {
+                                setZones((prev) => prev.filter((_, index2) => index2 !== i));
+                                }
+                            }}
                             onDblClick={(e) => {
                             const stage = stageRef.current.getStage();
                             const pointer = stage.getPointerPosition();
@@ -408,7 +470,16 @@ const handleDeviceClick = (clickedId) => {
                               img={d.img}
                               onDragMove={(e) => handleDragMove(d.id, e)}
                               onDoubleClick={handleDoubleClick}
-                              onClick={() => handleDeviceClick(d.id)}
+                              onClick={() => {
+                                if (deleteMode) {
+                                      setDevices((prev) => prev.filter((dev) => dev.id !== d.id));
+                                      setConnections((prev) =>
+                                        prev.filter((c) => c.fromId !== d.id && c.toId !== d.id)
+                                      );
+                                  } else {
+
+                                  handleDeviceClick(d.id);}
+                              }}
                             />
                           ) : null
                         )}
@@ -418,6 +489,15 @@ const handleDeviceClick = (clickedId) => {
                 </div>
 
                 <div className="bar-container">
+                    <h3>Narzędzia akcji</h3>
+                    <div className="container-devices">
+                        <button className="buttons" onClick={handleDownload}>Pobierz schemat</button>
+                        <button className="buttons" onClick={handleClear}>Wyczyść wszystko</button>
+                        <button className="buttons" onClick={() => setDeleteMode(!deleteMode)}>
+                            {deleteMode ? "Wyłącz tryb usuwania" : "Włącz tryb usuwania"}
+                        </button>
+                        <button className="buttons" onClick={saveDiagram}>Zapisz</button>
+                    </div>
                     <h3>Rodzaje połączeń</h3>
                     <p>Tryb łączenia: {linkType || "Nieaktywne"}</p>
 
@@ -439,7 +519,7 @@ const handleDeviceClick = (clickedId) => {
                     <h3>Strefy</h3>
                     <button
                       onClick={() => setZoneDrawing(!zoneDrawing)}
-                      className={zoneDrawing ? "active-button" : ""}
+                      className={`buttons ${zoneDrawing ? "active-button" : ""}`}
                     >
                       {zoneDrawing ? "Zakończ rysowanie strefy" : "Rysuj strefę"}
                     </button>

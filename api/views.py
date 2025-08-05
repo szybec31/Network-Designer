@@ -112,6 +112,7 @@ class ConfirmCode(APIView):
             "access": str(refresh.access_token),
         })
 
+# Dane zalogowanego użytkownika
 class User_Info(APIView):
     permission_classes = [IsAuthenticated]
     # Wyświetlenie informacji o zalogowanym użytkowniku
@@ -147,6 +148,7 @@ class User_Info(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
         return Response("Zmieniono email")
+
 class ProjectView(APIView):
     permission_classes = [IsAuthenticated]
     # Wyświetlenie wszystkich projektów użytkownika
@@ -168,7 +170,7 @@ class ProjectView(APIView):
             return Response(serializer.data)
         else:
             return Response(serializer.errors)
-
+    # Modyfikacja nazwy istniejącego projektu
     def put(self, request,pk):
         try:
             title = request.data.get("title")
@@ -183,6 +185,7 @@ class ProjectView(APIView):
 
 class ProjectDetails(APIView):
     permission_classes = [IsAuthenticated]
+    # Szczegóły projektu
     def get(self,request,pk):
         try:
             project = Projects.objects.get(pk=pk,user=request.user)
@@ -194,6 +197,7 @@ class ProjectDetails(APIView):
             return Response(serializer.data)
         except Projects.DoesNotExist:
             return Response({"error":"Projekt nie istnieje"})
+    # Usunięcie projektu
     def delete(self,request,pk):
         try:
             project = Projects.objects.get(pk=pk, user=request.user)
@@ -202,8 +206,11 @@ class ProjectDetails(APIView):
         except Projects.DoesNotExist:
             return Response({"error":"Projekt nie istnieje"})
 
+# Kosztorys
 class CostEstimateView (APIView):
     permission_classes = [IsAuthenticated]
+
+    # Zapisanie kosztorysu do bazy danych
     def patch(self,request,pk):
         cost_estimate = request.data.get("cost_estimate")
         project = get_object_or_404(Projects,pk=pk, user=request.user)
@@ -211,12 +218,13 @@ class CostEstimateView (APIView):
         project.save()
         return Response({"message": "Kosztorys zapisany."}, status=status.HTTP_200_OK)
 
+    # Pobranie kosztorysu z bazy danych
     def get(self,request,pk):
         project = get_object_or_404(Projects,pk=pk, user=request.user)
         data = project.cost_estimate
         return Response({"cost_estimate": data})
 
-
+# Eksport kosztorysu do CSV
 class ExportCostEstimateCSV(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -241,17 +249,22 @@ class ExportCostEstimateCSV(APIView):
 
 class VlanView (APIView):
     permission_classes = [IsAuthenticated]
+
+    # Zapis vlanów do bazy
     def patch(self,request,pk):
         vlan = request.data.get("vlan")
         project = get_object_or_404(Projects,pk=pk, user=request.user)
         project.vlan = vlan
         project.save()
         return Response({"message": "VLAN zapisany."}, status=status.HTTP_200_OK)
+
+    # Odczyt vlanów z bazy
     def get(self,request,pk):
         project = get_object_or_404(Projects,pk=pk, user=request.user)
         data = project.vlan
         return Response({"vlan": data})
 
+# Eksport VLAN do CSV
 class ExportVlanCSV(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -274,8 +287,11 @@ class ExportVlanCSV(APIView):
 
         return response
 
+# Adresacja IPv4
 class IPv4View(APIView):
     permission_classes = [IsAuthenticated]
+
+    # Zapis adresacji do bazy
     def post(self,request,pk):
         project = get_object_or_404(Projects, pk=pk, user=request.user)
         adres_sieci = request.data.get("adres")
@@ -291,11 +307,13 @@ class IPv4View(APIView):
             print("Błąd:", e)
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
+    # Pobranie adresacji z bazy danych
     def get(self,request,pk):
         project = get_object_or_404(Projects,pk=pk, user=request.user)
         data = project.ipv4
         return Response({"ipv4": data})
 
+# Eksport tabeli adresacji do CSV
 class ExportIPv4CSV(APIView):
     permission_classes = [IsAuthenticated]
     def get(self,request,pk):
@@ -320,3 +338,26 @@ class ExportIPv4CSV(APIView):
             row.get('Maska', ''), row.get('Prefiks', ''), row.get('VLAN', '')])
 
         return response
+
+# Schemat logiczny sieci
+class Diagram(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        project = get_object_or_404(Projects,pk=pk, user=request.user)
+        diagram_data = project.topology
+
+        return Response(diagram_data)
+
+    def post(self, request, pk):
+        diagram_data = request.data
+        project = get_object_or_404(Projects,pk=pk, user=request.user)
+
+        try:
+            project.topology = diagram_data
+            print(diagram_data)
+            project.save()
+            return Response(diagram_data)
+        except ValueError as e:
+            print("Błąd:", e)
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
