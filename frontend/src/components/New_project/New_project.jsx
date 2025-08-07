@@ -68,18 +68,24 @@ return (
                   onChange={handleProjectData}
                   required
                 />
+                <div style={{ textAlign: 'right', fontSize: '12px', color: '#555' }}>
+                    {project.title.length} / {30} znaków
+                  </div>
                 </div>
                 <div className='div-description'>
                 <label>Opis projektu:</label>
                 <textarea
                   id="description"
-                  maxlength="300"
+                  maxlength="200"
                   className="desc"
                   name="description"
                   value={project.description}
                   onChange={handleProjectData}
                   required
                 />
+                  <div style={{ textAlign: 'right', fontSize: '12px', color: '#555' }}>
+                    {project.description.length} / {200} znaków
+                  </div>
                 </div>
             <button type="submit">Utwórz</button>
             </form>
