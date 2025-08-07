@@ -32,3 +32,13 @@ class ProjectSerializer(serializers.ModelSerializer):
             'date_created': {'required': False},
             'last_visited': {'required': False},
         }
+
+    def validate_title(self, value):
+        if len(value) > 30:
+            raise serializers.ValidationError("Tytuł nie może mieć więcej niż 30 znaków.")
+        return value
+
+    def validate_description(self, value):
+        if len(value) > 200:
+            raise serializers.ValidationError("Opis nie może mieć więcej niż 200 znaków.")
+        return value

@@ -175,6 +175,10 @@ class ProjectView(APIView):
         try:
             title = request.data.get("title")
             description = request.data.get("description")
+
+            if len(description) > 200 or len(title) > 30:
+                return Response({"error": "Za duża ilość znaków"})
+
             project = Projects.objects.get(pk=pk, user=request.user)
             project.title = title
             project.description = description

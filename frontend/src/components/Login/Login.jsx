@@ -74,6 +74,7 @@ return (
                 <input
                   type="text"
                   name="login"
+                  maxlength="150"
                   value={formData.login}
                   onChange={handleChange}
                   required

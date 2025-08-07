@@ -491,13 +491,23 @@ const saveDiagram = async () => {
                 <div className="bar-container">
                     <h3>Narzędzia akcji</h3>
                     <div className="container-devices">
-                        <button className="buttons" onClick={handleDownload}>Pobierz schemat</button>
-                        <button className="buttons" onClick={handleClear}>Wyczyść wszystko</button>
-                        <button className="buttons" onClick={() => setDeleteMode(!deleteMode)}>
+                        <button className="buttons-specials" onClick={saveDiagram}>Zapisz</button>
+                        <button className="buttons-specials" onClick={handleDownload}>Pobierz schemat</button>
+                        <button className="buttons-specials" onClick={() => setDeleteMode(!deleteMode)}>
                             {deleteMode ? "Wyłącz tryb usuwania" : "Włącz tryb usuwania"}
                         </button>
-                        <button className="buttons" onClick={saveDiagram}>Zapisz</button>
+                        <button className="buttons-specials" onClick={handleClear}>Wyczyść wszystko</button>
+
+
+                    <h3>Rysowanie Strefy</h3>
+                    <button
+                      onClick={() => setZoneDrawing(!zoneDrawing)}
+                      className={`buttons-specials ${zoneDrawing ? "active-button" : ""}`}
+                    >
+                      {zoneDrawing ? "Zakończ rysowanie strefy" : "Rysuj strefę"}
+                    </button>
                     </div>
+
                     <h3>Rodzaje połączeń</h3>
                     <p>Tryb łączenia: {linkType || "Nieaktywne"}</p>
 
@@ -516,13 +526,6 @@ const saveDiagram = async () => {
                         </button>
                       ))}
                     </div>
-                    <h3>Strefy</h3>
-                    <button
-                      onClick={() => setZoneDrawing(!zoneDrawing)}
-                      className={`buttons ${zoneDrawing ? "active-button" : ""}`}
-                    >
-                      {zoneDrawing ? "Zakończ rysowanie strefy" : "Rysuj strefę"}
-                    </button>
                 </div>
             </main>
 

@@ -31,6 +31,27 @@
   background-color: #444;
 }
 
+.buttons-specials {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #2d2d2d;
+  color: white;
+  border: 2px solid #444;
+  padding: 10px;
+  margin: 5px;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 150px;
+  height:55px;
+  transition: background-color 0.3s;
+}
+
+.buttons-specials:hover {
+  background-color: #444;
+}
+
 .device-icon {
   width: 48px;
   height: 48px;

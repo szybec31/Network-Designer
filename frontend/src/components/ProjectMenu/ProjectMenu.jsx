@@ -79,47 +79,47 @@ const DeleteProject = async (e) => {
                 <div className="container-menu">
                     <div className="sub-container">
                         <p><strong>Schemat Logiczny</strong></p>
-                        <p>Zaprojektuj sieć</p>
+                        <img src="/icons/diagram.png" alt="IMAGE" />
                         <button className="menuButton" onClick={makeNavProject("logical-diagram/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>VLANy</strong></p>
-                        <p>Zaprojektuj sieć</p>
+                        <img src="/icons/vlan.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={makeNavProject("vlan/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Adresacja IPv4</strong></p>
-                        <p>Zaprojektuj sieć</p>
+                        <img src="/icons/ip.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={makeNavProject("ipv4-addressing/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Asystent AI</strong></p>
-                        <p>Zaprojektuj sieć</p>
+                        <img src="/icons/AI.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={makeNavProject("ai/")} >Rozmawiaj</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Zagrożenia bezpieczeństwa</strong></p>
-                        <p>Zaprojektuj sieć</p>
+                        <p><strong>Bezpieczeństwo</strong></p>
+                        <img src="/icons/security.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={makeNavProject("security/")} >Zobacz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Inwentaryzacja</strong></p>
-                        <p>Zaprojektuj sieć</p>
+                        <img src="/icons/storage.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={makeNavProject("inventory/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Kosztorys</strong></p>
-                        <p>Zaprojektuj sieć</p>
+                        <img src="/icons/coin.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={makeNavProject("cost/")} >Utwórz</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Tytuł i opis projektu</strong></p>
-                        <p>taa</p>
+                        <img src="/icons/project.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={makeNavProject("modification/")} >Zmień</button>
                     </div>
                     <div className="sub-container">
                         <p><strong>Usuń projekt</strong></p>
-                        <p>Usuń cały projekt</p>
+                        <img src="/icons/delete.png" alt="IMAGE"/>
                         <button className="menuButton" onClick={DeleteProject} >Usuń</button>
                     </div>
                 </div>
