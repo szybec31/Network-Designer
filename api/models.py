@@ -56,7 +56,7 @@ class Projects(models.Model):
     cost_estimate = models.JSONField(null=True, blank=True)
     vlan = models.JSONField(null=True, blank=True)
     ipv4 = models.JSONField(null=True, blank=True)
-    devices = models.JSONField(null=True, blank=True)
+    devices = models.JSONField(default=list)
     topology = models.JSONField(null=True, blank=True)
     ai = models.JSONField(null=True, blank=True)
     security = models.JSONField(null=True, blank=True)

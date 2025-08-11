@@ -365,3 +365,46 @@ class Diagram(APIView):
         except ValueError as e:
             print("Błąd:", e)
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+# Dodawanie modeli urządzeń
+class DeviceModels(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        return Response(project.devices or [])
+
+    def post(self, request, pk):
+        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        devices = project.devices or []
+
+        new_device = {
+            "name": request.data.get("name"),
+            "shop_url": request.data.get("shop_url"),
+            "specs": request.data.get("specs", [])
+        }
+
+        devices.append(new_device)
+        project.devices = devices
+        project.save()
+
+        return Response({"status": "ok", "devices": project.devices})
+
+    def delete(self, request, pk):
+        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        devices = project.devices
+        if not isinstance(devices, list):
+            devices = []
+
+        try:
+            index = int(request.query_params.get("index"))
+        except (TypeError, ValueError):
+            return Response({"error": "Invalid index"}, status=400)
+
+        if 0 <= index < len(devices):
+            devices.pop(index)
+            project.devices = devices
+            project.save()
+            return Response(project.devices)
+        else:
+            return Response({"error": "Index out of range"}, status=400)

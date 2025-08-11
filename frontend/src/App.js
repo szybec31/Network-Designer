@@ -12,8 +12,9 @@ import VLAN from './components/VLAN/VLAN';
 import Adresacja from './components/IPv4/IPv4';
 import Mod from './components/Modification/Mod';
 import Diagram from './components/Diagram/Diagram';
-
-
+import Device_Models from './components/Device_Models/Device';
+import Security from './components/Security/Security';
+import Ai from './components/AI/Ai';
 function App() {
   return (
     <BrowserRouter>
@@ -31,7 +32,9 @@ function App() {
         <Route path="/project/:id/ipv4-addressing" element={<Adresacja />} />
         <Route path="/project/:id/modification" element={<Mod />} />
         <Route path="/project/:id/logical-diagram" element={<Diagram />} />
-
+        <Route path="/project/:id/inventory" element={<Device_Models />} />
+        <Route path="/project/:id/security" element={<Security />} />
+        <Route path="/project/:id/ai" element={<Ai />} />
       </Routes>
     </BrowserRouter>
   );

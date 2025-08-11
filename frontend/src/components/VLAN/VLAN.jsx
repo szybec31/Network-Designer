@@ -122,7 +122,7 @@ const VLAN = () => {
 
         <main className="main-content">
             <div className="container-vlan">
-              <h2>Kosztorys projektu</h2>
+              <h2>Grupy Robocze</h2>
               <table className="table" border="1" cellPadding="10">
                 <thead>
                   <tr>

@@ -26,6 +26,8 @@ from api.views import CostEstimateView, ExportCostEstimateCSV
 from api.views import VlanView, ExportVlanCSV
 from api.views import IPv4View, ExportIPv4CSV
 from api.views import Diagram
+from api.views import DeviceModels
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/users/', Registration.as_view(), name='create-user'),
@@ -43,4 +45,5 @@ urlpatterns = [
     path('api/projects/<int:pk>/export_ipv4/', ExportIPv4CSV.as_view(), name="project-ipv4"),
     path('api/projects/<int:pk>/modify/', ProjectView.as_view(), name="project-modify"),
     path('api/projects/<int:pk>/topology/', Diagram.as_view(), name="Diagram"),
+    path('api/projects/<int:pk>/devices/', DeviceModels.as_view(), name="DeviceModels"),
 ]
