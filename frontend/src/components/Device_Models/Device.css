@@ -108,3 +108,8 @@
   background-color:#a9aaab;
   background-color: #555;
 }
+
+.container-model img {
+  width:48px;
+  height:48px;
+}
