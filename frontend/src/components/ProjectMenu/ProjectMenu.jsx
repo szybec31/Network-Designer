@@ -49,23 +49,25 @@ const makeNavProject = (path) => () => navigate(`/project/${id}/${path}`);
 const DeleteProject = async (e) => {
   e.preventDefault();
   const token = localStorage.getItem("access");
-  try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/`, {
-      method: "DELETE",
-      headers: {
-        "Authorization": `Bearer ${token}`
-      },
-    });
-    if (res.ok){
-        alert("Usunięto projekt.");
-        navigate("/dashboard");
-    } else {
-        throw new Error("Błąd podczas usuwania projektu");
-    }
-    }
-    catch (err) {
-        setError(err.message);
-      }
+  if (window.confirm("Czy na pewno chcesz usunąć ten projekt?")) {
+      try {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/`, {
+          method: "DELETE",
+          headers: {
+            "Authorization": `Bearer ${token}`
+          },
+        });
+        if (res.ok){
+            alert("Usunięto projekt.");
+            navigate("/dashboard");
+        } else {
+            throw new Error("Błąd podczas usuwania projektu");
+        }
+        }
+        catch (err) {
+            setError(err.message);
+          }
+        }
     }
     return(
         <div className="page">

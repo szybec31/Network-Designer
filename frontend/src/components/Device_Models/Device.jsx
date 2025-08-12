@@ -80,6 +80,48 @@ const deleteDeviceModel = async (index) => {
   }
 };
 
+const [devices, setDevices] = useState([]);
+const [connections, setConnections] = useState([]);
+const [zones, setZones] = useState([]);
+
+useEffect(() => {
+    console.log(deviceModels)
+  const fetchDiagram = async () => {
+    try {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      if (!res.ok) throw new Error("Nie udało się pobrać danych");
+      const data = await res.json();
+
+      setDevices(data.devices || []);
+      setConnections(data.connections || []);
+      setZones(data.zones || []);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  fetchDiagram();
+}, [id, token]);
+
+const saveTopology = async (newTopology) => {
+  try {
+    await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+      method: "POST", // lub PATCH, zależy od API
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(newTopology)
+    });
+  } catch (err) {
+    console.error("Błąd zapisu topologii:", err);
+  }
+};
     return(
         <div className="page">
         <header className="header">
@@ -154,7 +196,45 @@ const deleteDeviceModel = async (index) => {
             </div>
 
             <div className="container-model">
-
+                 <table className="table table-dashboard">
+                      <thead>
+                        <tr>
+                          <th>Oznaczenie na schemacie</th>
+                          <th>Podpis</th>
+                          <th>Model</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {devices.map((device, index) => (
+                          <tr key={index}>
+                            <td>{<img src={device.img} alt="IMAGE" />}</td>
+                            <td>{device.name}</td>
+                            <td>
+                              <select
+                                    value={device.model || ""}
+                                    onChange={(e) => {
+                                      const newDevices = [...devices];
+                                      newDevices[index].model = e.target.value;
+                                      setDevices(newDevices);
+                                      saveTopology({
+                                      devices: newDevices,
+                                      connections,
+                                      zones
+                                    });
+                                    }}
+                                  >
+                                    <option value="">-- wybierz model --</option>
+                                    {deviceModels.map((model, i) => (
+                                      <option key={i} value={model.name}>
+                                        {model.name}
+                                      </option>
+                                    ))}
+                              </select>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
 
             </div>
             </div>
