@@ -89,6 +89,14 @@ const DEVICE_TYPES = {
   const [zones, setZones] = useState([]);
   const pointer = stageRef.current?.getPointerPosition();
   const [editingZone, setEditingZone] = useState(null);
+  const [zoneStroke, setZoneStroke] = useState("#0000ff");
+
+const hexToRgba = (hex, alpha = 0.3) => {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
 
   const [deleteMode, setDeleteMode] = useState(false);
 
@@ -355,13 +363,68 @@ const saveDiagram = async () => {
                       width: Math.abs(zoneStart.x - end.x),
                       height: Math.abs(zoneStart.y - end.y),
                       name: `Strefa ${zones.length + 1}`,
+                      fill: hexToRgba(zoneStroke, 0.1),
+                      stroke: zoneStroke,
                     };
                     setZones([...zones, newZone]);
                     setZoneStart(null);
                   }}
                   >
+
                       <Layer>
-                            <Rect x={0} y={0} width={1000} height={1000} fill="white" />
+                        <Rect x={0} y={0} width={1000} height={1000} fill="white" />
+                        {zones.map((zone, i) => (
+                        <React.Fragment key={i}>
+                          <Rect
+                            x={zone.x}
+                            y={zone.y}
+                            width={zone.width}
+                            height={zone.height}
+                            fill={zone.fill || "rgba(0,128,255,0.1)"}
+                            stroke={zone.stroke || "blue"}
+                            strokeWidth={2}
+                            cornerRadius={4}
+                            onClick={() => {
+                                if (deleteMode) {
+                                setZones((prev) => prev.filter((_, index2) => index2 !== i));
+                                }
+                            }}
+                            onDblClick={(e) => {
+                            const stage = stageRef.current.getStage();
+                            const pointer = stage.getPointerPosition();
+                            const containerBox = stage.container().getBoundingClientRect();
+                            setEditingZone({
+                              index: i,
+                              name: zone.name,
+                              x: containerBox.left + pointer.x,
+                              y: containerBox.top + pointer.y,
+                            });
+                          }}
+                          />
+                          <Text
+                            x={zone.x + 5}
+                            y={zone.y + 5}
+                            text={zone.name}
+                            fontSize={14}
+                            fill={zone.stroke}
+                          />
+                        </React.Fragment>
+                        ))}
+                        {zoneDrawing && zoneStart && (
+                        <Rect
+                            x={Math.min(zoneStart.x, stageRef.current.getPointerPosition()?.x || zoneStart.x)}
+                            y={Math.min(zoneStart.y, stageRef.current.getPointerPosition()?.y || zoneStart.y)}
+                            width={Math.abs((stageRef.current.getPointerPosition()?.x || zoneStart.x) - zoneStart.x)}
+                            height={Math.abs((stageRef.current.getPointerPosition()?.y || zoneStart.y) - zoneStart.y)}
+                            stroke="blue"
+                            dash={[4, 4]}
+                            strokeWidth={2}
+                        />
+                        )}
+                        </Layer>
+
+                      <Layer>
+
                             {connections.map((conn, i) => {
                               const from = devices.find(d => d.id === conn.fromId);
                               const to = devices.find(d => d.id === conn.toId);
@@ -407,57 +470,6 @@ const saveDiagram = async () => {
                       </Layer>
 
                       <Layer>
-                        {zones.map((zone, i) => (
-                        <React.Fragment key={i}>
-                          <Rect
-                            x={zone.x}
-                            y={zone.y}
-                            width={zone.width}
-                            height={zone.height}
-                            fill="rgba(0, 128, 255, 0.1)"
-                            stroke="blue"
-                            strokeWidth={2}
-                            cornerRadius={4}
-                            onClick={() => {
-                                if (deleteMode) {
-                                setZones((prev) => prev.filter((_, index2) => index2 !== i));
-                                }
-                            }}
-                            onDblClick={(e) => {
-                            const stage = stageRef.current.getStage();
-                            const pointer = stage.getPointerPosition();
-                            const containerBox = stage.container().getBoundingClientRect();
-                            setEditingZone({
-                              index: i,
-                              name: zone.name,
-                              x: containerBox.left + pointer.x,
-                              y: containerBox.top + pointer.y,
-                            });
-                          }}
-                          />
-                          <Text
-                            x={zone.x + 5}
-                            y={zone.y + 5}
-                            text={zone.name}
-                            fontSize={14}
-                            fill="blue"
-                          />
-                        </React.Fragment>
-                        ))}
-                        {zoneDrawing && zoneStart && (
-                        <Rect
-                            x={Math.min(zoneStart.x, stageRef.current.getPointerPosition()?.x || zoneStart.x)}
-                            y={Math.min(zoneStart.y, stageRef.current.getPointerPosition()?.y || zoneStart.y)}
-                            width={Math.abs((stageRef.current.getPointerPosition()?.x || zoneStart.x) - zoneStart.x)}
-                            height={Math.abs((stageRef.current.getPointerPosition()?.y || zoneStart.y) - zoneStart.y)}
-                            stroke="blue"
-                            dash={[4, 4]}
-                            strokeWidth={2}
-                        />
-                        )}
-                        </Layer>
-
-                      <Layer>
                         {/* Urządzenia */}
                         {devices.map((d) =>
                           d.img ? (
@@ -497,35 +509,44 @@ const saveDiagram = async () => {
                             {deleteMode ? "Wyłącz tryb usuwania" : "Włącz tryb usuwania"}
                         </button>
                         <button className="buttons-specials" onClick={handleClear}>Wyczyść wszystko</button>
-
+                    </div>
 
                     <h3>Rysowanie Strefy</h3>
-                    <button
-                      onClick={() => setZoneDrawing(!zoneDrawing)}
-                      className={`buttons-specials ${zoneDrawing ? "active-button" : ""}`}
-                    >
-                      {zoneDrawing ? "Zakończ rysowanie strefy" : "Rysuj strefę"}
-                    </button>
-                    </div>
+                    <div className="container-devices">
+                        <button
+                          onClick={() => setZoneDrawing(!zoneDrawing)}
+                          className={`buttons-specials ${zoneDrawing ? "active-button" : ""}`}
+                        >
+                          {zoneDrawing ? "Zakończ rysowanie strefy" : "Rysuj strefę"}
+                        </button>
+
+                        <p>Kolor strefy: </p>
+                        <input
+                          className="buttons-specials"
+                          type="color"
+                          value={zoneStroke}
+                          onChange={(e) => setZoneStroke(e.target.value)}
+                        />
+                      </div>
 
                     <h3>Rodzaje połączeń</h3>
                     <p>Tryb łączenia: {linkType || "Nieaktywne"}</p>
 
-                    <div className="container-devices">
-                      {["copper", "fiber", "vpn", "wifi"].map((type) => (
-                        <button
-                          key={type}
-                          className={`buttons ${linkType === type ? "active-button" : ""}`}
-                          onClick={() => {
-                            setLinkType(linkType === type ? null : type);
-                            setSelectedDeviceId(null);
-                          }}
-                        >
-                          <img src={cableIcons[type]}/>
-                          {type.toUpperCase()}
-                        </button>
-                      ))}
-                    </div>
+                        <div className="container-devices">
+                          {["copper", "fiber", "vpn", "wifi"].map((type) => (
+                            <button
+                              key={type}
+                              className={`buttons ${linkType === type ? "active-button" : ""}`}
+                              onClick={() => {
+                                setLinkType(linkType === type ? null : type);
+                                setSelectedDeviceId(null);
+                              }}
+                            >
+                              <img src={cableIcons[type]}/>
+                              {type.toUpperCase()}
+                            </button>
+                          ))}
+                        </div>
                 </div>
             </main>
 

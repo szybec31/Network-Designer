@@ -76,6 +76,7 @@
   border: 2px solid black;
   border-radius: 40px;
   gap: 20px;
+  margin:10px;
   min-width: 900px;
   background-color: #a9aaab;
 }
@@ -112,4 +113,30 @@
 .container-model img {
   width:48px;
   height:48px;
+  margin-top:5px;
+}
+
+.container-model select {
+  width:100%;
+  height:100%;
+  text-align:center;
+  font-size:16px;
+  border: 1px solid black;
+  background-color:#2d2d2d;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.container-model h2 {
+  text-align:center;
+}
+
+.diagram {
+  width:20%;
+}
+.podpis {
+  width:20%;
+}
+.models {
+  width:60%;
 }

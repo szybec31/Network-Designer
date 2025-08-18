@@ -175,7 +175,7 @@ const saveTopology = async (newTopology) => {
 
             <div>
             <div className="container-model">
-
+            <h2>Modele urządzeń</h2>
               {deviceModels.length === 0 ? (
                 <p>Brak modeli urządzeń.</p>
               ) : (
@@ -196,12 +196,13 @@ const saveTopology = async (newTopology) => {
             </div>
 
             <div className="container-model">
+                <h2>Przypisanie urządzeń</h2>
                  <table className="table table-dashboard">
                       <thead>
                         <tr>
-                          <th>Oznaczenie na schemacie</th>
-                          <th>Podpis</th>
-                          <th>Model</th>
+                          <th className="diagram">Oznaczenie na schemacie</th>
+                          <th className="podpis">Podpis</th>
+                          <th className="models">Model</th>
                         </tr>
                       </thead>
                       <tbody>
