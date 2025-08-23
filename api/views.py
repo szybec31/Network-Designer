@@ -25,6 +25,8 @@ from django.shortcuts import get_object_or_404
 import csv
 from django.http import HttpResponse
 from .Adresacja_IP import generuj_podsieci,  wypisz_tabele, serialize_ipv4_table
+from .models import Threat
+from .serializers import ThreatSerializer
 
 
 # Create your views here.
@@ -408,3 +410,11 @@ class DeviceModels(APIView):
             return Response(project.devices)
         else:
             return Response({"error": "Index out of range"}, status=400)
+
+
+class ThreatListView(APIView):
+    permission_classes = [IsAuthenticated]
+    def get(self, request):
+        threats = Threat.objects.all()
+        serializer = ThreatSerializer(threats, many=True)
+        return Response(serializer.data)

@@ -505,6 +505,7 @@ const saveDiagram = async () => {
                     <div className="container-devices">
                         <button className="buttons-specials" onClick={saveDiagram}>Zapisz</button>
                         <button className="buttons-specials" onClick={handleDownload}>Pobierz schemat</button>
+                        <button className="buttons-specials">Pobierz legendę</button>
                         <button className="buttons-specials" onClick={() => setDeleteMode(!deleteMode)}>
                             {deleteMode ? "Wyłącz tryb usuwania" : "Włącz tryb usuwania"}
                         </button>

@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from .models import UserModel,Projects
+from .models import UserModel,Projects,Threat
 
 
 # Serializer od użytkownika
@@ -42,3 +42,8 @@ class ProjectSerializer(serializers.ModelSerializer):
         if len(value) > 200:
             raise serializers.ValidationError("Opis nie może mieć więcej niż 200 znaków.")
         return value
+
+class ThreatSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Threat
+        fields = ['id', 'name', 'description', 'mitigation']

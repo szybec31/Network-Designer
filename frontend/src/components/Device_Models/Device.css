@@ -82,9 +82,12 @@
 }
 
 .model{
-  border-top: 3px solid #1f1f1f;
-  padding-top: 1rem;
-  margin-top: 2rem;
+    padding-left:30px;
+    padding-right:30px;
+    border: 2px solid black;
+    border-radius: 20px;
+    background-color: white;
+    margin:30px;
 }
 
 /* Przycisk */
