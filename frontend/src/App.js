@@ -15,6 +15,7 @@ import Diagram from './components/Diagram/Diagram';
 import Device_Models from './components/Device_Models/Device';
 import Security from './components/Security/Security';
 import Ai from './components/AI/Ai';
+import Info from './components/Info/Info';
 function App() {
   return (
     <BrowserRouter>
@@ -35,6 +36,7 @@ function App() {
         <Route path="/project/:id/inventory" element={<Device_Models />} />
         <Route path="/project/:id/security" element={<Security />} />
         <Route path="/project/:id/ai" element={<Ai />} />
+        <Route path="/project/:id/info" element={<Info />} />
       </Routes>
     </BrowserRouter>
   );

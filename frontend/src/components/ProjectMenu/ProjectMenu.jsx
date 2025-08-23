@@ -80,6 +80,11 @@ const DeleteProject = async (e) => {
             <main className="main-content">
                 <div className="container-menu">
                     <div className="sub-container">
+                        <p><strong>Info</strong></p>
+                        <img src="/icons/info.png" alt="IMAGE" />
+                        <button className="menuButton" onClick={makeNavProject("info/")}>Info</button>
+                    </div>
+                    <div className="sub-container">
                         <p><strong>Schemat Logiczny</strong></p>
                         <img src="/icons/diagram.png" alt="IMAGE" />
                         <button className="menuButton" onClick={makeNavProject("logical-diagram/")} >Utwórz</button>

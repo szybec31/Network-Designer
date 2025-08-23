@@ -1,0 +1,36 @@
+.container-model-sec {
+    font-size:16px;
+    padding: 20px;
+    border: 2px solid black;
+    border-radius: 40px;
+    display: flex;
+    flex-direction: column;
+    background-color: #a9aaab;
+}
+.title {
+    text-align:center;
+}
+.contents {
+    width:300px;
+    margin-right:30px;
+}
+.contents ul {
+    font-size:20px;
+}
+
+.threats {
+    width:900px;
+}
+.threat-description h2 {
+    text-decoration: underline;
+}
+.threat-description p {
+    margin-left:30px;
+}
+.threat-description {
+    padding-left:30px;
+    padding-right:30px;
+    border: 2px solid black;
+    border-radius: 20px;
+    background-color: white;
+}

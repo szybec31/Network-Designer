@@ -146,12 +146,12 @@ const saveTopology = async (newTopology) => {
 
                 <div className="form-row">
                 <label>Nazwa Urządzenia:</label>
-                <input value={name} onChange={(e) => setName(e.target.value)} />
+                <input value={name} onChange={(e) => setName(e.target.value)} required />
                 </div>
 
                 <div className="form-row">
                 <label>Link do sklepu:</label>
-                <input value={shopUrl} onChange={(e) => setShopUrl(e.target.value)} />
+                <input value={shopUrl} onChange={(e) => setShopUrl(e.target.value)} required />
                 </div>
 
 
@@ -195,6 +195,7 @@ const saveTopology = async (newTopology) => {
 
             </div>
 
+            {devices.length > 0 && (
             <div className="container-model">
                 <h2>Przypisanie urządzeń</h2>
                  <table className="table table-dashboard">
@@ -236,8 +237,9 @@ const saveTopology = async (newTopology) => {
                         ))}
                       </tbody>
                     </table>
-
             </div>
+            )}
+
             </div>
         </main>
 

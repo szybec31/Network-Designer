@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import '../style.css';
@@ -10,6 +10,34 @@ const Security = () => {
     const [error, setError] = useState(null);
     const makeNav = (path) => () => navigate(path);
     const makeNavProject = () => () => navigate(`/project/${id}/`);
+    const token = localStorage.getItem("access");
+
+    const [threats, setThreats] = useState([]);
+    const refs = useRef({});
+
+    useEffect(() => {
+    const fetchData = async () => {
+        try {
+            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/security/`, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+                const data = await res.json();
+                setThreats(Array.isArray(data) ? data : []);
+        } catch (err) {
+        console.error("Błąd pobierania:", err);
+        }
+    };
+
+    fetchData();
+    }, [token]);
+
+    // Funkcja przewijania do wybranego elementu
+    const scrollToThreat = (id) => {
+    const element = refs.current[id];
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    };
 
     return(
         <div className="page">
@@ -19,15 +47,42 @@ const Security = () => {
         </header>
 
         <main className="main-content">
-            <div className="container-models">
+                <div className="container-model-sec contents">
+                    <div className="title">
+                    <h2>Spis Treści:</h2>
+                    </div>
+                    <ul>
+                      {threats.map((threat) => (
+                        <li
+                          key={threat.id}
+                          style={{ cursor: "pointer", padding: "5px" }}
+                          onClick={() => scrollToThreat(threat.id)}
+                        >
+                          {threat.name}
+                        </li>
+                      ))}
+                    </ul>
 
+                </div>
 
-            </div>
-
-            <div className="container-diagram-security">
-
-
-            </div>
+                <div className="container-model-sec threats">
+                    <div className="title">
+                    <h2>Analiza Bezpieczeństwa</h2>
+                    </div>
+                    {threats.map((threat) => (
+                      <div
+                        key={threat.id}
+                        ref={(el) => (refs.current[threat.id] = el)}
+                        style={{ marginBottom: "30px"}}
+                      >
+                      <div className="threat-description">
+                        <h2>{threat.name}</h2>
+                        <strong>Opis zagrożenia:</strong> <p>{threat.description}</p>
+                        <strong>Mechanizm zabezpieczenia:</strong> <p>{threat.mitigation}</p>
+                        </div>
+                      </div>
+                    ))}
+                </div>
         </main>
 
         <footer className="footer">

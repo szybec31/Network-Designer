@@ -175,7 +175,7 @@ useEffect(() => {
         <main className="main-content">
             <div className="container-create">
                 <form onSubmit={handleSubmit}>
-                    <label className="subtitle">Adres Sieci</label>
+                    <h2>Adres Sieci</h2>
                     <input
                         type="text"
                         className='adres-sieci-input'
@@ -194,7 +194,7 @@ useEffect(() => {
                     Uwzględnij sieci z VLAN-ów
                   </label>
                 </div>
-                  <label className="subtitle" >Adresy użyteczne / Ilość podsieci</label>
+                  <h2>Adresy użyteczne / Ilość podsieci</h2>
                   {hosty.map((adres, index) => (
                     <div key={index} className="row-usable-number">
                       <div className="usable-addresses">{adres}</div>

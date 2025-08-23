@@ -27,6 +27,7 @@ from api.views import VlanView, ExportVlanCSV
 from api.views import IPv4View, ExportIPv4CSV
 from api.views import Diagram
 from api.views import DeviceModels
+from api.views import ThreatListView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -46,4 +47,5 @@ urlpatterns = [
     path('api/projects/<int:pk>/modify/', ProjectView.as_view(), name="project-modify"),
     path('api/projects/<int:pk>/topology/', Diagram.as_view(), name="Diagram"),
     path('api/projects/<int:pk>/devices/', DeviceModels.as_view(), name="DeviceModels"),
+    path('api/security/', ThreatListView.as_view(), name="Treat"),
 ]

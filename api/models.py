@@ -62,3 +62,11 @@ class Projects(models.Model):
     security = models.JSONField(null=True, blank=True)
     class Meta:
         db_table = "projects"
+
+class Threat(models.Model):
+    name = models.CharField(max_length=255)  # Typ zagrożenia, np. "Atak DDoS"
+    description = models.TextField()         # Opis zagrożenia
+    mitigation = models.TextField()          # Mechanizm zabezpieczenia
+
+    class Meta:
+        db_table = "threats"
