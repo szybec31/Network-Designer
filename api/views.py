@@ -27,7 +27,9 @@ from django.http import HttpResponse
 from .Adresacja_IP import generuj_podsieci,  wypisz_tabele, serialize_ipv4_table
 from .models import Threat
 from .serializers import ThreatSerializer
-
+from django.http import FileResponse
+import os
+from django.conf import settings
 
 # Create your views here.
 
@@ -418,3 +420,8 @@ class ThreatListView(APIView):
         threats = Threat.objects.all()
         serializer = ThreatSerializer(threats, many=True)
         return Response(serializer.data)
+
+
+def get_legend(request):
+    filepath = os.path.join(settings.BASE_DIR, "static/legend.png")
+    return FileResponse(open(filepath, "rb"), as_attachment=True, filename="legend.png")

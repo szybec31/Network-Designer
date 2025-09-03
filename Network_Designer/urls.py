@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from api.views import Registration, ActivateAccount
+from api.views import Registration, ActivateAccount, get_legend
 from api.views import User_Info
 from api.views import CustomTokenObtainPairView
 from api.views import ConfirmCode
@@ -48,4 +48,5 @@ urlpatterns = [
     path('api/projects/<int:pk>/topology/', Diagram.as_view(), name="Diagram"),
     path('api/projects/<int:pk>/devices/', DeviceModels.as_view(), name="DeviceModels"),
     path('api/security/', ThreatListView.as_view(), name="Treat"),
+    path("api/legend/", get_legend, name="get_legend"),
 ]

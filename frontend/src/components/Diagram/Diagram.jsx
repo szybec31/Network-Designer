@@ -55,15 +55,19 @@ const DEVICE_TYPES = {
   Router: { name: 'Router', image: "/icons/ruter.png" },
   Switch: { name: 'Switch L2', image: "/icons/switchL2.png" },
   Switch3: { name: 'Switch L3', image: "/icons/switchL3.png" },
-  Firewall: { name: 'Firewall', image: "/icons/firewall.png" },
+  Firewall: { name: 'Zapora Ogniowa', image: "/icons/firewall.png" },
   PC: { name: 'PC', image: "/icons/pc.png" },
   Laptop: { name: 'Laptop', image: "/icons/laptop.png" },
   AP: { name: 'AP', image: "/icons/AP.png" },
   IPS: { name: 'IPS/IDS', image: "/icons/ips.png" },
   Server: { name: 'Serwer', image: "/icons/serwer.png" },
-  Printer: { name: 'Printer', image: "/icons/printer.png" },
+  Printer: { name: 'Drukarka', image: "/icons/printer.png" },
   VoIP: { name: 'VoIP', image: "/icons/voip.png" },
-  Cloud: { name: 'Cloud', image: "/icons/internet.png" },
+  Cloud: { name: 'Chmura', image: "/icons/internet.png" },
+  CameraIP: { name: 'Kamera IP', image: "/icons/camera.png" },
+  MobilePhone: { name: 'Mobile Phone', image: "/icons/mobilephone.png" },
+  Modem: { name: 'Modem', image: "/icons/modem.png" },
+  IoT: { name: 'Sensor IoT', image: "/icons/IoTdevice.png" },
 };
 
 
@@ -74,15 +78,52 @@ const DEVICE_TYPES = {
 
 
 
-  const [linkType, setLinkType] = useState(null); // 'copper', 'fiber', 'vpn', 'wifi', itp.
+  const [linkType, setLinkType] = useState(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState(null);
   const [connections, setConnections] = useState([]);
-  const cableIcons = {
-    copper: "/icons/copper.png",
-    fiber: "/icons/fiber.png",
-    vpn: "/icons/vpn.png",
-    wifi: "/icons/wifi.png",
-  };
+  const CONNECTION_TYPES = {
+      copper: {
+        label: "Kabel Miedziany",
+        icon: "/icons/copper.png",
+        style: { color: "black", width: 3 }
+      },
+      fiber: {
+        label: "Kabel Światłowód",
+        icon: "/icons/fiber.png",
+        style: { color: "gold", width: 3 }
+      },
+      vpn: {
+        label: "Tunel VPN",
+        icon: "/icons/vpn.png",
+        style: { color: "blue", width: 5 }
+      },
+      wifi: {
+        label: "Połączenie Wi-Fi",
+        icon: "/icons/wifi.png",
+        style: { color: "black", width: 3, dash: [10, 5] }
+      },
+      bluetooth: {
+        label: "Połączenie Bluetooth",
+        icon: "/icons/bluetooth.png",
+        style: { color: "#2700FF", width: 3, dash: [10, 5] }
+      },
+      console: {
+        label: "Kabel Konsolowy",
+        icon: "/icons/console.png",
+        style: { color: "#0FF9FF", width: 3 }
+      },
+      serial: {
+        label: "Serial DCE/DTE",
+        icon: "/icons/serial.png",
+        style: { color: "#ED1C24", width: 3 }
+      },
+      usb: {
+        label: "Kabel USB",
+        icon: "/icons/usb.png",
+        style: { color: "#882091", width: 3 }
+      }
+    };
+
 
   const [zoneDrawing, setZoneDrawing] = useState(false);
   const [zoneStart, setZoneStart] = useState(null); // {x, y}
@@ -246,6 +287,15 @@ const handleDeviceClick = (clickedId) => {
     link.click();
     link.remove();
   };
+
+  const handleDownloadLegend = () => {
+  const link = document.createElement("a");
+  link.href = `${process.env.REACT_APP_API_URL}/api/legend/`; // Twój endpoint
+  link.download = "legend.png"; // nazwa pliku do pobrania
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
 /* Wyczyść projekt - poza tłem i rozmiarami */
 const handleClear = () => {
   setDevices([]);
@@ -431,13 +481,7 @@ const saveDiagram = async () => {
                               const totalLinks = getLinkCount(from.id, to.id, connections);
                               if (!from || !to) return null;
 
-                                const styleMap = {
-                                    copper: { color: "black", width: 3 },
-                                    fiber: { color: "gold", width: 3 },
-                                    vpn: { color: "blue", width: 5, },
-                                    wifi: { color: "black", width: 1.5, dash: [10, 5] },
-                                };
-                                 const style = styleMap[conn.type] || { color: "gray", width: 1 };
+                                 const { style } = CONNECTION_TYPES[conn.type] || { style: { color: "gray", width: 1 } };
                                  const linkIndex = getLinkIndex(from.id, to.id, connections, i);
                                  const offset = 10 * (linkIndex - (totalLinks - 1) / 2);
                                  const dx = to.x - from.x;
@@ -503,27 +547,26 @@ const saveDiagram = async () => {
                 <div className="bar-container">
                     <h3>Narzędzia akcji</h3>
                     <div className="container-devices">
-                        <button className="buttons-specials" onClick={saveDiagram}>Zapisz</button>
-                        <button className="buttons-specials" onClick={handleDownload}>Pobierz schemat</button>
-                        <button className="buttons-specials">Pobierz legendę</button>
-                        <button className="buttons-specials" onClick={() => setDeleteMode(!deleteMode)}>
-                            {deleteMode ? "Wyłącz tryb usuwania" : "Włącz tryb usuwania"}
+                        <button className="buttons-specials" onClick={saveDiagram}>Zapisz Schemat</button>
+                        <button className="buttons" onClick={handleDownload}>Pobierz Schemat</button>
+                        <button className="buttons" onClick={handleDownloadLegend}>Pobierz Legendę</button>
+                        <button className="buttons" onClick={() => setDeleteMode(!deleteMode)}>
+                            {deleteMode ? "Wyłącz Tryb Usuwania" : "Włącz Tryb Usuwania"}
                         </button>
-                        <button className="buttons-specials" onClick={handleClear}>Wyczyść wszystko</button>
+                        <button className="buttons" onClick={handleClear}>Wyczyść Wszystko</button>
                     </div>
 
                     <h3>Rysowanie Strefy</h3>
                     <div className="container-devices">
                         <button
                           onClick={() => setZoneDrawing(!zoneDrawing)}
-                          className={`buttons-specials ${zoneDrawing ? "active-button" : ""}`}
+                          className={`buttons ${zoneDrawing ? "active-button" : ""}`}
                         >
-                          {zoneDrawing ? "Zakończ rysowanie strefy" : "Rysuj strefę"}
+                          {zoneDrawing ? "Zakończ Rysowanie Strefy" : "Rysuj Strefę"}
                         </button>
 
-                        <p>Kolor strefy: </p>
                         <input
-                          className="buttons-specials"
+                          className="buttons"
                           type="color"
                           value={zoneStroke}
                           onChange={(e) => setZoneStroke(e.target.value)}
@@ -531,23 +574,23 @@ const saveDiagram = async () => {
                       </div>
 
                     <h3>Rodzaje połączeń</h3>
-                    <p>Tryb łączenia: {linkType || "Nieaktywne"}</p>
+                    <p>Tryb łączenia: {linkType ? CONNECTION_TYPES[linkType].label : "Nieaktywne"}</p>
 
-                        <div className="container-devices">
-                          {["copper", "fiber", "vpn", "wifi"].map((type) => (
-                            <button
-                              key={type}
-                              className={`buttons ${linkType === type ? "active-button" : ""}`}
-                              onClick={() => {
-                                setLinkType(linkType === type ? null : type);
-                                setSelectedDeviceId(null);
-                              }}
-                            >
-                              <img src={cableIcons[type]}/>
-                              {type.toUpperCase()}
-                            </button>
-                          ))}
-                        </div>
+                    <div className="container-devices">
+                      {Object.entries(CONNECTION_TYPES).map(([type, { label, icon }]) => (
+                        <button
+                          key={type}
+                          className={`buttons ${linkType === type ? "active-button" : ""}`}
+                          onClick={() => {
+                            setLinkType(linkType === type ? null : type);
+                            setSelectedDeviceId(null);
+                          }}
+                        >
+                          <img src={icon} alt={label} />
+                          {label}
+                        </button>
+                      ))}
+                    </div>
                 </div>
             </main>
 
