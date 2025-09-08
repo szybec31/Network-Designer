@@ -28,8 +28,10 @@ from api.views import IPv4View, ExportIPv4CSV
 from api.views import Diagram
 from api.views import DeviceModels
 from api.views import ThreatListView
+from api.views import AI_assistantView
 
 urlpatterns = [
+    path('api/projects/<int:pk>/ai/', AI_assistantView.as_view(), name="AI"),
     path('admin/', admin.site.urls),
     path('api/users/', Registration.as_view(), name='create-user'),
     path('api/users_info/', User_Info.as_view(), name='user-info'),

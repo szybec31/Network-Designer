@@ -1,0 +1,87 @@
+.container-Ai {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 900px;
+  margin: auto;
+  text-align:center;
+}
+
+.chat-box {
+  background: #1e1e1e;
+  padding: 15px;
+  border-radius: 10px;
+  height: 400px;
+  overflow-y: auto;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg {
+  display: flex;
+  width: 100%;
+}
+
+.msg.user {
+  justify-content: flex-end;
+}
+
+.msg.assistant {
+  justify-content: flex-start;
+}
+
+.bubble {
+  max-width: 70%;
+  padding: 10px 15px;
+  border-radius: 15px;
+  font-size: 14px;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+/* user (prawa strona, niebieskie) */
+.msg.user .bubble {
+  background: #0078ff;
+  color: white;
+  border-bottom-right-radius: 5px;
+}
+
+/* assistant (lewa strona, szare) */
+.msg.assistant .bubble {
+  background: #e0e0e0;
+  color: #000;
+  border-bottom-left-radius: 5px;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.input-row input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.input-row button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #0078ff;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.input-row button:hover {
+  background: #005fcc;
+}
+
+.container-Ai h2 {
+  color: white;
+
+}

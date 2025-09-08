@@ -1,9 +1,11 @@
+import json
 from django.contrib.auth import get_user_model
 from django.contrib.auth.middleware import get_user
 from django.contrib.auth.tokens import default_token_generator
 from django.core.serializers import serialize
 from django.shortcuts import render
 from django.views.static import serve
+from dotenv import load_dotenv
 from markdown_it.rules_block import table
 from requests import delete
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -30,6 +32,8 @@ from .serializers import ThreatSerializer
 from django.http import FileResponse
 import os
 from django.conf import settings
+import requests
+from django.http import JsonResponse
 
 # Create your views here.
 
@@ -425,3 +429,101 @@ class ThreatListView(APIView):
 def get_legend(request):
     filepath = os.path.join(settings.BASE_DIR, "static/legend.png")
     return FileResponse(open(filepath, "rb"), as_attachment=True, filename="legend.png")
+
+# Wysyłanie zapytań do modelu AI i otrzymywanie odpowiedzi na temat sieci OpenRouter.ai
+load_dotenv()
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+
+class AI_assistantView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        """Pobranie historii czatu"""
+        try:
+            project = Projects.objects.get(pk=pk, user=request.user)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje"}, status=404)
+
+        history = project.ai
+        if isinstance(history, str):
+            try:
+                history = json.loads(history)
+            except json.JSONDecodeError:
+                history = []
+
+        return Response({"ai": history})
+
+    def post(self, request, *args, **kwargs):
+        pk = kwargs.get("pk")
+        user_message = request.data.get("message", "")
+
+        if not user_message:
+            return JsonResponse({"error": "Brak wiadomości"}, status=400)
+
+        if not DEEPSEEK_API_KEY:
+            return JsonResponse({"error": "Brak klucza API DeepSeek"}, status=500)
+
+        try:
+            project = Projects.objects.get(pk=pk, user=request.user)
+        except Projects.DoesNotExist:
+            return JsonResponse({"error": "Projekt nie istnieje"}, status=404)
+
+        # --- 🔑 Ujednolicenie historii ---
+        history = project.ai
+        if isinstance(history, str):
+            try:
+                history = json.loads(history)
+            except json.JSONDecodeError:
+                history = []
+        if not isinstance(history, list):
+            history = []
+
+        # dodaj nową wiadomość
+        history.append({"role": "user", "content": user_message})
+
+        headers = {
+            "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
+            "Content-Type": "application/json"
+        }
+
+        payload = {
+            "model": "mistralai/mistral-7b-instruct",
+            "messages": [
+                {"role": "system", "content": (
+                    "Jesteś ekspertem od projektowania i bezpieczeństwa sieci komputerowych. "
+                    "Odpowiadaj tylko na pytania związane z sieciami (np. routing, adresacja, protokoły, bezpieczeństwo, topologie). "
+                    "Jeśli pytanie nie dotyczy sieci, odpowiedz krótko: 'To pytanie nie jest związane z tematyką sieci.' "
+                    "Twoje odpowiedzi mają być zwięzłe, jasne i poprawne technicznie, maksymalnie kilka akapitów."
+                )}
+            ] + history
+        }
+
+        response = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers=headers,
+            json=payload
+        )
+
+        if response.status_code != 200:
+            return JsonResponse(
+                {"error": "Błąd w komunikacji z AI", "details": response.text},
+                status=response.status_code
+            )
+
+        try:
+            data = response.json()
+            ai_reply = data["choices"][0]["message"]["content"]
+        except Exception as e:
+            return JsonResponse(
+                {"error": "Błąd parsowania odpowiedzi", "details": str(e), "raw": response.text},
+                status=500
+            )
+
+        # dodaj odpowiedź AI
+        history.append({"role": "assistant", "content": ai_reply})
+
+        # zapis do bazy
+        project.ai = history
+        project.save(update_fields=["ai"])
+
+        return JsonResponse({"reply": ai_reply, "project_id": pk})
