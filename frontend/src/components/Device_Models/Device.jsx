@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
+import InfoBox from '../InfoBox';
 import '../style.css';
 import './Device.css';
 
@@ -131,7 +132,10 @@ const saveTopology = async (newTopology) => {
             <button onClick={makeNavProject()} >Cofnij</button>
             </div>
         </header>
-
+        <InfoBox>
+            Dodawaj rzeczywiste modele urządzeń sieciowych (routery, przełączniki) do biblioteki i przypisuj je do ikon na schemacie.
+            Dzięki temu Twój projekt będzie zawierał dokładne informacje o sprzęcie i jego specyfikacji.
+        </InfoBox>
         <main className="main-content">
 
         {showForm && (

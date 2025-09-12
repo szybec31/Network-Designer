@@ -7,13 +7,13 @@ from .models import UserModel,Projects,Threat
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserModel  # Powiązanie z modelem od klienta
-        fields = ['login', 'password','email']  # Pola do serializacji z bazy danych
+        fields = ['username', 'password','email']  # Pola do serializacji z bazy danych
         extra_kwargs = {"password": {"write_only": True}}  # Hasło dostępne tylko do zapisu niewidoczne w odpowiedzi
 
     # Tworzenie użytkownika
     def create(self, validated_data):
         user = UserModel.objects.create_user(
-            login=validated_data['login'],
+            username=validated_data['username'],
             password=validated_data['password'],
             email=validated_data['email'],
         )
@@ -22,7 +22,7 @@ class UserSerializer(serializers.ModelSerializer):
 class User_InfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserModel  # Powiązanie z modelem od klienta
-        fields = ['login', 'email','last_login','date_joined']
+        fields = ['username', 'email','last_login','date_joined']
 
 class ProjectSerializer(serializers.ModelSerializer):
     class Meta:

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import InfoBox from '../InfoBox';
 import '../style.css';
 import './Profile.css';
 
@@ -132,11 +133,14 @@ return (
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNav("/dashboard")} >Powrót</button>
     </header>
-
+    <InfoBox>
+        Zarządzaj swoim kontem użytkownika w aplikacji.
+        Zmieniaj podstawowe dane kontaktowe, adres email lub hasło, aby zapewnić bezpieczeństwo swojego konta i projektów.
+    </InfoBox>
     <main className="main-content">
         <div className="profile-container">
         <h2>Profil użytkownika</h2>
-        <label><strong>Login: </strong>{user.login}</label>
+        <label><strong>Login: </strong>{user.username}</label>
         <label><strong>Email: </strong>{user.email}</label>
         <label><strong>Data utworzenia konta: </strong>{new Date(user.date_joined).toLocaleString()}</label>
         <label><strong>Data ostatniego logowania: </strong>{new Date(user.last_login).toLocaleString()}</label>

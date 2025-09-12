@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import '../style.css';
+import InfoBox from '../InfoBox';
 import './Cost.css';
 
 
@@ -127,7 +128,10 @@ useEffect(() => {
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNavProject()} >Cofnij</button>
     </header>
-
+    <InfoBox>
+        Twórz szczegółowe kosztorysy dla swoich projektów sieciowych.
+        Dodawaj ceny urządzeń, obliczaj całkowity koszt inwestycji oraz eksportuj zestawienia do plików CSV, aby łatwo zarządzać budżetem.
+    </InfoBox>
     <main className="main-content">
     <div className="container-cost">
       <h2>Kosztorys projektu</h2>

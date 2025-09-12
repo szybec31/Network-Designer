@@ -1,6 +1,7 @@
 import React, {useEffect, useState, useRef} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
+import InfoBox from '../InfoBox';
 import '../style.css';
 import './Security.css';
 
@@ -45,7 +46,10 @@ const Security = () => {
             <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
             <button onClick={makeNavProject()} >Cofnij</button>
         </header>
-
+        <InfoBox>
+            Zapoznaj się z informacjami o typowych zagrożeniach bezpieczeństwa w sieciach komputerowych.
+            Dowiedz się, jak zabezpieczyć swoją infrastrukturę przed atakami i jak wdrażać dobre praktyki bezpieczeństwa.
+        </InfoBox>
         <main className="main-content">
                 <div className="container-model-sec contents">
                     <div className="title">

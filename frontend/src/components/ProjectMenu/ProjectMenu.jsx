@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
+import InfoBox from '../InfoBox';
 import './ProjectMenu.css';
 import '../style.css';
 
@@ -75,15 +76,14 @@ const DeleteProject = async (e) => {
                 <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
                 <button onClick={makeNav("/dashboard")} >Powrót</button>
             </header>
+        <InfoBox>
+            To menu zapewnia szybki i wygodny dostęp do wszystkich kluczowych funkcji związanych z bieżącym projektem.
+            W jednym miejscu możesz przejść do schematu sieci, konfiguracji VLANów, zarządzania adresacją IP lub edycji kosztorysu, co znacznie przyspiesza pracę nad projektem.
+        </InfoBox>
                     <div className="ProjectInfo"><strong>{projects.title}</strong></div>
                     <div className="ProjectInfo">{projects.description}</div>
             <main className="main-content">
                 <div className="container-menu">
-                    <div className="sub-container">
-                        <p><strong>Info</strong></p>
-                        <img src="/icons/info.png" alt="IMAGE" />
-                        <button className="menuButton" onClick={makeNavProject("info/")}>Info</button>
-                    </div>
                     <div className="sub-container">
                         <p><strong>Schemat Logiczny</strong></p>
                         <img src="/icons/diagram.png" alt="IMAGE" />
