@@ -24,9 +24,10 @@ class CustomUserManager(BaseUserManager):
 class UserModel(AbstractBaseUser, PermissionsMixin):
 
     id = models.BigAutoField(primary_key=True, db_column='id')
-    login = models.CharField(max_length=150,unique=True, db_column='login')
+    login = models.CharField(max_length=150,unique=True, null=True, blank=True, db_column='login')
     email = models.EmailField(unique=True,db_column='email')
     code_count = models.IntegerField(default=3, db_column='code_count')
+    username = models.CharField(max_length=150, unique=False, null=True, blank=True)
 
     is_superuser = models.IntegerField(default=0,db_column='is_superuser')
     is_staff = models.IntegerField(default=0,db_column='is_staff')
@@ -36,8 +37,8 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
 
     objects = CustomUserManager()
 
-    REQUIRED_FIELDS = []
-    USERNAME_FIELD = "login"
+    REQUIRED_FIELDS = ["login"]
+    USERNAME_FIELD = "email"
 
     class Meta:
         db_table = "users"
