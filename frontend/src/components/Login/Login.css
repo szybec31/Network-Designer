@@ -4,16 +4,15 @@
   border: 2px solid black;
   border-radius: 40px;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
+  flex-direction: column; /* ustaw kolumnę zamiast wrap */
+  align-items: center;    /* wycentruj wszystkie dzieci */
+  gap: 20px;              /* odstęp między form a GoogleDiv */
   width: 100%;
-  max-width: 1200px;
+  max-width: 500px;       /* ogranicz szerokość kontenera */
   margin: 0 auto;
-  background-color:#a9aaab;
-  font-size:16px;
-  text-align:center;
-
+  background-color: #a9aaab;
+  font-size: 16px;
+  text-align: center;
 }
 /* label ligin i hasło */
 .container-login label {
@@ -55,6 +54,7 @@ padding:10px;
   background-color:#2d2d2d;
   color: #ffffff;
   cursor: pointer;
+  margin-bottom:5px;
 }
 
 .form-login button:hover{
@@ -64,4 +64,9 @@ padding:10px;
 .form-login button:active {
   background-color:#a9aaab;
   background-color: #555;
+}
+.GoogleDiv {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }

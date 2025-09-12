@@ -8,3 +8,4 @@ pip~=25.1
 axios
 python-dotenv
 requests
+python-decouple

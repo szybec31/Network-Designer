@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 import '../style.css';
 import './Login.css';
@@ -58,6 +59,23 @@ const data = await res.json();
   const goToRegister = () => {
     navigate("/register");
   }
+  function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== "") {
+    const cookies = document.cookie.split(";");
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      // Sprawdź, czy cookie zaczyna się od nazwy
+      if (cookie.substring(0, name.length + 1) === name + "=") {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+
 return (
     <div className="page">
     <header className="header">
@@ -74,7 +92,7 @@ return (
                 <input
                   type="text"
                   name="login"
-                  maxlength="150"
+                  maxLength="150"
                   value={formData.login}
                   onChange={handleChange}
                   required
@@ -96,6 +114,35 @@ return (
                 <button onClick={goToRegister}>Rejestracja</button>
             </div>
         </form>
+        <div className="GoogleDiv">
+            <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
+                <GoogleLogin
+                  onSuccess={credentialResponse => {
+                    fetch(`${process.env.REACT_APP_API_URL}/auth/google/`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ credential: credentialResponse.credential }),
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                      localStorage.setItem("access", data.access);
+                      localStorage.setItem("refresh", data.refresh);
+                      navigate("/dashboard");
+                    })
+                    .catch(err => console.error(err));
+                  }}
+                  onError={() => console.log("Błąd logowania Google")}
+                  render={(renderProps) => (
+                    <button
+                      onClick={renderProps.onClick}
+                      disabled={renderProps.disabled}
+                    >
+                      Zaloguj się przez Google
+                    </button>
+                  )}
+                />
+            </GoogleOAuthProvider>
+            </div>
         </div>
     </main>
 

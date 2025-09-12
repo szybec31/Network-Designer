@@ -34,7 +34,10 @@ import os
 from django.conf import settings
 import requests
 from django.http import JsonResponse
-
+from google.oauth2 import id_token
+from google.auth.transport import requests
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth import login
 # Create your views here.
 
 #Rejestracja nowego użytkownika
@@ -527,3 +530,30 @@ class AI_assistantView(APIView):
         project.save(update_fields=["ai"])
 
         return JsonResponse({"reply": ai_reply, "project_id": pk})
+
+
+GOOGLE_CLIENT_ID = "960757251257-jcq4l2adt1vfg27ig15d4mofoa0k0bj9.apps.googleusercontent.com"
+
+@csrf_exempt
+def login_google(request):
+    data = json.loads(request.body)
+    token = data.get("credential")
+
+    # weryfikacja ID token
+    idinfo = id_token.verify_oauth2_token(token, requests.Request(), GOOGLE_CLIENT_ID)
+    email = idinfo["email"]
+
+    User = get_user_model()
+    user, created = User.objects.get_or_create(
+        email=email,
+        defaults={"login": email.split("@")[0], "is_active": True}
+    )
+
+    # wygenerowanie własnego JWT Simple JWT
+    refresh = RefreshToken.for_user(user)
+
+    return JsonResponse({
+        "access": str(refresh.access_token),
+        "refresh": str(refresh),
+        "email": user.email
+    })
