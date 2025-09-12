@@ -38,6 +38,9 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import login
+from django.db.models import Max
+
+
 # Create your views here.
 
 #Rejestracja nowego użytkownika
@@ -80,9 +83,9 @@ class ActivateAccount(APIView):
 # Logowanie
 class CustomTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
-        login = request.data.get("login")
+        username = request.data.get("username")
         password = request.data.get("password")
-        user = get_user_model().objects.filter(login=login).first()
+        user = get_user_model().objects.filter(username=username).first()
         email = user.email
         # pierwsze i co trzecie logowanie wysyła kod weryfikacyjny na email
         if user and user.check_password(password):
@@ -542,12 +545,20 @@ def login_google(request):
     # weryfikacja ID token
     idinfo = id_token.verify_oauth2_token(token, requests.Request(), GOOGLE_CLIENT_ID)
     email = idinfo["email"]
+    base_username = email.split("@")[0]
 
     User = get_user_model()
+
+    # Znajdź maksymalne ID w bazie
+    max_id_result = User.objects.aggregate(max_id=Max('id'))
+    max_id = max_id_result['max_id'] or 0
+    next_id = max_id + 1
+
     user, created = User.objects.get_or_create(
         email=email,
-        defaults={"login": email.split("@")[0], "is_active": True}
+        defaults={"username": base_username+"_"+str(next_id), "is_active": True}
     )
+
 
     # wygenerowanie własnego JWT Simple JWT
     refresh = RefreshToken.for_user(user)

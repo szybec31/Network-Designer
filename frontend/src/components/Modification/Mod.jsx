@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
+import InfoBox from '../InfoBox';
 import './Mod.css';
 import '../style.css';
 
@@ -56,7 +57,10 @@ return (
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNavProject()} >Powrót</button>
     </header>
-
+    <InfoBox>
+        Zmień podstawowe informacje o projekcie, takie jak tytuł lub opis.
+        Ta sekcja pozwala na szybką aktualizację metadanych projektu bez konieczności modyfikowania jego zawartości.
+    </InfoBox>
     <main className="main-content">
         <div className="container-newproject">
             <h2>Zmień dane projektu</h2>

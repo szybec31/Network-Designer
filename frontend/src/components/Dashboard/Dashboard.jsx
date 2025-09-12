@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../style.css';
 import './Dashboard.css';
+import InfoBox from '../InfoBox';
 
 
 const Dashboard = () => {
@@ -64,7 +65,10 @@ const Dashboard = () => {
         <button className="logout-button" onClick={handleLogout}>Wyloguj</button>
         </div>
       </header>
-
+        <InfoBox>
+            Przeglądaj listę wszystkich swoich projektów sieciowych w jednym miejscu.
+            Otwieraj istniejące schematy, twórz nowe projekty lub usuwaj te, które nie są już potrzebne, aby utrzymać porządek w swojej pracy.
+        </InfoBox>
         <main className="main-content">
           <div className="container-dashboard">
             <h2>Spis Twoich projektów</h2>

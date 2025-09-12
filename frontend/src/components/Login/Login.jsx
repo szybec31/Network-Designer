@@ -6,7 +6,7 @@ import './Login.css';
 
 const Login = () => {
   const [formData, setFormData] = useState({
-    login: '',
+    username: '',
     password: '',
   });
 
@@ -33,7 +33,7 @@ const Login = () => {
 
 const data = await res.json();
   if (data.requires_2fa) {
-    navigate('/verify', { state: { login: formData.login } });
+    navigate('/verify', { state: { username: formData.username } });
     return;
   }
 
@@ -91,9 +91,9 @@ return (
 
                 <input
                   type="text"
-                  name="login"
+                  name="username"
                   maxLength="150"
-                  value={formData.login}
+                  value={formData.username}
                   onChange={handleChange}
                   required
                 />

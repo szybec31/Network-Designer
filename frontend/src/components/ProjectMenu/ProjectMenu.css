@@ -2,6 +2,7 @@
     display: block;
     justify-content: center;
     align-items: center;
+    margin-top:20px;
     color: white;
     height: auto;              /* Zmienione z 5vh na auto, by tekst mógł się zmieścić */
     font-size: 30px;

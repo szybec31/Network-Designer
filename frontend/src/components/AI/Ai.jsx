@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from 'react-router-dom';
 import '../style.css';
 import './Ai.css';
+import InfoBox from '../InfoBox';
 
 const Ai = () => {
   const token = localStorage.getItem("access");
@@ -76,7 +77,10 @@ useEffect(() => {
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNavProject()}>Cofnij</button>
       </header>
-
+        <InfoBox>
+            Skorzystaj z asystenta AI, który pomoże Ci w projektowaniu i rozwiązywaniu problemów sieciowych.
+            Zadawaj pytania dotyczące konfiguracji, optymalizacji lub bezpieczeństwa Twojej infrastruktury, aby otrzymać specjalistyczne porady i sugestie.
+        </InfoBox>
       <main className="main-content">
         <div className="container-models">
           {/* Możesz tu dodać np. jakieś podpowiedzi tematów */}

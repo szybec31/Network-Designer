@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import InfoBox from '../InfoBox';
 import './New_project.css';
 import '../style.css';
 
@@ -53,7 +54,10 @@ return (
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
         <button onClick={makeNav("/dashboard")} >Powrót</button>
     </header>
-
+    <InfoBox>
+        Utwórz nowy projekt sieciowy od podstaw.
+        Rozpocznij z pustym schematem, aby zaprojektować infrastrukturę sieciową dostosowaną do swoich wymagań.
+    </InfoBox>
     <main className="main-content">
         <div className="container-newproject">
             <h2>Utwórz nowy projekt</h2>

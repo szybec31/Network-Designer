@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import useImage from 'use-image';
 import { useRef } from 'react';
 import { Stage, Layer, Image as KonvaImage, Text, Line, Rect } from "react-konva";
+import InfoBox from '../InfoBox';
 import '../style.css';
 import './Diagram.css';
 
@@ -338,7 +339,10 @@ const saveDiagram = async () => {
                 <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
                 <button onClick={makeNavProject()} >Powrót</button>
             </header>
-
+            <InfoBox>
+                Twórz graficzną reprezentację swojej sieci komputerowej za pomocą intuicyjnego edytora.
+                Przeciągaj i upuszczaj ikony urządzeń, łącz je oraz projektuj topologię sieci dostosowaną do swoich potrzeb.
+            </InfoBox>
             <main className="main-content">
                 <div className="bar-container">
                     <h3>Urządzenia</h3>

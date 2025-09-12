@@ -5,7 +5,7 @@ import '../style.css';
 
 const Register = () => {
   const [formData, setFormData] = useState({
-    login: '',
+    username: '',
     password: '',
     email: '',
   });
@@ -34,7 +34,7 @@ const Register = () => {
       if (res.ok) {
         alert("Rejestracja zakończona!  Sprawdź email by aktywować konto");
         setFormData({
-        login: '',
+        username: '',
         password: '',
         email: ''})
       } else {
@@ -60,8 +60,8 @@ const Register = () => {
           <label>Login</label>
             <input
               type="text"
-              name="login"
-              value={formData.login}
+              name="username"
+              value={formData.username}
               onChange={handleChange}
               required
             />

@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import { useNavigate, useParams  } from 'react-router-dom';
+import InfoBox from '../InfoBox';
 import '../style.css';
 import './IPv4.css';
 
@@ -171,7 +172,10 @@ useEffect(() => {
             <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
             <button onClick={makeNavProject()} >Cofnij</button>
         </header>
-
+        <InfoBox>
+          Definiuj Virtual LAN (VLAN) w swojej sieci. VLANy pozwalają na logiczne wydzielenie
+          i izolację grup urządzeń (np. dział HR, goście, serwery) w obrębie jednej fizycznej infrastruktury.
+        </InfoBox>
         <main className="main-content">
             <div className="container-create">
                 <form onSubmit={handleSubmit}>

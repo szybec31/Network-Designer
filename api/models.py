@@ -6,8 +6,8 @@ from django.utils.timezone import now
 
 # Model Admina
 class CustomUserManager(BaseUserManager):
-    def create_user(self, login, password=None, **extra_fields):  # Tworzenie nowego użytkownika
-        if not login:  # Sprawdzanie, czy podano login
+    def create_user(self, username, password=None, **extra_fields):  # Tworzenie nowego użytkownika
+        if not username:  # Sprawdzanie, czy podano login
             raise ValueError('The Username field must be set')
 
         # Ustawienie domyślnych wartości dla opcjonalnych pól
@@ -15,7 +15,7 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault('last_login', now())
         extra_fields.setdefault('date_joined', now())
         extra_fields.setdefault('code_count', 3)
-        user = self.model(login=login, **extra_fields)  # Tworzenie instancji modelu użytkownika
+        user = self.model(username=username, **extra_fields)  # Tworzenie instancji modelu użytkownika
         user.set_password(password)  # Haszowanie hasła
         user.save(using=self._db)  # Zapis użytkownika w bazie danych
         return user
@@ -24,10 +24,10 @@ class CustomUserManager(BaseUserManager):
 class UserModel(AbstractBaseUser, PermissionsMixin):
 
     id = models.BigAutoField(primary_key=True, db_column='id')
-    login = models.CharField(max_length=150,unique=True, null=True, blank=True, db_column='login')
+    username = models.CharField(max_length=150,unique=True, null=True, blank=True, db_column='login')
     email = models.EmailField(unique=True,db_column='email')
     code_count = models.IntegerField(default=3, db_column='code_count')
-    username = models.CharField(max_length=150, unique=False, null=True, blank=True)
+    #username = models.CharField(max_length=150, unique=False, null=True, blank=True)
 
     is_superuser = models.IntegerField(default=0,db_column='is_superuser')
     is_staff = models.IntegerField(default=0,db_column='is_staff')
@@ -44,7 +44,7 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
         db_table = "users"
 
     def __str__(self):
-        return self.login
+        return self.username
 
 class Projects(models.Model):
     project_id = models.BigAutoField(primary_key=True, db_column='project_id')
