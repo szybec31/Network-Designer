@@ -122,6 +122,38 @@ useEffect(() => {
     alert("Błąd podczas pobierania pliku CSV");
   }
 };
+const [deviceModels,setDeviceModels] = useState([]);
+useEffect(() => {
+  const token = localStorage.getItem("access");
+  if (!token) return;
+
+  const fetchModels = async () => {
+    try {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error("Błąd pobierania modeli urządzeń");
+      const data = await res.json();
+      setDeviceModels(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  fetchModels();
+}, [id]);
+
+const addAllModelsToCost = () => {
+  const newRows = deviceModels.map(model => ({
+    item: model.name,   // tylko nazwa
+    quantity: "",       // puste
+    price: "",          // puste
+    total: 0            // 0
+  }));
+
+  setRows(prev => [...prev, ...newRows]);
+};
+
   return (
     <div className="page">
     <header className="header">
@@ -175,6 +207,7 @@ useEffect(() => {
       <div className="button-row-cost">
         <button onClick={addRow}>➕ Dodaj wiersz</button>
         <button onClick={removeRow}>➖ Usuń ostatni</button>
+        <button onClick={addAllModelsToCost}>Wczytaj Modele Urządzeń</button>
         <button onClick={handleSave}>Zapisz</button>
         <button onClick={downloadCSV}>Pobierz kosztorys CSV</button>
       </div>
