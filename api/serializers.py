@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import UserModel,Projects,Threat
-
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 # Serializer od użytkownika
 class UserSerializer(serializers.ModelSerializer):
@@ -9,6 +10,13 @@ class UserSerializer(serializers.ModelSerializer):
         model = UserModel  # Powiązanie z modelem od klienta
         fields = ['username', 'password','email']  # Pola do serializacji z bazy danych
         extra_kwargs = {"password": {"write_only": True}}  # Hasło dostępne tylko do zapisu niewidoczne w odpowiedzi
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except ValidationError as e:
+            raise serializers.ValidationError(e.messages)
+        return value
 
     # Tworzenie użytkownika
     def create(self, validated_data):

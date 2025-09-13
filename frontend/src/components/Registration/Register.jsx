@@ -19,31 +19,37 @@ const Register = () => {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+  try {
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData),
+    });
 
-      const data = await res.json();
+    const data = await res.json();
 
-      if (res.ok) {
-        alert("Rejestracja zakończona!  Sprawdź email by aktywować konto");
-        setFormData({
-        username: '',
-        password: '',
-        email: ''})
+    if (res.ok) {
+      alert("Rejestracja zakończona! Sprawdź email, aby aktywować konto.");
+      setFormData({ username: "", password: "", email: "" });
+    } else {
+      if (data.password) {
+        alert(data.password.join("\n")); // pokaże wszystkie błędy walidacji hasła
+      } else if (data.username) {
+        alert(data.username.join("\n")); // np. login już istnieje
+      } else if (data.email) {
+        alert(data.email.join("\n")); // np. email zajęty
       } else {
         alert(data.detail || "Rejestracja nie powiodła się.");
       }
-    } catch (error) {
-      alert("Błąd sieci: " + error.message);
     }
-  };
+  } catch (error) {
+    alert("Błąd sieci: " + error.message);
+  }
+};
+
 
   return (
 <div className="page">
