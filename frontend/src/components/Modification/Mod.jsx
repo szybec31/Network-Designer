@@ -68,7 +68,7 @@ return (
                 <div className='div-title'>
                 <label>Tytuł projektu:</label>
                 <input
-                  maxlength="30"
+                  maxLength="30"
                   type="text"
                   name="title"
                   value={project.title}
@@ -83,7 +83,7 @@ return (
                 <label>Opis projektu:</label>
                 <textarea
                   id="description"
-                  maxlength="200"
+                  maxLength="200"
                   className="desc"
                   name="description"
                   value={project.description}

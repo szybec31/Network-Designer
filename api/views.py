@@ -535,7 +535,7 @@ class AI_assistantView(APIView):
         return JsonResponse({"reply": ai_reply, "project_id": pk})
 
 
-GOOGLE_CLIENT_ID = "960757251257-jcq4l2adt1vfg27ig15d4mofoa0k0bj9.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 
 @csrf_exempt
 def login_google(request):

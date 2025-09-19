@@ -15,7 +15,7 @@ Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-en
 - Wyświetlenie danych o użytkowniku, zmaina emaila i hasła
 - Tworzenie nowego projektu sieci
 
-## Funkjonalności do tworzenia projektu:
+## Funkjonalności do tworzenia projektu sieci:
 - Stworzenie schematu sieci komputerowej
   - Dodanie urządzenia i przeciąganie go na schemacie
   - Łączenie urządzeń
@@ -63,16 +63,17 @@ Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-en
     myenv\Scripts\activate       # Dla systemu operacyjnego Windows
     source myenv/bin/activate    # Linux/Mac 
     ```
-3. Zainstaluj zależności:
+3. Zainstaluj serwer bazy danych i klienta MySQL
+4. Zainstaluj zależności:
     ```
     pip install -r requirements.txt
     ```
-4. Wykonaj migrację danych:
+5. Wykonaj migrację danych:
     ```
     python manage.py makemigrations
     python manage.py migrate
     ```
-5. Stwórz plik .env dla Backendu:
+6. Stwórz plik .env dla Backendu:
     ```
     app_key=                         # klucz aplikacji do wysyłania poczty
     sender=                          # adres email z którego ma być wysyłany mail
@@ -80,16 +81,16 @@ Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-en
     GOOGLE_CLIENT_ID=                # client_id z Google Cloud Console
     GOOGLE_CLIENT_SECRET=            # secret z Google Cloud Console
     ```
-6. Stwórz plik .env dla Frontendu:
+7. Stwórz plik .env dla Frontendu:
     ```
     REACT_APP_API_URL=http://127.0.0.1:8000    # adres backendu do endpointów
     REACT_APP_GOOGLE_CLIENT_ID=                # client_id Google Cloud Console
     ```
-7. Uruchom Backend:
+8. Uruchom Backend:
     ```
     python manage.py runserver
     ```
-8. Uruchom Frontend w drugim terminalu:
+9. Uruchom Frontend w drugim terminalu:
     ```
     cd frontend
     npm start
