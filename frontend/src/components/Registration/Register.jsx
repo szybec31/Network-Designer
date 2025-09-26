@@ -36,11 +36,11 @@ const handleSubmit = async (e) => {
       setFormData({ username: "", password: "", email: "" });
     } else {
       if (data.password) {
-        alert(data.password.join("\n")); // pokaże wszystkie błędy walidacji hasła
+        alert(Array.isArray(data.password) ? data.password.join("\n") : data.password);
       } else if (data.username) {
-        alert(data.username.join("\n")); // np. login już istnieje
+        alert(Array.isArray(data.username) ? data.username.join("\n") : data.username);
       } else if (data.email) {
-        alert(data.email.join("\n")); // np. email zajęty
+        alert(Array.isArray(data.email) ? data.email.join("\n") : data.email);
       } else {
         alert(data.detail || "Rejestracja nie powiodła się.");
       }

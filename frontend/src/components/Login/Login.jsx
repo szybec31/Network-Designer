@@ -20,41 +20,39 @@ const Login = () => {
       [name]: value,
     });
   };
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/login/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+  try {
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/login/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData),
+    });
 
-const data = await res.json();
-  if (data.requires_2fa) {
-    navigate('/verify', { state: { username: formData.username } });
-    return;
+    const data = await res.json();
+
+    if (data.requires_2fa) {
+      navigate("/verify", { state: { username: formData.username } });
+      return;
+    }
+
+    if (data.detail) {
+      alert(data.detail || "Błąd logowania");
+      return;
+    }
+
+    if (data.access && data.refresh) {
+      localStorage.setItem("access", data.access);
+      localStorage.setItem("refresh", data.refresh);
+      navigate("/dashboard");
+    } else {
+      alert("Brak tokenów w odpowiedzi");
+    }
+  } catch (err) {
+    alert("Błąd połączenia z serwerem");
   }
-
-  if (data.detail) {
-    setError(data.detail || "Błąd logowania");
-    alert("błąd");
-    return;
-  }
-
-  if (data.access && data.refresh) {
-    localStorage.setItem("access", data.access);
-    localStorage.setItem("refresh", data.refresh);
-    navigate('/dashboard');
-  } else {
-    setError("Brak tokenów w odpowiedzi");
-    alert("Brak dostępu");
-  }
-} catch (err) {
-  setError("Błąd połączenia z serwerem");
-}
-}
+};
 
   const goToRegister = () => {
     navigate("/register");
@@ -123,13 +121,31 @@ return (
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ credential: credentialResponse.credential }),
                     })
-                    .then(res => res.json())
-                    .then(data => {
-                      localStorage.setItem("access", data.access);
-                      localStorage.setItem("refresh", data.refresh);
-                      navigate("/dashboard");
+                    .then(async res => {
+                      const data = await res.json();
+
+                      if (!res.ok) {
+                        // obsługa błędów zwróconych przez backend
+                        if (data.error) {
+                          alert(data.error);  // pokaż komunikat backendu
+                        } else {
+                          alert("Błąd logowania przez Google");
+                        }
+                        return;
+                      }
+
+                      if (data.access && data.refresh) {
+                        localStorage.setItem("access", data.access);
+                        localStorage.setItem("refresh", data.refresh);
+                        navigate("/dashboard");
+                      } else {
+                        alert("Brak tokenów w odpowiedzi serwera");
+                      }
                     })
-                    .catch(err => console.error(err));
+                    .catch(err => {
+                      console.error(err);
+                      alert("Błąd połączenia z serwerem");
+                    });
                   }}
                   onError={() => console.log("Błąd logowania Google")}
                   render={(renderProps) => (
