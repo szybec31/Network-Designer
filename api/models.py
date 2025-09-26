@@ -6,7 +6,7 @@ from django.utils.timezone import now
 
 # Model Admina
 class CustomUserManager(BaseUserManager):
-    def create_user(self, username, password=None, **extra_fields):  # Tworzenie nowego użytkownika
+    def create_user(self, username, password=None,auth_provider="login", **extra_fields):  # Tworzenie nowego użytkownika
         if not username:  # Sprawdzanie, czy podano login
             raise ValueError('The Username field must be set')
 
@@ -15,8 +15,13 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault('last_login', now())
         extra_fields.setdefault('date_joined', now())
         extra_fields.setdefault('code_count', 3)
-        user = self.model(username=username, **extra_fields)  # Tworzenie instancji modelu użytkownika
-        user.set_password(password)  # Haszowanie hasła
+        user = self.model(username=username, auth_provider=auth_provider, **extra_fields)
+
+        if password:
+            user.set_password(password)
+        else:
+            user.set_unusable_password()
+
         user.save(using=self._db)  # Zapis użytkownika w bazie danych
         return user
 
@@ -35,9 +40,15 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
     last_login = models.DateTimeField(db_column='last_login', default=now)
     date_joined = models.DateTimeField(db_column='date_joined', default=now)
 
+    auth_provider = models.CharField(
+        max_length=50,
+        default="login",   # domyślnie rejestracja
+        db_column="auth_provider"
+    )
+
     objects = CustomUserManager()
 
-    REQUIRED_FIELDS = ["login"]
+    REQUIRED_FIELDS = ["username"]
     USERNAME_FIELD = "email"
 
     class Meta:

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import InfoBox from '../InfoBox';
 import '../style.css';
 import './Profile.css';
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+
 
 const Profile = () => {
   const [user, setUser] = useState([]);
@@ -138,7 +140,7 @@ return (
         Zmieniaj podstawowe dane kontaktowe, adres email lub hasło, aby zapewnić bezpieczeństwo swojego konta i projektów.
     </InfoBox>
     <main className="main-content">
-        <div className="profile-container">
+      <div className="profile-container">
         <h2>Profil użytkownika</h2>
         <label><strong>Login: </strong>{user.username}</label>
         <label><strong>Email: </strong>{user.email}</label>
@@ -147,40 +149,128 @@ return (
         {diffDays !== null && (
           <label><strong>Liczba dni konta: </strong>{diffDays}</label>
         )}
+
+        {user.auth_provider === "login" && (
+          <div style={{ marginTop: "20px" }}>
+            <h3>Połącz konto z Google</h3>
+            <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
+              <GoogleLogin
+                onSuccess={async (credentialResponse) => {
+                  const token = localStorage.getItem("access");
+                  try {
+                    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/connect_google/`, {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                      },
+                      body: JSON.stringify({ credential: credentialResponse.credential })
+                    });
+
+                    const data = await res.json();
+                    if (res.ok) {
+                      alert("Konto połączone z Google!");
+                      setUser((prev) => ({ ...prev, auth_provider: "both" }));
+                    } else {
+                      alert(data.error || "Nie udało się połączyć konta.");
+                    }
+                  } catch (err) {
+                    console.error(err);
+                    alert("Błąd połączenia z serwerem");
+                  }
+                }}
+                onError={() => console.log("Błąd logowania Google")}
+              />
+            </GoogleOAuthProvider>
+          </div>
+        )}
+
+
+
+    {/* Formularze w zależności od auth_provider */}
+    {user.auth_provider === "login" && (
+      <>
+        {/* Formularz zmiany emaila */}
         <form onSubmit={changeEmail} className="email-form">
-        <p><label>Nowy Email: </label>
-        <input
-            type="email"
-            name="new_email"
-            value={formEmail.new_email}
-            onChange={handleEmailChange}
-            required
-        /></p>
-        <button type="submit">Zmień email</button>
+          <p>
+            <label>Nowy Email: </label>
+            <input
+              type="email"
+              name="new_email"
+              value={formEmail.new_email}
+              onChange={handleEmailChange}
+              required
+            />
+          </p>
+          <button type="submit">Zmień email</button>
         </form>
 
+        {/* Formularz zmiany hasła */}
         <form onSubmit={changePassword} className="pass-form">
-        <p>
-        <label>Stare hasło: </label>
-        <input
-           type="password"
-           name="old_password"
-           value={formData.old_password}
-           onChange={handlePasswordChange}
-           required
-        /></p>
-        <p>
-        <label>Nowe hasło: </label>
-        <input
-           type="password"
-           name="new_password"
-           value={formData.new_password}
-           onChange={handlePasswordChange}
-           required
-        /></p>
-        <button type="submit">Zmień hasło</button>
+          <p>
+            <label>Stare hasło: </label>
+            <input
+              type="password"
+              name="old_password"
+              value={formData.old_password}
+              onChange={handlePasswordChange}
+              required
+            />
+          </p>
+          <p>
+            <label>Nowe hasło: </label>
+            <input
+              type="password"
+              name="new_password"
+              value={formData.new_password}
+              onChange={handlePasswordChange}
+              required
+            />
+          </p>
+          <button type="submit">Zmień hasło</button>
         </form>
-        </div>
+      </>
+    )}
+
+    {user.auth_provider === "both" && (
+      <>
+        {/* Tylko formularz zmiany hasła */}
+        <form onSubmit={changePassword} className="pass-form">
+          <p>
+            <label>Stare hasło: </label>
+            <input
+              type="password"
+              name="old_password"
+              value={formData.old_password}
+              onChange={handlePasswordChange}
+              required
+            />
+          </p>
+          <p>
+            <label>Nowe hasło: </label>
+            <input
+              type="password"
+              name="new_password"
+              value={formData.new_password}
+              onChange={handlePasswordChange}
+              required
+            />
+          </p>
+          <button type="submit">Zmień hasło</button>
+        </form>
+        <p style={{ color: "gray", marginTop: "10px" }}>
+          🔒 Konto połączone z Google – zmiana emaila jest zablokowana.
+        </p>
+      </>
+    )}
+
+    {user.auth_provider === "google" && (
+      <p style={{ color: "gray", marginTop: "20px" }}>
+        🔒 Konto utworzone przez Google – nie można zmieniać hasła ani adresu e-mail.
+      </p>
+    )}
+
+      </div>
     </main>
     <footer className="footer">
         <p>Semestr Zimowy 2025/2026 - Network Designer</p>
