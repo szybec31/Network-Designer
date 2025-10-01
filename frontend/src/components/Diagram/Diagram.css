@@ -24,7 +24,7 @@
   border-radius: 8px;
   cursor: pointer;
   width: 85px;
-  min-height:70px;
+  height:90px;
   transition: background-color 0.3s;
 }
 

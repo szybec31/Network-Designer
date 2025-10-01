@@ -7,7 +7,6 @@ from django.shortcuts import render
 from django.views.static import serve
 from dotenv import load_dotenv
 from markdown_it.rules_block import table
-from requests import delete
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -35,7 +34,7 @@ from django.conf import settings
 import requests
 from django.http import JsonResponse
 from google.oauth2 import id_token
-from google.auth.transport import requests
+from google.auth.transport import requests as google_request
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import login
 from django.db.models import Max
@@ -592,7 +591,7 @@ def login_google(request):
     token = data.get("credential")
 
     # Weryfikacja ID token od Google
-    idinfo = id_token.verify_oauth2_token(token, requests.Request(), GOOGLE_CLIENT_ID)
+    idinfo = id_token.verify_oauth2_token(token, google_request.Request(), GOOGLE_CLIENT_ID)
     email = idinfo["email"]
     base_username = email.split("@")[0]
 
@@ -647,7 +646,7 @@ class ConnectToGoogle(APIView):
         token = data.get("credential")
 
         # Weryfikacja tokenu Google
-        idinfo = id_token.verify_oauth2_token(token, requests.Request(), GOOGLE_CLIENT_ID)
+        idinfo = id_token.verify_oauth2_token(token, google_request.Request(), GOOGLE_CLIENT_ID)
         email = idinfo["email"]
 
         user = request.user
