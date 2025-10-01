@@ -147,7 +147,7 @@ return (
         <label><strong>Data utworzenia konta: </strong>{new Date(user.date_joined).toLocaleString()}</label>
         <label><strong>Data ostatniego logowania: </strong>{new Date(user.last_login).toLocaleString()}</label>
         {diffDays !== null && (
-          <label><strong>Liczba dni konta: </strong>{diffDays}</label>
+          <label><strong>Liczba dni konta: </strong>{diffDays+1}</label>
         )}
 
         {user.auth_provider === "login" && (

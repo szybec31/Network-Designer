@@ -60,6 +60,7 @@ const DEVICE_TYPES = {
   PC: { name: 'PC', image: "/icons/pc.png" },
   Laptop: { name: 'Laptop', image: "/icons/laptop.png" },
   AP: { name: 'AP', image: "/icons/AP.png" },
+  ASA: { name: 'ASA', image: "/icons/asa.png" },
   IPS: { name: 'IPS/IDS', image: "/icons/ips.png" },
   Server: { name: 'Serwer', image: "/icons/serwer.png" },
   Printer: { name: 'Drukarka', image: "/icons/printer.png" },
@@ -68,7 +69,6 @@ const DEVICE_TYPES = {
   CameraIP: { name: 'Kamera IP', image: "/icons/camera.png" },
   MobilePhone: { name: 'Mobile Phone', image: "/icons/mobilephone.png" },
   Modem: { name: 'Modem', image: "/icons/modem.png" },
-  IoT: { name: 'Sensor IoT', image: "/icons/IoTdevice.png" },
 };
 
 

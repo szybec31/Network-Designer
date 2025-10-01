@@ -51,23 +51,6 @@ const Security = () => {
             Dowiedz się, jak zabezpieczyć swoją infrastrukturę przed atakami i jak wdrażać dobre praktyki bezpieczeństwa.
         </InfoBox>
         <main className="main-content">
-                <div className="container-model-sec contents">
-                    <div className="title">
-                    <h2>Spis Treści:</h2>
-                    </div>
-                    <ul>
-                      {threats.map((threat) => (
-                        <li
-                          key={threat.id}
-                          style={{ cursor: "pointer", padding: "5px" }}
-                          onClick={() => scrollToThreat(threat.id)}
-                        >
-                          {threat.name}
-                        </li>
-                      ))}
-                    </ul>
-
-                </div>
 
                 <div className="container-model-sec threats">
                     <div className="title">
@@ -86,6 +69,24 @@ const Security = () => {
                         </div>
                       </div>
                     ))}
+                </div>
+
+                <div className="container-model-sec contents">
+                    <div className="title">
+                    <h2>Spis Treści:</h2>
+                    </div>
+                    <ul>
+                      {threats.map((threat) => (
+                        <li
+                          key={threat.id}
+                          style={{ cursor: "pointer", padding: "5px" }}
+                          onClick={() => scrollToThreat(threat.id)}
+                        >
+                          {threat.name}
+                        </li>
+                      ))}
+                    </ul>
+
                 </div>
         </main>
 

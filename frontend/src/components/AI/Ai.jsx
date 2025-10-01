@@ -98,6 +98,7 @@ useEffect(() => {
           <div className="input-row">
             <input
               value={input}
+              maxLength="200"
               onChange={(e) => setInput(e.target.value)}
               placeholder="Zadaj pytanie o sieci..."
             />
