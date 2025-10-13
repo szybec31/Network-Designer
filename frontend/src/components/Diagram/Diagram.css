@@ -1,6 +1,6 @@
 
 .container-devices{
-    width: 225px;
+    width: 200px;
     /* align-self: flex-start; */
     display: flex;
     background-color: #a9aaab;
@@ -24,7 +24,7 @@
   border-radius: 8px;
   cursor: pointer;
   width: 85px;
-  height:90px;
+  height:80px;
   transition: background-color 0.3s;
 }
 
@@ -45,7 +45,7 @@
   border-radius: 8px;
   cursor: pointer;
   width: 180px;
-  height:55px;
+  height:50px;
   transition: background-color 0.3s;
 }
 
@@ -60,7 +60,7 @@
 }
 
 .bar-container{
-    width: 225px;
+    width: 200px;
     margin: auto;
     text-align: center;
     display: block;

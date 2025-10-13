@@ -7,6 +7,7 @@ import { Stage, Layer, Image as KonvaImage, Text, Line, Rect } from "react-konva
 import InfoBox from '../InfoBox';
 import '../style.css';
 import './Diagram.css';
+import EditModal from "./EditModal.jsx"
 
 const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) => {
     const [image] = useImage(img);
@@ -37,7 +38,7 @@ const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) =>
         fontSize={14}
         width={64}
         align="center"
-        onDblClick={() => onDoubleClick({ id, x, y, name })}
+        onDblClick={() => onDoubleClick && onDoubleClick()}
       />
   </>
 );
@@ -75,7 +76,6 @@ const DEVICE_TYPES = {
 
   const [devices, setDevices] = useState([]);
   const [deviceTypes, setDeviceTypes] = useState({});
-  const [editingDevice, setEditingDevice] = useState(null);
 
 
 
@@ -129,8 +129,6 @@ const DEVICE_TYPES = {
   const [zoneDrawing, setZoneDrawing] = useState(false);
   const [zoneStart, setZoneStart] = useState(null); // {x, y}
   const [zones, setZones] = useState([]);
-  const pointer = stageRef.current?.getPointerPosition();
-  const [editingZone, setEditingZone] = useState(null);
   const [zoneStroke, setZoneStroke] = useState("#0000ff");
 
 const hexToRgba = (hex, alpha = 0.3) => {
@@ -140,7 +138,12 @@ const hexToRgba = (hex, alpha = 0.3) => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-  const [deleteMode, setDeleteMode] = useState(false);
+const [deleteMode, setDeleteMode] = useState(false);
+
+const [notes, setNotes] = useState([]);
+const [editingItem, setEditingItem] = useState(null);
+
+
 
 
 useEffect(() => {
@@ -158,6 +161,7 @@ useEffect(() => {
       setDevices(data.devices || []);
       setConnections(data.connections || []);
       setZones(data.zones || []);
+      setNotes(data.notes || []);
     } catch (err) {
       setError(err.message);
     }
@@ -245,36 +249,6 @@ const handleDeviceClick = (clickedId) => {
       setDevices(prev => [...prev, newDevice]);
     };
 
-    const handleDoubleClick = (device) => {
-        if (!stageRef.current) return;
-
-        const stage = stageRef.current.getStage();
-        const transform = stage.getAbsoluteTransform().copy();
-        transform.invert();
-
-        const pos = transform.point({ x: device.x , y: device.y + 68 }); // środek tekstu
-        const box = stage.container().getBoundingClientRect();
-        setEditingDevice({
-            id: device.id,
-            x: box.left + pos.x,
-            y: box.top + pos.y,
-            name: device.name,
-          });
-    };
-
-    const handleEditChange = (e) => {
-      const newName = e.target.value;
-      setEditingDevice((prev) => ({ ...prev, name: newName }));
-    };
-
-    const handleEditBlur = () => {
-      setDevices((prev) =>
-        prev.map((d) =>
-          d.id === editingDevice.id ? { ...d, name: editingDevice.name } : d
-        )
-      );
-      setEditingDevice(null);
-    };
 
 /* Funkcje akcji - projektu */
 
@@ -299,17 +273,18 @@ const handleDeviceClick = (clickedId) => {
 };
 /* Wyczyść projekt - poza tłem i rozmiarami */
 const handleClear = () => {
-  setDevices([]);
-  setConnections([]);
-  setZones([]);
-  setEditingDevice(null);
-  setEditingZone(null);
+    setDevices([]);
+    setConnections([]);
+    setZones([]);
+    setNotes([]);
+    setEditingItem(null);
 };
 const saveDiagram = async () => {
   const diagramData = {
     devices,
     connections,
     zones,
+    notes
   };
 
   try {
@@ -348,7 +323,7 @@ const saveDiagram = async () => {
                     <h3>Urządzenia</h3>
                 <div className="container-devices">
                 {Object.entries(deviceTypes).map(([type, { name, image }]) => (
-                  <button key={type} className="buttons" onClick={() => addDevice(type)}>
+                  <button key={type} className="buttons" style={{ height: "95px" }} onClick={() => addDevice(type)}>
                     {image && <img src={image} alt={name} className="device-icon" />}
                     <span>{name}</span>
                   </button>
@@ -356,51 +331,29 @@ const saveDiagram = async () => {
 
                 </div>
 
+
                 </div>
 
                 <div className="container-canvas">
-                      {editingDevice && (
-                      <input
-                        autoFocus
-                        value={editingDevice.name}
-                        onChange={handleEditChange}
-                        onBlur={handleEditBlur}
-                        style={{
-                          position: 'absolute',
-                          top: editingDevice.y,
-                          left: editingDevice.x,
-                          width: '64px',
-                          fontSize: '14px',
-                          zIndex: 10,
-                        }}
-                      />
-                    )}
 
-                    {editingZone && (
-                      <input
-                        autoFocus
-                        value={editingZone.name}
-                        onChange={(e) =>
-                          setEditingZone((prev) => ({ ...prev, name: e.target.value }))
-                        }
-                        onBlur={() => {
-                          setZones((prev) =>
-                            prev.map((z, idx) =>
-                              idx === editingZone.index ? { ...z, name: editingZone.name } : z
-                            )
-                          );
-                          setEditingZone(null);
-                        }}
-                        style={{
-                          position: "absolute",
-                          top: editingZone.y,
-                          left: editingZone.x,
-                          width: "100px",
-                          fontSize: "14px",
-                          zIndex: 10,
-                        }}
-                      />
-                    )}
+                {/* Modal edycji (urządzenie / strefa / notatka) */}
+                <EditModal
+                  item={editingItem}
+                  onSave={(item, newValue) => {
+                    // delegujemy do funkcji poniżej (możesz też wyciągnąć do osobnej funkcji)
+                    if (!item) return;
+                    if (item.type === "device") {
+                      setDevices(prev => prev.map(d => d.id === item.id ? { ...d, name: newValue } : d));
+                    } else if (item.type === "zone") {
+                      setZones(prev => prev.map((z, i) => i === item.index ? { ...z, name: newValue } : z));
+                    } else if (item.type === "note") {
+                      setNotes(prev => prev.map(n => n.id === item.id ? { ...n, text: newValue } : n));
+                    }
+                    setEditingItem(null);
+                  }}
+                  onCancel={() => setEditingItem(null)}
+                />
+
 
                 <Stage ref={stageRef} width={1000} height={1000}
                   onMouseDown={(e) => {
@@ -443,17 +396,7 @@ const saveDiagram = async () => {
                                 setZones((prev) => prev.filter((_, index2) => index2 !== i));
                                 }
                             }}
-                            onDblClick={(e) => {
-                            const stage = stageRef.current.getStage();
-                            const pointer = stage.getPointerPosition();
-                            const containerBox = stage.container().getBoundingClientRect();
-                            setEditingZone({
-                              index: i,
-                              name: zone.name,
-                              x: containerBox.left + pointer.x,
-                              y: containerBox.top + pointer.y,
-                            });
-                          }}
+                            onDblClick={() => setEditingItem({ type: "zone", index: i, name: zone.name })}
                           />
                           <Text
                             x={zone.x + 5}
@@ -478,12 +421,11 @@ const saveDiagram = async () => {
                         </Layer>
 
                       <Layer>
-
                             {connections.map((conn, i) => {
                               const from = devices.find(d => d.id === conn.fromId);
                               const to = devices.find(d => d.id === conn.toId);
-                              const totalLinks = getLinkCount(from.id, to.id, connections);
                               if (!from || !to) return null;
+                              const totalLinks = getLinkCount(from.id, to.id, connections);
 
                                  const { style } = CONNECTION_TYPES[conn.type] || { style: { color: "gray", width: 1 } };
                                  const linkIndex = getLinkIndex(from.id, to.id, connections, i);
@@ -517,6 +459,50 @@ const saveDiagram = async () => {
                             })}
                       </Layer>
 
+                        {/* Notatki */}
+                      <Layer>
+                          {notes.map(note => (
+                            <Text
+                              key={note.id}
+                              x={note.x}
+                              y={note.y}
+                              text={note.text}
+                              fontSize={note.fontSize}
+                              fill={note.fill}
+                              draggable
+                              dragBoundFunc={(pos) => {
+                                const textWidth = note.text.length * (note.fontSize / 2); // uproszczone oszacowanie szerokości
+                                const textHeight = note.fontSize + 6; // wysokość linii
+
+                                const maxX = 1000 - textWidth;
+                                const maxY = 1000 - textHeight;
+
+                                return {
+                                  x: Math.max(0, Math.min(pos.x, maxX)),
+                                  y: Math.max(0, Math.min(pos.y, maxY)),
+                                };
+                              }}
+                              onDragEnd={e => {
+                                setNotes(prev =>
+                                  prev.map(n =>
+                                    n.id === note.id
+                                      ? { ...n, x: e.target.x(), y: e.target.y() }
+                                      : n
+                                  )
+                                );
+                              }}
+                              onDblClick={() => setEditingItem({ type: "note", id: note.id, text: note.text })}
+                              onClick={() => {
+                                if (deleteMode) {
+                                  setNotes(prev => prev.filter(n => n.id !== note.id));
+                                }
+                              }}
+                            />
+                          ))}
+
+                      </Layer>
+
+
                       <Layer>
                         {/* Urządzenia */}
                         {devices.map((d) =>
@@ -529,7 +515,7 @@ const saveDiagram = async () => {
                               name={d.name}
                               img={d.img}
                               onDragMove={(e) => handleDragMove(d.id, e)}
-                              onDoubleClick={handleDoubleClick}
+                              onDoubleClick={() => setEditingItem({ type: "device", id: d.id, name: d.name })}
                               onClick={() => {
                                 if (deleteMode) {
                                       setDevices((prev) => prev.filter((dev) => dev.id !== d.id));
@@ -552,6 +538,22 @@ const saveDiagram = async () => {
                     <h3>Narzędzia akcji</h3>
                     <div className="container-devices">
                         <button className="buttons-specials" onClick={saveDiagram}>Zapisz Schemat</button>
+                        <button
+                          className="buttons-specials"
+                          onClick={() => {
+                            const newNote = {
+                              id: Date.now(),
+                              x: 200,
+                              y: 200,
+                              text: "Nowa notatka",
+                              fontSize: 16,
+                              fill: "black"
+                            };
+                            setNotes(prev => [...prev, newNote]);
+                          }}
+                        >
+                          Dodaj notatkę
+                        </button>
                         <button className="buttons" onClick={handleDownload}>Pobierz Schemat</button>
                         <button className="buttons" onClick={handleDownloadLegend}>Pobierz Legendę</button>
                         <button className="buttons" onClick={() => setDeleteMode(!deleteMode)}>
