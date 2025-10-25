@@ -56,9 +56,27 @@ const Info = () => {
 
                     </div>
                 </div>
-
+                    <div className="step">
+                    <h3>1. Zaprojektuj grupy robocze</h3>
+                    <div className="text">
+                        Strona pozwala wyznaczyć logiczne grupy VLAN, które ograniczają ruch rozgłoszeniowy i zwiększają wydajność sieci.
+                        Zastosowanie VLANów zwiększa bezpieczeństwo, ponieważ nie ma możliwości komunikacji między różnymi VLANami w warstwie łącza danych.
+                        Gotowa tabela przedstawia numer VLANu, nazwę grupy roboczej oraz przewidywaną ilość hostów.
+                        Gotowy podział będzie można następnie wykorzystać w podziale adresacji.
+                        Należy pamiętać o zapisaniu tabeli.
+                        W przeciwnym wypadku zmiany zostaną utracone.
+                        Gotową tabelę można pobrać do formatu CSV.
+                        <br/><br/>
+                        <figure style={{ textAlign: "center" }}>
+                          <img src="/assets/VLAN.png" alt="VLAN"/>
+                          <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
+                            Przykładowe grupy VLAN
+                          </figcaption>
+                        </figure>
+                    </div>
+                </div>
                 <div className="step">
-                    <h3>1. Zaprojektuj schemat projektowanej sieci</h3>
+                    <h3>2. Zaprojektuj schemat projektowanej sieci</h3>
                     <div className="text">
                         Ta strona umożliwia utworzenie zaawansowanego schematu sieci komputerowej.
                         Strona została podzielona na trzy główne sekcje. Pierwsza z nich umożliwia dodawanie urządzeń na schemat.
@@ -92,25 +110,6 @@ const Info = () => {
                     </div>
                 </div>
 
-                <div className="step">
-                    <h3>2. Zaprojektuj grupy robocze</h3>
-                    <div className="text">
-                        Strona pozwala wyznaczyć logiczne grupy VLAN, które ograniczają ruch rozgłoszeniowy i zwiększają wydajność sieci.
-                        Zastosowanie VLANów zwiększa bezpieczeństwo, ponieważ nie ma możliwości komunikacji między różnymi VLANami w warstwie łącza danych.
-                        Gotowa tabela przedstawia numer VLANu, nazwę grupy roboczej oraz przewidywaną ilość hostów.
-                        Gotowy podział będzie można następnie wykorzystać w podziale adresacji.
-                        Należy pamiętać o zapisaniu tabeli.
-                        W przeciwnym wypadku zmiany zostaną utracone.
-                        Gotową tabelę można pobrać do formatu CSV.
-                        <br/><br/>
-                        <figure style={{ textAlign: "center" }}>
-                          <img src="/assets/VLAN.png" alt="VLAN"/>
-                          <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
-                            Przykładowe grupy VLAN
-                          </figcaption>
-                        </figure>
-                    </div>
-                </div>
 
                 <div className="step">
                     <h3>3. Zaprojektuj adresację IPv4</h3>
@@ -153,6 +152,7 @@ const Info = () => {
                     <div className="text">
                         Ta strona jest skierowana zarówno dla użytkowników z jak i bez doświadczenia w projektowaniu sieci.
                         Jeżeli użytkownik będzie miał jakiś problem lub pytanie dotyczące sieci, asystent AI może zasugerować możliwe rozwiązania.
+                        Moduł pozwala użytkownikom zadawać pytania z zakresu sieci oraz analizuje utworzone diagramy pod kątem błędów i usprawnień projektu.
                         Pamiętaj, że AI może popełniać błędy i każdą podaną informację należy weryfikować.
                     </div>
                 </div>

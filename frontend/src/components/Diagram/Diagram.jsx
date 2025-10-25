@@ -84,7 +84,7 @@ const DEVICE_TYPES = {
   const [connections, setConnections] = useState([]);
   const CONNECTION_TYPES = {
       copper: {
-        label: "Kabel Miedziany",
+        label: "Kabel Skrętka",
         icon: "/icons/copper.png",
         style: { color: "black", width: 3 }
       },

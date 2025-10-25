@@ -131,9 +131,9 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                     "access": str(refresh.access_token),
                 })
             else:
-                code = 11#generate_verify_code() # Tymczasowo wyłączony  !!!!
+                code = generate_verify_code() # Tymczasowo wyłączony  !!!!
                 cache.set(f"2fa_code_user_{code}", user.email, timeout=300)
-                #ConfirmCodeMail(email,code)               # Tymczasowo wyłączony  !!!!
+                ConfirmCodeMail(user.email,code)               # Tymczasowo wyłączony  !!!!
                 print(user.email)
                 print(code)
                 return Response({"requires_2fa": "true"})
@@ -510,6 +510,7 @@ class AI_assistantView(APIView):
     def post(self, request, *args, **kwargs):
         pk = kwargs.get("pk")
         user_message = request.data.get("message", "")
+        topology = request.data.get("topology", None)  # ← opcjonalna topologia JSON
 
         if not user_message:
             return JsonResponse({"error": "Brak wiadomości"}, status=400)
@@ -522,7 +523,7 @@ class AI_assistantView(APIView):
         except Projects.DoesNotExist:
             return JsonResponse({"error": "Projekt nie istnieje"}, status=404)
 
-        # --- 🔑 Ujednolicenie historii ---
+        # --- 🔑 Ujednolicenie historii czatu ---
         history = project.ai
         if isinstance(history, str):
             try:
@@ -532,7 +533,7 @@ class AI_assistantView(APIView):
         if not isinstance(history, list):
             history = []
 
-        # dodaj nową wiadomość
+        # dodaj nową wiadomość użytkownika (bez topologii)
         history.append({"role": "user", "content": user_message})
 
         headers = {
@@ -540,18 +541,35 @@ class AI_assistantView(APIView):
             "Content-Type": "application/json"
         }
 
+        # --- Zbudowanie pełnego kontekstu dla AI ---
+        messages = [
+            {"role": "system", "content": (
+                "Jesteś ekspertem od projektowania i bezpieczeństwa sieci komputerowych. "
+                "Odpowiadaj tylko na pytania związane z sieciami (np. routing, adresacja, protokoły, bezpieczeństwo, topologie). "
+                "Jeśli pytanie nie dotyczy sieci, odpowiedz krótko: 'To pytanie nie jest związane z tematyką sieci.' "
+                "Twoje odpowiedzi mają być zwięzłe, jasne i poprawne technicznie, maksymalnie kilka akapitów."
+            )}
+        ] + history
+
+        # --- Jeśli użytkownik przesłał topologię, dodaj ją tylko do tego zapytania ---
+        if topology:
+            try:
+                # zamieniamy na czytelny JSON-tekst
+                topology_str = json.dumps(topology, ensure_ascii=False, indent=2)
+                messages.append({
+                    "role": "user",
+                    "content": f"Oto aktualna topologia sieci (w formacie JSON, tylko do analizy — nie zapamiętuj jej):\n{topology_str}"
+                })
+                print(f"[INFO] Topologia została dołączona do zapytania dla projektu {pk}")
+            except Exception as e:
+                print(f"[WARN] Błąd przy konwersji topologii: {e}")
+
         payload = {
             "model": "mistralai/mistral-7b-instruct",
-            "messages": [
-                {"role": "system", "content": (
-                    "Jesteś ekspertem od projektowania i bezpieczeństwa sieci komputerowych. "
-                    "Odpowiadaj tylko na pytania związane z sieciami (np. routing, adresacja, protokoły, bezpieczeństwo, topologie). "
-                    "Jeśli pytanie nie dotyczy sieci, odpowiedz krótko: 'To pytanie nie jest związane z tematyką sieci.' "
-                    "Twoje odpowiedzi mają być zwięzłe, jasne i poprawne technicznie, maksymalnie kilka akapitów."
-                )}
-            ] + history
+            "messages": messages
         }
 
+        # --- Wysłanie zapytania do API AI ---
         response = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers=headers,
@@ -573,14 +591,16 @@ class AI_assistantView(APIView):
                 status=500
             )
 
-        # dodaj odpowiedź AI
+        # --- Zapis tylko wiadomości tekstowych ---
         history.append({"role": "assistant", "content": ai_reply})
-
-        # zapis do bazy
         project.ai = history
         project.save(update_fields=["ai"])
 
-        return JsonResponse({"reply": ai_reply, "project_id": pk})
+        return JsonResponse({
+            "reply": ai_reply,
+            "project_id": pk,
+            "topology_used": bool(topology)  # info pomocnicze dla frontendu
+        })
 
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
