@@ -49,10 +49,10 @@ const Info = () => {
         <main className="main-content">
             <div className="container-info">
                 <div className="step">
-                    <h2>Jak zaprojektować sieć komputerową przy pomocy narzędzia Network Designer?</h2>
+                    <h2>Jak zaprojektować sieć komputerową za pomocą narzędzia Network Designer?</h2>
                     <div className="text">
 
-                        Poniżej zostały przedstawione kroki zaproponowane przez developera do efektywnego projektowania sieci komputerowych z wykorzystaniem Network Designer.
+                        Poniżej przedstawiono kroki zaproponowane przez developera, ułatwiające efektywne projektowanie sieci komputerowych z wykorzystaniem narzędzia Network Designer.
 
                     </div>
                 </div>
@@ -60,12 +60,10 @@ const Info = () => {
                     <h3>1. Zaprojektuj grupy robocze</h3>
                     <div className="text">
                         Strona pozwala wyznaczyć logiczne grupy VLAN, które ograniczają ruch rozgłoszeniowy i zwiększają wydajność sieci.
-                        Zastosowanie VLANów zwiększa bezpieczeństwo, ponieważ nie ma możliwości komunikacji między różnymi VLANami w warstwie łącza danych.
-                        Gotowa tabela przedstawia numer VLANu, nazwę grupy roboczej oraz przewidywaną ilość hostów.
-                        Gotowy podział będzie można następnie wykorzystać w podziale adresacji.
-                        Należy pamiętać o zapisaniu tabeli.
-                        W przeciwnym wypadku zmiany zostaną utracone.
-                        Gotową tabelę można pobrać do formatu CSV.
+                        Zastosowanie VLAN-ów zwiększa bezpieczeństwo, ponieważ nie ma możliwości komunikacji między różnymi VLAN-ami w warstwie łącza danych.
+                         Gotowa tabela przedstawia numer VLAN-u, nazwę grupy roboczej oraz przewidywaną liczbę hostów.
+                         Gotowy podział można następnie wykorzystać w podziale adresacji.
+                         Należy pamiętać o zapisaniu tabeli - w przeciwnym wypadku zmiany zostaną utracone. Gotową tabelę można pobrać w formacie CSV.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
                           <img src="/assets/VLAN.png" alt="VLAN"/>
@@ -83,13 +81,13 @@ const Info = () => {
                         Są to między innymi urządzenia sieciowe np. przełącznik, router oraz urządzenia końcowe np. laptop, kamera.
                         Główną sekcją jest widok schematu. To właśnie na nim pojawią się dodawane urządzenia, które można przeciągać po schemacie.
                         <br/><br/>
-                        Ostatnia sekacja umożliwa dodawanie stref oraz możliwość połączenia urządzeń na schemacie.
-                        Aby móc to zrobić należy włączyć tryb rysowania lub analogicznie tryb łączenia.
-                        Będąc w trybie rysowania stref należy trzymając przycisk myszy, przeciągnąć ją w dowolnym kierunku.
-                        W trybie łączenia należy wybrać odpowiedni typ połączenia, a następnie nacisnąć najpierw jedno urządzenia a następnie drugie.
+                        Ostatnia sekcja umożliwia dodawanie stref oraz możliwość połączenia urządzeń na schemacie.
+                        Aby móc to zrobić, należy włączyć tryb rysowania lub analogicznie tryb łączenia.
+                        Będąc w trybie rysowania stref, należy trzymając przycisk myszy, przeciągnąć ją w dowolnym kierunku.
+                        W trybie łączenia należy wybrać odpowiedni typ połączenia, a następnie nacisnąć najpierw jedno urządzenie a następnie drugie.
                         Sekcja ta umożliwia również wyczyszczenie schematu lub usunięcie danego elementu. Aby usunąć dany element należy włączyć tryb usuwania i kliknąć na dany element schematu.
-                        Po zakończonej akcji należy pamiętać o wyłączeniu trybu rysowania / łączenia.
-                        Zarówno urządzenia jak i strefy mają swoją domyślną nazwę, którą można zmienić klikająć dwukrotnie myszką na nazwę lub strefę.
+                        Po zakończeniu pracy należy pamiętać o wyłączeniu trybu rysowania lub łączenia.
+                        Zarówno urządzenia, jak i strefy mają swoją domyślną nazwę, którą można zmienić klikając dwukrotnie myszą na nazwę lub strefę.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
                           <img src="/assets/Stan.png" alt="Włączenie/Wyłączenie trybu rysowania"/>
@@ -98,7 +96,7 @@ const Info = () => {
                           </figcaption>
                         </figure>
 
-                        WAŻNE: Każdą zmianę wprowadzoną na schemacie należy zapisać. W przeciwnym wypadku zmiany zostaną utracone. Gotowy schemat można pobrać w formacie PNG wraz z legendą.
+                        Uwaga! Każdą zmianę wprowadzoną na schemacie należy zapisać. W przeciwnym wypadku zmiany zostaną utracone. Gotowy schemat można pobrać w formacie PNG wraz z legendą.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
                           <img src="/assets/Example_Diagram.png" alt="Diagram przykładowy"/>
@@ -114,12 +112,12 @@ const Info = () => {
                 <div className="step">
                     <h3>3. Zaprojektuj adresację IPv4</h3>
                     <div className="text">
-                        Aby urządzenia mogły się komunikaować, należy wykonać podział adresacji dla projektowanej sieci.
-                        Podział adresacji wykonywany jest na podstawie podanego przez użytkownika adresu sieciowego z maską oraz ilości sieci o danej pojemności.
+                        Aby urządzenia mogły się komunikować, należy wykonać podział adresacji dla projektowanej sieci.
+                        Podział adresacji wykonywany jest na podstawie podanego przez użytkownika adresu sieciowego z maską oraz liczby sieci o danej pojemności.
                         Podział jest wykonany automatycznie z wykorzystaniem metody VLSM.
-                        Jeżeli wcześniej zdefiniowano VLANy, można je uwzględnić do podziału na podsieci.
+                        Jeżeli wcześniej zdefiniowano VLAN-y, można je uwzględnić przy podziale na podsieci.
                         Wynikiem jest tabela przedstawiająca szczegóły każdej podsieci. Należy pamiętać o zapisaniu tabeli.
-                        W przeciwnym wypadku zmiany zostaną utracone.
+                        W przeciwnym razie zmiany nie zostaną zapisane.
                         Gotową tabelę można pobrać do formatu CSV.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
@@ -134,9 +132,9 @@ const Info = () => {
                 <div className="step">
                     <h3>4. Wprowadź rzeczywiste modele urządzeń</h3>
                     <div className="text">
-                        Ta strona pozwoli przechowywać dane na temat wybranych rzeczywistych modeli urządzeń,
+                        Ta strona pozwoli przechowywać dane dotyczące wybranych rzeczywistych modeli urządzeń,
                         wraz z hiperłączem do sklepu internetowego oraz najważniejszymi parametrami urządzenia.
-                        Następnie można przypisać rzeczywiste modele urządzeń do odpowiednich urządzeń znajdujących się na shemacie sieci.
+                        Następnie można przypisać rzeczywiste modele urządzeń do odpowiednich urządzeń znajdujących się na schemacie sieci.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
                           <img src="/assets/PrzypisanieUrz.png" alt="Urządzenia"/>
@@ -150,8 +148,8 @@ const Info = () => {
                 <div className="step">
                     <h3>5. Skorzystaj z pomocy AI</h3>
                     <div className="text">
-                        Ta strona jest skierowana zarówno dla użytkowników z jak i bez doświadczenia w projektowaniu sieci.
-                        Jeżeli użytkownik będzie miał jakiś problem lub pytanie dotyczące sieci, asystent AI może zasugerować możliwe rozwiązania.
+                        Ta strona jest skierowana zarówno dla użytkowników z, jak i bez doświadczenia w projektowaniu sieci.
+                        Jeżeli użytkownik będzie miał jakiś problem, lub pytanie dotyczące sieci, asystent AI może zasugerować możliwe rozwiązania.
                         Moduł pozwala użytkownikom zadawać pytania z zakresu sieci oraz analizuje utworzone diagramy pod kątem błędów i usprawnień projektu.
                         Pamiętaj, że AI może popełniać błędy i każdą podaną informację należy weryfikować.
                     </div>
@@ -161,6 +159,7 @@ const Info = () => {
                     <h3>6. Zapoznaj się z możliwymi zagrożeniami w sieciach komputerowych</h3>
                     <div className="text">
                         Ta strona pełni funkcję czysto informacyjną. Przedstawia opisy i możliwe rozwiązania związane z bezpieczeństwem w sieciach komputerowych.
+                        Przedstawione treści pochodzą z materiałów Cisco <a target="_blank" href="https://www.netacad.com">Strona cisco netacad</a>
                     </div>
                 </div>
 
@@ -169,8 +168,8 @@ const Info = () => {
                     <div className="text">
                         Strona pozwala utworzyć kosztorys, czyli podsumowanie kosztów wynikających z zastosowanych urządzeń, materiałów oraz licencji oprogramowania.
                         Dane o wcześniej zdefiniowanych modelach urządzeń można pobrać do kosztorysu za pomocą przycisku "Wczytaj Modele Urządzeń".
-                        Kosztorys sam potrafi wyliczyć sumę i całkowity koszt projektu.
-                        Należy pamiętać o zapisaniu tabeli.
+                        Kosztorys automatycznie oblicza sumę i całkowity koszt projektu.
+                        Nie zapisanie tabeli spowoduje utratę zmian.
                         W przeciwnym wypadku zmiany zostaną utracone.
                         Gotową tabelę można pobrać do formatu CSV.
                         <br/><br/>
