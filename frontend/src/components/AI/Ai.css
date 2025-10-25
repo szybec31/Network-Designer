@@ -2,16 +2,18 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 900px;
+  min-width: 1100px;
+  max-width: 1300px;
   margin: auto;
-  text-align:justify;
+  text-align: justify;
 }
 
+/* Chat area */
 .chat-box {
   background: #1e1e1e;
   padding: 15px;
   border-radius: 10px;
-  height: 400px;
+  height: 550px;
   overflow-y: auto;
   margin-bottom: 15px;
   display: flex;
@@ -19,6 +21,7 @@
   gap: 10px;
 }
 
+/* Wiadomości */
 .msg {
   display: flex;
   width: 100%;
@@ -32,32 +35,35 @@
   justify-content: flex-start;
 }
 
+/* Bąbelki */
 .bubble {
   max-width: 70%;
   padding: 10px 15px;
   border-radius: 15px;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.5;
   word-wrap: break-word;
 }
 
-/* user (prawa strona, niebieskie) */
+/* user (prawa strona, czarne bąbelki) */
 .msg.user .bubble {
-  background: #0078ff;
+  background: #000;
   color: white;
   border-bottom-right-radius: 5px;
 }
 
-/* assistant (lewa strona, szare) */
+/* assistant (lewa strona, jasnoszare) */
 .msg.assistant .bubble {
   background: #e0e0e0;
   color: #000;
   border-bottom-left-radius: 5px;
 }
 
+/* input */
 .input-row {
   display: flex;
   gap: 10px;
+  color: white;
 }
 
 .input-row input {
@@ -71,17 +77,55 @@
   padding: 10px 15px;
   border: none;
   border-radius: 8px;
-  background: #0078ff;
+  background: #000;
   color: white;
   cursor: pointer;
   transition: 0.2s;
 }
 
 .input-row button:hover {
-  background: #005fcc;
+  background: #333;
 }
 
+/* Tytuł sekcji */
 .container-Ai h2 {
   color: white;
+}
 
+/* Formatowanie treści markdown (od AI) */
+.bubble h1, .bubble h2, .bubble h3 {
+  font-size: 1.1rem;
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+  font-weight: 600;
+}
+
+/* listy wypunktowane i numerowane */
+.bubble ul,
+.bubble ol {
+  margin-left: 1.5em;
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+  padding-left: 1em;
+}
+
+/* każdy element listy */
+.bubble li {
+  margin-bottom: 0.3em;
+  color: inherit;
+}
+
+/* numer / punktor listy */
+.bubble li::marker {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* pogrubienia i akapity */
+.bubble strong {
+  color: #000; /* czarny zamiast niebieskiego */
+}
+
+.bubble p {
+  margin: 0.3em 0;
 }

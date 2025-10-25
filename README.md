@@ -38,9 +38,10 @@ Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-en
 - Asystent AI
   - Wysyłanie zapytań do LLM wraz z historią chatu
   - Zapis i odczyt historii rozmowy z AI
+  - Analiza utworzonego schematu sieci
 - Bezpieczeństwo
   - Odczyt informacji na temat typowych zagrożeń w sieciach
-- Inwentaryzacja
+- Modele rzeczywistych urządzeń
   - Dodanie rzeczywistych modeli urządzeń sieciowych
   - Przypisanie modeli do danych urządzeń na schemacie
 - Kosztorys

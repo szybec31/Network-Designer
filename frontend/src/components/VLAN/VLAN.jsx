@@ -163,7 +163,7 @@ const VLAN = () => {
                 <button onClick={addRow}>➕ Dodaj wiersz</button>
                 <button onClick={removeRow}>➖ Usuń ostatni</button>
                 <button onClick={handleSave}>Zapisz</button>
-                <button onClick={downloadCSV}>Pobierz kosztorys CSV</button>
+                <button onClick={downloadCSV}>Pobierz plik CSV</button>
               </div>
 
             </div>
