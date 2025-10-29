@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import InfoBox from '../InfoBox';
 import '../style.css';
 import './VLAN.css';
+import { handleApiError } from '../handleApiError'
 
 const VLAN = () => {
     const [rows, setRows] = useState ([
@@ -48,6 +49,9 @@ const VLAN = () => {
             body: JSON.stringify({vlan: rows })
           });
 
+          const handled = await handleApiError(response, navigate);
+          if (handled) return;
+
           if (!response.ok) {
             throw new Error('Błąd zapisu.');
           }
@@ -71,6 +75,9 @@ const VLAN = () => {
                 }
               }
             );
+            const handled = await handleApiError(res, navigate);
+            if (handled) return;
+
             if (!res.ok) throw new Error("Nie udało się pobrać danych");
             const data = await res.json();
 
@@ -95,6 +102,8 @@ const VLAN = () => {
       },
     });
 
+    const handled = await handleApiError(res, navigate);
+    if (handled) return;
     if (!res.ok) {
       throw new Error("Nie udało się pobrać pliku CSV");
     }

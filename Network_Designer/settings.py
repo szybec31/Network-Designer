@@ -51,13 +51,14 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     "rest_framework.authtoken",
-    "allauth",
-    "allauth.account",
-    "allauth.socialaccount",
-    "allauth.socialaccount.providers.google",
-    "dj_rest_auth",
-    "dj_rest_auth.registration",
+    #"allauth",
+    #"allauth.account",
+    #"allauth.socialaccount",
+    #"allauth.socialaccount.providers.google",
+    #"dj_rest_auth",
+    #"dj_rest_auth.registration",
 ]
+
 SITE_ID = 1
 LOGIN_REDIRECT_URL = "/dashboard"
 
@@ -97,9 +98,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'allauth.account.middleware.AccountMiddleware',
+    #'allauth.account.middleware.AccountMiddleware',
     'api.middleware.EndpointLoggingMiddleware',
-    'api.middleware.EndpointStatsMiddleware',
 ]
 
 ROOT_URLCONF = 'Network_Designer.urls'

@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import '../style.css';
 import './Ai.css';
 import InfoBox from '../InfoBox';
+import { handleApiError } from '../handleApiError'
 
 const Ai = () => {
   const token = localStorage.getItem("access");
@@ -32,7 +33,8 @@ useEffect(() => {
           "Authorization": `Bearer ${token}`
         }
       });
-
+      const handled = await handleApiError(res, navigate);
+      if (handled) return;
       if (!res.ok) throw new Error("Błąd pobierania historii czatu");
 
       const data = await res.json();

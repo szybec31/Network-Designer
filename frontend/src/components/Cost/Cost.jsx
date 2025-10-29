@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import '../style.css';
 import InfoBox from '../InfoBox';
 import './Cost.css';
-
+import { handleApiError } from '../handleApiError'
 
 const CostTable = () => {
   const [rows, setRows] = useState([
@@ -44,7 +44,7 @@ const CostTable = () => {
     }
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`, {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -52,8 +52,9 @@ const CostTable = () => {
         },
         body: JSON.stringify({cost_estimate: rows })
       });
-
-      if (!response.ok) {
+      const handled = await handleApiError(res, navigate);
+      if (handled) return;
+      if (!res.ok) {
         throw new Error('Błąd zapisu.');
       }
 
@@ -79,6 +80,8 @@ useEffect(() => {
             }
           }
         );
+        const handled = await handleApiError(res, navigate);
+        if (handled) return;
         if (!res.ok) throw new Error("Nie udało się pobrać danych");
         const data = await res.json();
 
@@ -102,6 +105,8 @@ useEffect(() => {
         "Authorization": `Bearer ${token}`,
       },
     });
+    const handled = await handleApiError(res, navigate);
+    if (handled) return;
 
     if (!res.ok) {
       throw new Error("Nie udało się pobrać pliku CSV");
