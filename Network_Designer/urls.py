@@ -29,8 +29,8 @@ from api.views import Diagram
 from api.views import DeviceModels
 from api.views import ThreatListView
 from api.views import AI_assistantView
-from api.views import login_google
-from api.views import ConnectToGoogle
+#from api.views import login_google
+#from api.views import ConnectToGoogle
 
 urlpatterns = [
     path('api/projects/<int:pk>/ai/', AI_assistantView.as_view(), name="AI"),
@@ -53,11 +53,11 @@ urlpatterns = [
     path('api/projects/<int:pk>/devices/', DeviceModels.as_view(), name="DeviceModels"),
     path('api/security/', ThreatListView.as_view(), name="Treat"),
     path("api/legend/", get_legend, name="get_legend"),
-    path("api/connect_google/", ConnectToGoogle.as_view(), name="connect_google"),
+    #path("api/connect_google/", ConnectToGoogle.as_view(), name="connect_google"),
 
 
-    path("auth/", include("dj_rest_auth.urls")),
-    path("auth/registration/", include("dj_rest_auth.registration.urls")),
-    path("auth/google/", login_google),
+    #path("auth/", include("dj_rest_auth.urls")),
+    #path("auth/registration/", include("dj_rest_auth.registration.urls")),
+    #path("auth/google/", login_google),
 
 ]

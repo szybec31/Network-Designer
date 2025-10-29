@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import InfoBox from '../InfoBox';
 import './Mod.css';
 import '../style.css';
-
+import { handleApiError } from '../handleApiError'
 
 const Mod = () => {
   const { id } = useParams();
@@ -40,6 +40,8 @@ const CreateNewProject = async (e) => {
         description: project.description
       })
     });
+    const handled = await handleApiError(res, navigate);
+    if (handled) return;
 
     if (!res.ok) throw new Error("Utworzenie projektu niepowiodło się.");
 

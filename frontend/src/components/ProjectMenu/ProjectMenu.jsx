@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import InfoBox from '../InfoBox';
 import './ProjectMenu.css';
 import '../style.css';
+import { handleApiError } from '../handleApiError'
 
 const ProjectMenu = () => {
     const [projects, setProjects] = useState({
@@ -35,6 +36,9 @@ const makeNavProject = (path) => () => navigate(`/project/${id}/${path}`);
             "Authorization": `Bearer ${token}`
           }
         });
+        const handled = await handleApiError(res, navigate);
+        if (handled) return;
+
         if (!res.ok) {
           throw new Error("Błąd podczas pobierania danych użytkownika.");
         }
@@ -58,6 +62,8 @@ const DeleteProject = async (e) => {
             "Authorization": `Bearer ${token}`
           },
         });
+        const handled = await handleApiError(res, navigate);
+        if (handled) return;
         if (res.ok){
             alert("Usunięto projekt.");
             navigate("/dashboard");

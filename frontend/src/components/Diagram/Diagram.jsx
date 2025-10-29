@@ -8,6 +8,7 @@ import InfoBox from '../InfoBox';
 import '../style.css';
 import './Diagram.css';
 import EditModal from "./EditModal.jsx"
+import { handleApiError } from '../handleApiError'
 
 const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) => {
     const [image] = useImage(img);
@@ -155,6 +156,8 @@ useEffect(() => {
           Authorization: `Bearer ${token}`
         }
       });
+      const handled = await handleApiError(res, navigate);
+      if (handled) return;
       if (!res.ok) throw new Error("Nie udało się pobrać danych");
       const data = await res.json();
 

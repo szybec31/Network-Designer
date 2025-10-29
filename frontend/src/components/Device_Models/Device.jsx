@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import InfoBox from '../InfoBox';
 import '../style.css';
 import './Device.css';
+import { handleApiError } from '../handleApiError'
 
 const Device_Models = () => {
     const token = localStorage.getItem("access");
@@ -25,6 +26,9 @@ const fetchDeviceModels = async () => {
     const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
       headers: { Authorization: `Bearer ${token}` }
     });
+    const handled = await handleApiError(res, navigate);
+    if (handled) return;
+
     const data = await res.json();
     setDeviceModels(Array.isArray(data) ? data : []);
   } catch (err) {
@@ -74,6 +78,9 @@ const deleteDeviceModel = async (index) => {
         },
       }
     );
+    const handled = await handleApiError(res, navigate);
+    if (handled) return;
+
     const data = await res.json();
     setDeviceModels(data);
   } catch (err) {
@@ -111,7 +118,7 @@ useEffect(() => {
 
 const saveTopology = async (newTopology) => {
   try {
-    await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+     await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
       method: "POST", // lub PATCH, zależy od API
       headers: {
         "Content-Type": "application/json",

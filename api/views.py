@@ -27,7 +27,7 @@ from .models import Projects
 from django.shortcuts import get_object_or_404
 import csv
 from django.http import HttpResponse
-from .Adresacja_IP import generuj_podsieci,  wypisz_tabele, serialize_ipv4_table
+from .addressation import generuj_podsieci,  wypisz_tabele, serialize_ipv4_table
 from .models import Threat
 from .serializers import ThreatSerializer
 from django.http import FileResponse
@@ -35,10 +35,10 @@ import os
 from django.conf import settings
 import requests
 from django.http import JsonResponse
-from google.oauth2 import id_token
-from google.auth.transport import requests as google_request
+#from google.oauth2 import id_token
+#from google.auth.transport import requests as google_request
 from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth import login
+#from django.contrib.auth import login
 from django.db.models import Max
 import logging
 
@@ -98,7 +98,7 @@ class ActivateAccount(APIView):
             return render(request, 'activation_failed.html')
 
 
-auth_logger = logging.getLogger("auth_logger")
+
 # Logowanie
 class CustomTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
@@ -107,14 +107,12 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         user = get_user_model().objects.filter(username=username).first()
 
         if not user:
-            auth_logger.info(f"LOGIN FAILED | username={username} | reason=user_not_found")
             return Response(
                 {"detail": "Nieprawidłowy login lub hasło."},
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
         if not user.check_password(password):
-            auth_logger.info(f"LOGIN FAILED | username={username} | reason=wrong_password")
             return Response(
                 {"detail": "Nieprawidłowy login lub hasło."},
                 status=status.HTTP_401_UNAUTHORIZED
@@ -122,7 +120,6 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 
         # sprawdź aktywację konta
         if not user.is_active:
-            auth_logger.info(f"LOGIN FAILED | username={username} | reason=inactive_account")
             return Response(
                 {"detail": "Konto jest nieaktywne. Sprawdź maila aktywacyjnego."},
                 status=status.HTTP_403_FORBIDDEN
@@ -134,15 +131,14 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                 user.last_login = now()
                 user.code_count+=1
                 user.save()  # Zapisywanie zmian w bazie danych
-                auth_logger.info(f"LOGIN SUCCESS | username={username}")
                 return Response({
                     "refresh": str(refresh),
                     "access": str(refresh.access_token),
                 })
             else:
-                code = generate_verify_code() # Tymczasowo wyłączony  !!!!
+                code = "11"#generate_verify_code() # Tymczasowo wyłączony  !!!!
                 cache.set(f"2fa_code_user_{code}", user.email, timeout=300)
-                ConfirmCodeMail(user.email,code)               # Tymczasowo wyłączony  !!!!
+                #ConfirmCodeMail(user.email,code)               # Tymczasowo wyłączony  !!!!
                 print(user.email)
                 print(code)
                 return Response({"requires_2fa": "true"})
@@ -162,7 +158,6 @@ class ConfirmCode(APIView):
         user.last_login = now()
         user.code_count = 0
         user.save()  # Zapisywanie zmian w bazie danych
-        auth_logger.info(f"LOGIN SUCCESS | username={user.username}")
         return Response({
             "refresh": str(refresh),
             "access": str(refresh.access_token),
@@ -471,7 +466,7 @@ class IPv4View(APIView):
             project.save()
             return Response(tabela_serialized, status=status.HTTP_200_OK)
         except ValueError as e:
-            print("Błąd:", e)
+            print("Blad:", e)
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
     # Pobranie adresacji
@@ -484,8 +479,15 @@ class IPv4View(APIView):
         if project.user != request.user:
             return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
 
-        data = project.ipv4
-        return Response({"ipv4": data}, status=status.HTTP_200_OK)
+        ipv4 = project.ipv4
+        if isinstance(ipv4, str):
+            try:
+                ipv4 = json.loads(ipv4)
+            except json.JSONDecodeError:
+                return Response({"error": "Błąd formatu danych IPv4."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        ipv4 = ipv4 or []
+
+        return Response({"ipv4": ipv4}, status=status.HTTP_200_OK)
 
 # Eksport tabeli adresacji do CSV
 class ExportIPv4CSV(APIView):
@@ -562,7 +564,7 @@ class Diagram(APIView):
             project.save()
             return Response(diagram_data, status=status.HTTP_200_OK)
         except ValueError as e:
-            print("Błąd:", e)
+            print("Blad:", e)
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 # Dodawanie modeli urządzeń
@@ -714,7 +716,7 @@ class AI_assistantView(APIView):
                     "content": f"Oto topologia sieci (tylko do analizy, nie zapisuj jej):\n{topology_str}"
                 })
             except Exception as e:
-                print(f"[WARN] Błąd przy konwersji topologii: {e}")
+                print(f"[WARN] Blad przy konwersji topologii: {e}")
 
         payload = {
             "model": "mistralai/mistral-7b-instruct",
@@ -752,6 +754,7 @@ class AI_assistantView(APIView):
             "topology_used": bool(topology)
         }, status=status.HTTP_200_OK)
 
+'''
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 
@@ -773,7 +776,6 @@ def login_google(request):
     if user:
         # Konto już istnieje
         if user.auth_provider == "login":
-            auth_logger.info(f"LOGIN FAILED | username={user.username} | reason=user_not_found")
             return JsonResponse({
                 "error": "Na ten adres email istnieje konto z hasłem. "
                          "Zaloguj się ręcznie za pomocą formularza"
@@ -798,7 +800,6 @@ def login_google(request):
     # Update last_login
     user.last_login = now()
     user.save(update_fields=["last_login"])
-    auth_logger.info(f"GOOGLE LOGIN SUCCESS | username={user.username}")
     # Wygenerowanie JWT
     refresh = RefreshToken.for_user(user)
     return JsonResponse({
@@ -836,3 +837,5 @@ class ConnectToGoogle(APIView):
             return Response({"success": "Konto zostało połączone z Google."})
 
         return Response({"info": "To konto jest już połączone z Google."})
+        
+'''

@@ -3,6 +3,7 @@ import { useNavigate, useParams  } from 'react-router-dom';
 import InfoBox from '../InfoBox';
 import '../style.css';
 import './IPv4.css';
+import { handleApiError } from '../handleApiError'
 
 const Adresacja = () => {
     const token = localStorage.getItem('access');
@@ -92,7 +93,6 @@ const Adresacja = () => {
       },
       body: JSON.stringify(nowyObiekt)
     });
-
     if (!response.ok) {
       throw new Error(`Błąd: ${response.status}`);
     }
@@ -108,7 +108,6 @@ const Adresacja = () => {
   }
 };
   const downloadCSV = async () => {
-
   try {
     const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_ipv4/`, {
       method: 'GET',
@@ -116,7 +115,8 @@ const Adresacja = () => {
         "Authorization": `Bearer ${token}`,
       },
     });
-
+    const handled = await handleApiError(res, navigate);
+    if (handled) return;
     if (!res.ok) {
       throw new Error("Nie udało się pobrać pliku CSV");
     }
@@ -146,17 +146,19 @@ useEffect(() => {
         {
           method: 'GET',
           headers: {
-            Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${token}`,
           },
         }
       );
+      const handled = await handleApiError(res, navigate);
+      if (handled) return;
       if (!res.ok) throw new Error('Nie udało się pobrać danych');
       const data = await res.json();
 
       // Zakładam, że API zwraca { ipv4: [...] }
       if (data.ipv4 && Array.isArray(data.ipv4)) {
         setRows(data.ipv4);
-        setWynikiAdresacji(data.ipv4);  // <-- teraz wynikiAdresacji też dostaje dane
+        setWynikiAdresacji(data.ipv4);
       }
     } catch (err) {
       setError(err.message);
@@ -173,8 +175,7 @@ useEffect(() => {
             <button onClick={makeNavProject()} >Cofnij</button>
         </header>
         <InfoBox>
-          Definiuj Virtual LAN (VLAN) w swojej sieci. VLANy pozwalają na logiczne wydzielenie
-          i izolację grup urządzeń (np. dział HR, goście, serwery) w obrębie jednej fizycznej infrastruktury.
+          Wykorzystaj zdefiniowane VLANy do podziału sieci na podsieci.
         </InfoBox>
         <main className="main-content">
             <div className="container-create">

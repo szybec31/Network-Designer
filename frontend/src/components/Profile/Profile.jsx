@@ -157,7 +157,7 @@ return (
         {diffDays !== null && (
           <label><strong>Liczba dni konta: </strong>{diffDays+1}</label>
         )}
-
+        {/*
         {user.auth_provider === "login" && (
           <div style={{ marginTop: "20px" }}>
             <h3>Połącz konto z Google</h3>
@@ -194,12 +194,12 @@ return (
         )}
 
 
+        // Formularze w zależności od auth_provider
+        {user.auth_provider === "login" && (
+          <>*/}
 
-    {/* Formularze w zależności od auth_provider */}
-    {user.auth_provider === "login" && (
-      <>
-        {/* Formularz zmiany emaila */}
         <form onSubmit={changeEmail} className="email-form">
+           // Formularz zmiany emaila
           <p>
             <label>Nowy Email: </label>
             <input
@@ -213,8 +213,9 @@ return (
           <button type="submit">Zmień email</button>
         </form>
 
-        {/* Formularz zmiany hasła */}
+
         <form onSubmit={changePassword} className="pass-form">
+            // Formularz zmiany hasła
           <p>
           <div style={{textAlign:"left"}}>
           <ul>
@@ -246,12 +247,15 @@ return (
           </p>
           <button type="submit">Zmień hasło</button>
         </form>
+
+
+      {/*  temporary desibled
       </>
-    )}
+            )}
 
     {user.auth_provider === "both" && (
       <>
-        {/* Tylko formularz zmiany hasła */}
+        // Tylko formularz zmiany hasła
         <form onSubmit={changePassword} className="pass-form">
           <p>
           <div style={{textAlign:"left"}}>
@@ -295,7 +299,7 @@ return (
         🔒 Konto utworzone przez Google – nie można zmieniać hasła ani adresu e-mail.
       </p>
     )}
-
+*/}
       </div>
     </main>
     <footer className="footer">

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+//import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 import '../style.css';
 import './Login.css';
@@ -112,6 +112,7 @@ return (
                 <button onClick={goToRegister}>Rejestracja</button>
             </div>
         </form>
+        {/*
         <div className="GoogleDiv">
             <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
                 <GoogleLogin
@@ -159,6 +160,7 @@ return (
                 />
             </GoogleOAuthProvider>
             </div>
+            */}
         </div>
     </main>
 
