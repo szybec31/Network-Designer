@@ -11,7 +11,7 @@ const NewProject = () => {
   const navigate = useNavigate();
   const token = localStorage.getItem("access");
 
-const makeNav = (path) => () => navigate(path);
+  const makeNav = (path) => () => navigate(path);
 
 const handleProjectData = (e) => {
   e.preventDefault();

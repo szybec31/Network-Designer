@@ -20,7 +20,7 @@ const ProjectMenu = () => {
 const makeNav = (path) => () => navigate(path);
 const makeNavProject = (path) => () => navigate(`/project/${id}/${path}`);
     useEffect(() => {
-      const fetchProjetInfo = async () => {
+      const fetchProjectInfo = async () => {
       const token = localStorage.getItem("access");
 
       if (!token) {
@@ -44,7 +44,7 @@ const makeNavProject = (path) => () => navigate(`/project/${id}/${path}`);
         setError(err.message);
       }
     };
-        fetchProjetInfo();
+        fetchProjectInfo();
     }, []);
 
 const DeleteProject = async (e) => {

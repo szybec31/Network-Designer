@@ -44,7 +44,7 @@ def ConfirmCodeMail(reciver,code):
     server.sendmail(sender_email, receiver_email, msg.as_string())
     server.quit()
 
-    print("E-mail wysłany!")
+    print("E-mail wyslany!")
 
 def activate_account(reciver,link):
     sender_email = sender_em
@@ -81,4 +81,4 @@ def activate_account(reciver,link):
     server.sendmail(sender_email, receiver_email, msg.as_string())
     server.quit()
 
-    print("E-mail wysłany!")
+    print("E-mail wyslany!")
