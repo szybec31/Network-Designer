@@ -98,6 +98,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'api.middleware.EndpointLoggingMiddleware',
+    'api.middleware.EndpointStatsMiddleware',
 ]
 
 ROOT_URLCONF = 'Network_Designer.urls'
@@ -167,3 +169,47 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+LOG_DIR = os.path.join(BASE_DIR, "logs")
+os.makedirs(LOG_DIR, exist_ok=True)
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {
+            "format": "[{asctime}] {levelname} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "auth_file": {
+            "class": "logging.FileHandler",
+            "filename": "logs/auth.log",
+            "formatter": "simple",
+        },
+        "endpoint_file": {
+            "class": "logging.FileHandler",
+            "filename": "logs/endpoints.log",  # używamy txt zamiast log
+            "formatter": "simple",
+        },
+    },
+    "loggers": {
+        "auth_logger": {
+            "handlers": ["auth_file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "endpoint_logger": {
+            "handlers": ["endpoint_file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "stats_logger": {
+            "handlers": ["endpoint_file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
+

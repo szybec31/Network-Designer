@@ -34,6 +34,7 @@ const handleSubmit = async (e) => {
     if (res.ok) {
       alert("Rejestracja zakończona! Sprawdź email, aby aktywować konto.");
       setFormData({ username: "", password: "", email: "" });
+      setTimeout(() => navigate("/login"), 100);
     } else {
       if (data.password) {
         alert(Array.isArray(data.password) ? data.password.join("\n") : data.password);
@@ -51,8 +52,8 @@ const handleSubmit = async (e) => {
 };
 
 
-  return (
-<div className="page">
+return (
+    <div className="page">
       <header className="header">
         <div className="logo" style={{ cursor: 'default' }}>Network Designer</div>
         <button onClick={makeNav("/login")} >Powrót</button>
@@ -62,6 +63,15 @@ const handleSubmit = async (e) => {
           <div className="container-registration">
         <form onSubmit={handleSubmit} className="form-reg">
           <h2>Utwórz nowego użytkownika</h2>
+          <div style={{textAlign:"left"}}>
+              <ul>
+                <li>Hasło musi mieć co najmniej 8 znaków.</li>
+                <li>Hasło musi zawierać co najmniej 1 wielką literę.</li>
+                <li>Hasło musi zawierać co najmniej 1 małą literę.</li>
+                <li>Hasło musi zawierać co najmniej 1 cyfrę.</li>
+                <li>Hasło musi zawierać co najmniej 1 znak specjalny (np. @, $, !, %).</li>
+              </ul>
+          </div>
         <div className="div-login-reg">
           <label>Login</label>
             <input

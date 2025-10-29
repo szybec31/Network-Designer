@@ -1,4 +1,6 @@
 import json
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth import get_user_model
 from django.contrib.auth.middleware import get_user
 from django.contrib.auth.tokens import default_token_generator
@@ -38,7 +40,7 @@ from google.auth.transport import requests as google_request
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import login
 from django.db.models import Max
-
+import logging
 
 # Create your views here.
 
@@ -58,6 +60,7 @@ class Registration(APIView):
             activation_link = f"http://localhost:8000/activate/{uid}/{token}/"
             activate_account(user.email,activation_link)    # Wysłanie emaila z linkiem
             return Response(serializer.data, status=status.HTTP_201_CREATED)
+
         # Własne komunikaty błędów
         errors = serializer.errors
         custom_errors = {}
@@ -67,7 +70,7 @@ class Registration(APIView):
         if "email" in errors:
             custom_errors["email"] = "Podany adres email jest już zajęty."
         if "password" in errors:
-            custom_errors["password"] = "Hasło nie spełnia wymagań."
+            custom_errors["password"] = errors["password"]
 
         # Jeżeli są inne błędy, przekaż je dalej
         if not custom_errors:
@@ -94,6 +97,8 @@ class ActivateAccount(APIView):
         else:
             return render(request, 'activation_failed.html')
 
+
+auth_logger = logging.getLogger("auth_logger")
 # Logowanie
 class CustomTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
@@ -102,12 +107,14 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         user = get_user_model().objects.filter(username=username).first()
 
         if not user:
+            auth_logger.info(f"LOGIN FAILED | username={username} | reason=user_not_found")
             return Response(
                 {"detail": "Nieprawidłowy login lub hasło."},
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
         if not user.check_password(password):
+            auth_logger.info(f"LOGIN FAILED | username={username} | reason=wrong_password")
             return Response(
                 {"detail": "Nieprawidłowy login lub hasło."},
                 status=status.HTTP_401_UNAUTHORIZED
@@ -115,6 +122,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 
         # sprawdź aktywację konta
         if not user.is_active:
+            auth_logger.info(f"LOGIN FAILED | username={username} | reason=inactive_account")
             return Response(
                 {"detail": "Konto jest nieaktywne. Sprawdź maila aktywacyjnego."},
                 status=status.HTTP_403_FORBIDDEN
@@ -126,6 +134,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                 user.last_login = now()
                 user.code_count+=1
                 user.save()  # Zapisywanie zmian w bazie danych
+                auth_logger.info(f"LOGIN SUCCESS | username={username}")
                 return Response({
                     "refresh": str(refresh),
                     "access": str(refresh.access_token),
@@ -153,6 +162,7 @@ class ConfirmCode(APIView):
         user.last_login = now()
         user.code_count = 0
         user.save()  # Zapisywanie zmian w bazie danych
+        auth_logger.info(f"LOGIN SUCCESS | username={user.username}")
         return Response({
             "refresh": str(refresh),
             "access": str(refresh.access_token),
@@ -182,12 +192,25 @@ class User_Info(APIView):
         old_password = request.data.get("old_password")
         new_password = request.data.get("new_password")
 
+        # sprawdzenie starego hasła
         if not user.check_password(old_password):
-            return Response({"Szczegóły": "Stare hasło jest niepoprawne"})
+            return Response(
+                {"old_password": ["Stare hasło jest niepoprawne."]},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
+        # walidacja nowego hasła
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as e:
+            return Response({"password": e.messages}, status=status.HTTP_400_BAD_REQUEST)
+
+        # ustawienie nowego hasła
         user.set_password(new_password)
         user.save()
-        return Response({"Szczegóły": "Hasło zostało zmienione."})
+
+        return Response({"detail": "Hasło zostało zmienione."}, status=status.HTTP_200_OK)
+
     # Zmiana emaila użytkownika
     def put(self, request):
         user = request.user
@@ -233,123 +256,194 @@ class ProjectView(APIView):
         else:
             return Response(serializer.errors)
     # Modyfikacja nazwy istniejącego projektu
-    def put(self, request,pk):
+    def put(self, request, pk):
         try:
-            title = request.data.get("title")
-            description = request.data.get("description")
-
-            if len(description) > 200 or len(title) > 30:
-                return Response({"error": "Za duża ilość znaków"})
-
-            project = Projects.objects.get(pk=pk, user=request.user)
-            project.title = title
-            project.description = description
-            project.save()
-            return Response({"details": "Projekt zmodyfikowany"})
+            project = Projects.objects.get(pk=pk)
         except Projects.DoesNotExist:
-            return Response({"error":"Projekt nie istnieje"})
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Sprawdzenie właściciela
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        title = request.data.get("title", project.title)
+        description = request.data.get("description", project.description)
+
+        if len(title) > 30 or len(description) > 200:
+            return Response({"error": "Za duża ilość znaków."}, status=status.HTTP_400_BAD_REQUEST)
+
+        project.title = title
+        project.description = description
+        project.save()
+
+        return Response({"details": "Projekt zmodyfikowany"}, status=status.HTTP_200_OK)
+
 
 class ProjectDetails(APIView):
     permission_classes = [IsAuthenticated]
+
     # Szczegóły projektu
-    def get(self,request,pk):
+    def get(self, request, pk):
         try:
-            project = Projects.objects.get(pk=pk,user=request.user)
-
-            # Zaktualizuj pole `last_visited`
-            project.last_visited = now()
-            project.save(update_fields=["last_visited"])
-            serializer = ProjectSerializer(project)
-            return Response(serializer.data)
+            project = Projects.objects.get(pk=pk)
         except Projects.DoesNotExist:
-            return Response({"error":"Projekt nie istnieje"})
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Sprawdź, czy użytkownik jest właścicielem projektu
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        # Aktualizacja `last_visited`
+        project.last_visited = now()
+        project.save(update_fields=["last_visited"])
+
+        serializer = ProjectSerializer(project)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
     # Usunięcie projektu
-    def delete(self,request,pk):
+    def delete(self, request, pk):
         try:
-            project = Projects.objects.get(pk=pk, user=request.user)
-            project.delete()
-            return Response({"details": "Projekt usunięty"})
+            project = Projects.objects.get(pk=pk)
         except Projects.DoesNotExist:
-            return Response({"error":"Projekt nie istnieje"})
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
 
-# Kosztorys
-class CostEstimateView (APIView):
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        project.delete()
+        return Response({"details": "Projekt usunięty."}, status=status.HTTP_204_NO_CONTENT)
+
+# Kosztorys użytkownika
+class CostEstimateView(APIView):
     permission_classes = [IsAuthenticated]
 
-    # Zapisanie kosztorysu do bazy danych
-    def patch(self,request,pk):
+    # Zapisanie kosztorysu
+    def patch(self, request, pk):
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         cost_estimate = request.data.get("cost_estimate")
-        project = get_object_or_404(Projects,pk=pk, user=request.user)
         project.cost_estimate = cost_estimate
         project.save()
+
         return Response({"message": "Kosztorys zapisany."}, status=status.HTTP_200_OK)
 
-    # Pobranie kosztorysu z bazy danych
-    def get(self,request,pk):
-        project = get_object_or_404(Projects,pk=pk, user=request.user)
-        data = project.cost_estimate
-        return Response({"cost_estimate": data})
+    # Pobranie kosztorysu
+    def get(self, request, pk):
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
 
-# Eksport kosztorysu do CSV
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        data = project.cost_estimate
+        return Response({"cost_estimate": data}, status=status.HTTP_200_OK)
+
+# Eksport kosztorysu do csv
 class ExportCostEstimateCSV(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         cost_estimate = project.cost_estimate or []
 
         if not cost_estimate:
-            return HttpResponse("Brak danych kosztorysu", content_type="text/plain")
+            return Response({"error": "Brak danych kosztorysu."}, status=status.HTTP_404_NOT_FOUND)
 
         # Przygotowanie odpowiedzi CSV
         response = HttpResponse(content_type='text/csv')
         response['Content-Disposition'] = f'attachment; filename="kosztorys_projekt_{pk}.csv"'
-        response.write('\ufeff')
+        response.write('\ufeff')  # BOM dla Excel
 
         writer = csv.writer(response)
         writer.writerow(['Nazwa', 'Liczba', 'Koszt', 'Total'])
         for row in cost_estimate:
-            writer.writerow([row.get('item', ''), row.get('quantity', ''), row.get('price', ''), row.get('total', '')])
+            writer.writerow([
+                row.get('item', ''),
+                row.get('quantity', ''),
+                row.get('price', ''),
+                row.get('total', '')
+            ])
 
         return response
 
-class VlanView (APIView):
+class VlanView(APIView):
     permission_classes = [IsAuthenticated]
 
-    # Zapis vlanów do bazy
-    def patch(self,request,pk):
+    # Zapis VLANów
+    def patch(self, request, pk):
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         vlan = request.data.get("vlan")
-        project = get_object_or_404(Projects,pk=pk, user=request.user)
         project.vlan = vlan
         project.save()
         return Response({"message": "VLAN zapisany."}, status=status.HTTP_200_OK)
 
-    # Odczyt vlanów z bazy
-    def get(self,request,pk):
-        project = get_object_or_404(Projects,pk=pk, user=request.user)
+    # Odczyt VLANów
+    def get(self, request, pk):
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         data = project.vlan
-        return Response({"vlan": data})
+        return Response({"vlan": data}, status=status.HTTP_200_OK)
 
 # Eksport VLAN do CSV
 class ExportVlanCSV(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        project = get_object_or_404(Projects, pk=pk, user=request.user)
+        # Pobranie projektu
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         vlan = project.vlan or []
 
         if not vlan:
-            return HttpResponse("Brak danych kosztorysu", content_type="text/plain")
+            return Response({"error": "Brak danych VLAN."}, status=status.HTTP_404_NOT_FOUND)
 
         # Przygotowanie odpowiedzi CSV
         response = HttpResponse(content_type='text/csv')
         response['Content-Disposition'] = f'attachment; filename="vlan_projekt_{pk}.csv"'
-        response.write('\ufeff')
+        response.write('\ufeff')  # BOM dla Excela
 
         writer = csv.writer(response)
         writer.writerow(['Id', 'Grupa Robocza', 'Ilość hostów'])
         for row in vlan:
-            writer.writerow([row.get('id', ''), row.get('work_group', ''), row.get('hosts', '')])
+            writer.writerow([
+                row.get('id', ''),
+                row.get('work_group', ''),
+                row.get('hosts', '')
+            ])
 
         return response
 
@@ -357,9 +451,16 @@ class ExportVlanCSV(APIView):
 class IPv4View(APIView):
     permission_classes = [IsAuthenticated]
 
-    # Zapis adresacji do bazy
-    def post(self,request,pk):
-        project = get_object_or_404(Projects, pk=pk, user=request.user)
+    # Zapis adresacji
+    def post(self, request, pk):
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         adres_sieci = request.data.get("adres")
         wektor = request.data.get("wektor")
         try:
@@ -368,40 +469,65 @@ class IPv4View(APIView):
             tabela_serialized = serialize_ipv4_table(tabela)
             project.ipv4 = tabela_serialized
             project.save()
-            return Response(tabela_serialized)
+            return Response(tabela_serialized, status=status.HTTP_200_OK)
         except ValueError as e:
             print("Błąd:", e)
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    # Pobranie adresacji z bazy danych
-    def get(self,request,pk):
-        project = get_object_or_404(Projects,pk=pk, user=request.user)
+    # Pobranie adresacji
+    def get(self, request, pk):
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         data = project.ipv4
-        return Response({"ipv4": data})
+        return Response({"ipv4": data}, status=status.HTTP_200_OK)
 
 # Eksport tabeli adresacji do CSV
 class ExportIPv4CSV(APIView):
     permission_classes = [IsAuthenticated]
-    def get(self,request,pk):
-        project = get_object_or_404(Projects, pk=pk, user=request.user)
-        print(project.ipv4)
+
+    def get(self, request, pk):
+        # Pobranie projektu
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
         ipv4 = project.ipv4 or []
 
         if not ipv4:
-            return HttpResponse("Brak danych adresacji", content_type="text/plain")
+            return Response({"error": "Brak danych adresacji IPv4."}, status=status.HTTP_404_NOT_FOUND)
 
         # Przygotowanie odpowiedzi CSV
         response = HttpResponse(content_type='text/csv')
         response['Content-Disposition'] = f'attachment; filename="ipv4_projekt_{pk}.csv"'
-        response.write('\ufeff')
+        response.write('\ufeff')  # BOM dla Excela
 
         writer = csv.writer(response)
-        writer.writerow(['Numer', 'Hosty', 'Adres sieci', 'Pierwszy host', 'Ostatni host', 'Broadcast', 'Maska', 'Prefiks', 'VLAN'])
+        writer.writerow([
+            'Numer', 'Hosty', 'Adres sieci', 'Pierwszy host', 'Ostatni host',
+            'Broadcast', 'Maska', 'Prefiks', 'VLAN'
+        ])
         for row in ipv4:
             writer.writerow([
-            row.get('Numer', ''), row.get('Hosty', ''), row.get('Adres sieci', ''),
-            row.get('Pierwszy host', ''), row.get('Ostatni host', ''), row.get('Broadcast', ''),
-            row.get('Maska', ''), row.get('Prefiks', ''), row.get('VLAN', '')])
+                row.get('Numer', ''),
+                row.get('Hosty', ''),
+                row.get('Adres sieci', ''),
+                row.get('Pierwszy host', ''),
+                row.get('Ostatni host', ''),
+                row.get('Broadcast', ''),
+                row.get('Maska', ''),
+                row.get('Prefiks', ''),
+                row.get('VLAN', '')
+            ])
 
         return response
 
@@ -410,20 +536,31 @@ class Diagram(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        project = get_object_or_404(Projects,pk=pk, user=request.user)
-        diagram_data = project.topology
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
 
-        return Response(diagram_data)
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        diagram_data = project.topology or {}
+        return Response(diagram_data, status=status.HTTP_200_OK)
 
     def post(self, request, pk):
-        diagram_data = request.data
-        project = get_object_or_404(Projects,pk=pk, user=request.user)
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
 
+        if project.user != request.user:
+            return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        diagram_data = request.data
         try:
             project.topology = diagram_data
-            print(diagram_data)
             project.save()
-            return Response(diagram_data)
+            return Response(diagram_data, status=status.HTTP_200_OK)
         except ValueError as e:
             print("Błąd:", e)
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
@@ -432,44 +569,58 @@ class Diagram(APIView):
 class DeviceModels(APIView):
     permission_classes = [IsAuthenticated]
 
+    def get_project(self, pk, user):
+        try:
+            project = Projects.objects.get(pk=pk)
+        except Projects.DoesNotExist:
+            return None, Response({"error": "Projekt nie istnieje."}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != user:
+            return None, Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        return project, None
+
     def get(self, request, pk):
-        project = get_object_or_404(Projects, pk=pk, user=request.user)
-        return Response(project.devices or [])
+        project, error = self.get_project(pk, request.user)
+        if error:
+            return error
+        return Response(project.devices or [], status=status.HTTP_200_OK)
 
     def post(self, request, pk):
-        project = get_object_or_404(Projects, pk=pk, user=request.user)
-        devices = project.devices or []
+        project, error = self.get_project(pk, request.user)
+        if error:
+            return error
 
+        devices = project.devices or []
         new_device = {
             "name": request.data.get("name"),
             "shop_url": request.data.get("shop_url"),
             "specs": request.data.get("specs", [])
         }
-
         devices.append(new_device)
         project.devices = devices
         project.save()
-
-        return Response({"status": "ok", "devices": project.devices})
+        return Response({"status": "ok", "devices": project.devices}, status=status.HTTP_200_OK)
 
     def delete(self, request, pk):
-        project = get_object_or_404(Projects, pk=pk, user=request.user)
-        devices = project.devices
-        if not isinstance(devices, list):
-            devices = []
+        project, error = self.get_project(pk, request.user)
+        if error:
+            return error
+
+        devices = project.devices or []
 
         try:
             index = int(request.query_params.get("index"))
         except (TypeError, ValueError):
-            return Response({"error": "Invalid index"}, status=400)
+            return Response({"error": "Nieprawidłowy indeks"}, status=status.HTTP_400_BAD_REQUEST)
 
         if 0 <= index < len(devices):
             devices.pop(index)
             project.devices = devices
             project.save()
-            return Response(project.devices)
+            return Response(project.devices, status=status.HTTP_200_OK)
         else:
-            return Response({"error": "Index out of range"}, status=400)
+            return Response({"error": "Indeks poza zakresem"}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class ThreatListView(APIView):
@@ -491,12 +642,21 @@ DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 class AI_assistantView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def get(self, request, pk):
-        """Pobranie historii czatu"""
+    def get_project(self, pk, user):
         try:
-            project = Projects.objects.get(pk=pk, user=request.user)
+            project = Projects.objects.get(pk=pk)
         except Projects.DoesNotExist:
-            return Response({"error": "Projekt nie istnieje"}, status=404)
+            return None, Response({"error": "Projekt nie istnieje"}, status=status.HTTP_404_NOT_FOUND)
+
+        if project.user != user:
+            return None, Response({"error": "Brak dostępu do tego projektu"}, status=status.HTTP_403_FORBIDDEN)
+
+        return project, None
+
+    def get(self, request, pk):
+        project, error = self.get_project(pk, request.user)
+        if error:
+            return error
 
         history = project.ai
         if isinstance(history, str):
@@ -505,25 +665,23 @@ class AI_assistantView(APIView):
             except json.JSONDecodeError:
                 history = []
 
-        return Response({"ai": history})
+        return Response({"ai": history}, status=status.HTTP_200_OK)
 
-    def post(self, request, *args, **kwargs):
-        pk = kwargs.get("pk")
+    def post(self, request, pk, *args, **kwargs):
+        project, error = self.get_project(pk, request.user)
+        if error:
+            return error
+
         user_message = request.data.get("message", "")
-        topology = request.data.get("topology", None)  # ← opcjonalna topologia JSON
+        topology = request.data.get("topology")  # opcjonalna topologia JSON
 
         if not user_message:
-            return JsonResponse({"error": "Brak wiadomości"}, status=400)
+            return Response({"error": "Brak wiadomości"}, status=status.HTTP_400_BAD_REQUEST)
 
         if not DEEPSEEK_API_KEY:
-            return JsonResponse({"error": "Brak klucza API DeepSeek"}, status=500)
+            return Response({"error": "Brak klucza API DeepSeek"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-        try:
-            project = Projects.objects.get(pk=pk, user=request.user)
-        except Projects.DoesNotExist:
-            return JsonResponse({"error": "Projekt nie istnieje"}, status=404)
-
-        # --- 🔑 Ujednolicenie historii czatu ---
+        # --- Historia czatu ---
         history = project.ai
         if isinstance(history, str):
             try:
@@ -533,7 +691,6 @@ class AI_assistantView(APIView):
         if not isinstance(history, list):
             history = []
 
-        # dodaj nową wiadomość użytkownika (bez topologii)
         history.append({"role": "user", "content": user_message})
 
         headers = {
@@ -541,26 +698,21 @@ class AI_assistantView(APIView):
             "Content-Type": "application/json"
         }
 
-        # --- Zbudowanie pełnego kontekstu dla AI ---
         messages = [
-            {"role": "system", "content": (
-                "Jesteś ekspertem od projektowania i bezpieczeństwa sieci komputerowych. "
-                "Odpowiadaj tylko na pytania związane z sieciami (np. routing, adresacja, protokoły, bezpieczeństwo, topologie). "
-                "Jeśli pytanie nie dotyczy sieci, odpowiedz krótko: 'To pytanie nie jest związane z tematyką sieci.' "
-                "Twoje odpowiedzi mają być zwięzłe, jasne i poprawne technicznie, maksymalnie kilka akapitów."
-            )}
-        ] + history
+                       {"role": "system", "content": (
+                           "Jesteś ekspertem od projektowania i bezpieczeństwa sieci komputerowych. "
+                           "Odpowiadaj tylko na pytania związane z sieciami. "
+                           "Jeśli pytanie nie dotyczy sieci, odpowiedz krótko: 'To pytanie nie jest związane z tematyką sieci.'"
+                       )}
+                   ] + history
 
-        # --- Jeśli użytkownik przesłał topologię, dodaj ją tylko do tego zapytania ---
         if topology:
             try:
-                # zamieniamy na czytelny JSON-tekst
                 topology_str = json.dumps(topology, ensure_ascii=False, indent=2)
                 messages.append({
                     "role": "user",
-                    "content": f"Oto aktualna topologia sieci (w formacie JSON, tylko do analizy — nie zapamiętuj jej):\n{topology_str}"
+                    "content": f"Oto topologia sieci (tylko do analizy, nie zapisuj jej):\n{topology_str}"
                 })
-                print(f"[INFO] Topologia została dołączona do zapytania dla projektu {pk}")
             except Exception as e:
                 print(f"[WARN] Błąd przy konwersji topologii: {e}")
 
@@ -569,7 +721,6 @@ class AI_assistantView(APIView):
             "messages": messages
         }
 
-        # --- Wysłanie zapytania do API AI ---
         response = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers=headers,
@@ -577,7 +728,7 @@ class AI_assistantView(APIView):
         )
 
         if response.status_code != 200:
-            return JsonResponse(
+            return Response(
                 {"error": "Błąd w komunikacji z AI", "details": response.text},
                 status=response.status_code
             )
@@ -586,21 +737,20 @@ class AI_assistantView(APIView):
             data = response.json()
             ai_reply = data["choices"][0]["message"]["content"]
         except Exception as e:
-            return JsonResponse(
+            return Response(
                 {"error": "Błąd parsowania odpowiedzi", "details": str(e), "raw": response.text},
-                status=500
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-        # --- Zapis tylko wiadomości tekstowych ---
         history.append({"role": "assistant", "content": ai_reply})
         project.ai = history
         project.save(update_fields=["ai"])
 
-        return JsonResponse({
+        return Response({
             "reply": ai_reply,
             "project_id": pk,
-            "topology_used": bool(topology)  # info pomocnicze dla frontendu
-        })
+            "topology_used": bool(topology)
+        }, status=status.HTTP_200_OK)
 
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
@@ -623,6 +773,7 @@ def login_google(request):
     if user:
         # Konto już istnieje
         if user.auth_provider == "login":
+            auth_logger.info(f"LOGIN FAILED | username={user.username} | reason=user_not_found")
             return JsonResponse({
                 "error": "Na ten adres email istnieje konto z hasłem. "
                          "Zaloguj się ręcznie za pomocą formularza"
@@ -647,7 +798,7 @@ def login_google(request):
     # Update last_login
     user.last_login = now()
     user.save(update_fields=["last_login"])
-
+    auth_logger.info(f"GOOGLE LOGIN SUCCESS | username={user.username}")
     # Wygenerowanie JWT
     refresh = RefreshToken.for_user(user)
     return JsonResponse({

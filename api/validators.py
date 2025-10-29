@@ -13,6 +13,8 @@ class CustomPasswordValidator:
             )
         if not re.findall(r'[A-Z]', password):
             raise ValidationError(_("Hasło musi zawierać co najmniej 1 wielką literę."), code="password_no_upper")
+        if not re.findall(r'[a-z]', password):
+            raise ValidationError(_("Hasło musi zawierać co najmniej 1 małą literę."), code="password_no_lower")
         if not re.findall(r'[0-9]', password):
             raise ValidationError(_("Hasło musi zawierać co najmniej 1 cyfrę."), code="password_no_digit")
         if not re.findall(r'[^\w\s]', password): # wszystko, co nie jest literą, cyfrą ani spacją

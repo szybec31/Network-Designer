@@ -114,12 +114,20 @@ const changePassword = async (e) => {
         new_password: formData.new_password
       })
     });
+    const data = await res.json();
 
-    if (!res.ok) throw new Error("Zmiana hasła nie powiodła się.");
+    if (!res.ok) {
+        console.error("Błąd: ", data);
+        if (data.password) alert(data.password.join("\n"));
+        if (data.old_password) alert(data.old_password.join("\n"));
+        return;
+    }
 
     alert("Hasło zostało zmienione.");
-    setFormData({ old_password: "" });
-    setFormData({ new_password: "" });
+    setFormData({
+      old_password: "",
+      new_password: ""
+    });
 
   } catch (err) {
     setError(err.message);
@@ -208,6 +216,15 @@ return (
         {/* Formularz zmiany hasła */}
         <form onSubmit={changePassword} className="pass-form">
           <p>
+          <div style={{textAlign:"left"}}>
+          <ul>
+            <li>Hasło musi mieć co najmniej 8 znaków.</li>
+            <li>Hasło musi zawierać co najmniej 1 wielką literę.</li>
+            <li>Hasło musi zawierać co najmniej 1 małą literę.</li>
+            <li>Hasło musi zawierać co najmniej 1 cyfrę.</li>
+            <li>Hasło musi zawierać co najmniej 1 znak specjalny (np. @, $, !, %).</li>
+          </ul>
+          </div>
             <label>Stare hasło: </label>
             <input
               type="password"
@@ -237,6 +254,15 @@ return (
         {/* Tylko formularz zmiany hasła */}
         <form onSubmit={changePassword} className="pass-form">
           <p>
+          <div style={{textAlign:"left"}}>
+          <ul>
+            <li>Hasło musi mieć co najmniej 8 znaków.</li>
+            <li>Hasło musi zawierać co najmniej 1 wielką literę.</li>
+            <li>Hasło musi zawierać co najmniej 1 małą literę.</li>
+            <li>Hasło musi zawierać co najmniej 1 cyfrę.</li>
+            <li>Hasło musi zawierać co najmniej 1 znak specjalny (np. @, $, !, %).</li>
+          </ul>
+          </div>
             <label>Stare hasło: </label>
             <input
               type="password"
