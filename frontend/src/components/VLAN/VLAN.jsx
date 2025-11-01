@@ -40,7 +40,7 @@ const VLAN = () => {
         }
 
         try {
-          const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`, {
+          const response = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/vlan/`, {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
@@ -67,7 +67,7 @@ const VLAN = () => {
 
         const fetchVlans = async () => {
           try {
-            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`,
+            const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/vlan/`,
               {
                 method: 'GET',
                 headers: {
@@ -96,7 +96,7 @@ const VLAN = () => {
   const token = localStorage.getItem("access");
 
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_vlan/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/export_vlan/`, {
       headers: {
         "Authorization": `Bearer ${token}`,
       },

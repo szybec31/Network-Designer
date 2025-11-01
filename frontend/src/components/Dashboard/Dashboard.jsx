@@ -36,7 +36,7 @@ const Dashboard = () => {
         return;
       }
       try {
-        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/`, {
+        const res = await fetch(`https://network-designer.szybec31.pl/api/projects/`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",

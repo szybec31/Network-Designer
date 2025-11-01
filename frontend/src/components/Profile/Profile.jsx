@@ -20,7 +20,7 @@ const Profile = () => {
     return;
   }
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users_info/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/users_info/`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -62,7 +62,7 @@ const changeEmail = async (e) => {
   const token = localStorage.getItem("access");
 
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users_info/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/users_info/`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -103,7 +103,7 @@ const changePassword = async (e) => {
   const token = localStorage.getItem("access");
 
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users_info/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/users_info/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -166,7 +166,7 @@ return (
                 onSuccess={async (credentialResponse) => {
                   const token = localStorage.getItem("access");
                   try {
-                    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/connect_google/`, {
+                    const res = await fetch(`https://network-designer.szybec31.pl/api/connect_google/`, {
                       method: "POST",
                       headers: {
                         "Content-Type": "application/json",

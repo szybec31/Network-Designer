@@ -26,7 +26,7 @@ const CreateNewProject = async (e) => {
   const token = localStorage.getItem("access");
 
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/projects/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

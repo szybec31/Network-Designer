@@ -24,7 +24,7 @@ const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/login/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/login/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
@@ -117,7 +117,7 @@ return (
             <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
                 <GoogleLogin
                   onSuccess={credentialResponse => {
-                    fetch(`${process.env.REACT_APP_API_URL}/auth/google/`, {
+                    fetch(`https://network-designer.szybec31.pl/auth/google/`, {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ credential: credentialResponse.credential }),

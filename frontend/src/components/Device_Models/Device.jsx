@@ -23,7 +23,7 @@ const Device_Models = () => {
 
 const fetchDeviceModels = async () => {
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/devices/`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     const handled = await handleApiError(res, navigate);
@@ -51,7 +51,7 @@ if (spec.trim()) {
 
 const handleSubmit = async (e) => {
   e.preventDefault();
-  await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
+  await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/devices/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -70,7 +70,7 @@ const handleSubmit = async (e) => {
 const deleteDeviceModel = async (index) => {
   try {
     const res = await fetch(
-      `${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/?index=${index}`,
+      `https://network-designer.szybec31.pl/api/projects/${id}/devices/?index=${index}`,
       {
         method: "DELETE",
         headers: {
@@ -96,7 +96,7 @@ useEffect(() => {
     console.log(deviceModels)
   const fetchDiagram = async () => {
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+      const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/topology/`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`
@@ -118,7 +118,7 @@ useEffect(() => {
 
 const saveTopology = async (newTopology) => {
   try {
-     await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+     await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/topology/`, {
       method: "POST", // lub PATCH, zależy od API
       headers: {
         "Content-Type": "application/json",

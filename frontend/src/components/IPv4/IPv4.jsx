@@ -39,7 +39,7 @@ const Adresacja = () => {
     useEffect(() => {
       const fetchVlans = async () => {
         try {
-          const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`, {
+          const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/vlan/`, {
             method: 'GET',
             headers: {
               Authorization: `Bearer ${token}`,
@@ -85,7 +85,7 @@ const Adresacja = () => {
     setdata(nowyObiekt);
        console.log(nowyObiekt)
        try {
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/ipv4/`, {
+    const response = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/ipv4/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -109,7 +109,7 @@ const Adresacja = () => {
 };
   const downloadCSV = async () => {
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_ipv4/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/export_ipv4/`, {
       method: 'GET',
       headers: {
         "Authorization": `Bearer ${token}`,
@@ -142,7 +142,7 @@ useEffect(() => {
   const fetchIP = async () => {
     try {
       const res = await fetch(
-        `${process.env.REACT_APP_API_URL}/api/projects/${id}/ipv4/`,
+        `https://network-designer.szybec31.pl/api/projects/${id}/ipv4/`,
         {
           method: 'GET',
           headers: {

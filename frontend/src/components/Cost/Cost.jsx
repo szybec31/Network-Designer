@@ -44,7 +44,7 @@ const CostTable = () => {
     }
 
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`, {
+      const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/costs/`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -72,7 +72,7 @@ useEffect(() => {
 
     const fetchEstimate = async () => {
       try {
-        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`,
+        const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/costs/`,
           {
             method: 'GET',
             headers: {
@@ -100,7 +100,7 @@ useEffect(() => {
   const token = localStorage.getItem("access");
 
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_cost_estimate/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/export_cost_estimate/`, {
       headers: {
         "Authorization": `Bearer ${token}`,
       },
@@ -134,7 +134,7 @@ useEffect(() => {
 
   const fetchModels = async () => {
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
+      const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/devices/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (!res.ok) throw new Error("Błąd pobierania modeli urządzeń");

@@ -55,22 +55,22 @@ const Diagram = () => {
   const stageRef = useRef(null);
 
 const DEVICE_TYPES = {
-  Router: { name: 'Router', image: "/icons/ruter.png" },
-  Switch: { name: 'Switch L2', image: "/icons/switchL2.png" },
-  Switch3: { name: 'Switch L3', image: "/icons/switchL3.png" },
-  Firewall: { name: 'Zapora Ogniowa', image: "/icons/firewall.png" },
-  PC: { name: 'PC', image: "/icons/pc.png" },
-  Laptop: { name: 'Laptop', image: "/icons/laptop.png" },
-  AP: { name: 'AP', image: "/icons/AP.png" },
-  ASA: { name: 'ASA', image: "/icons/asa.png" },
-  IPS: { name: 'IPS/IDS', image: "/icons/ips.png" },
-  Server: { name: 'Serwer', image: "/icons/serwer.png" },
-  Printer: { name: 'Drukarka', image: "/icons/printer.png" },
-  VoIP: { name: 'VoIP', image: "/icons/voip.png" },
-  Cloud: { name: 'Chmura', image: "/icons/internet.png" },
-  CameraIP: { name: 'Kamera IP', image: "/icons/camera.png" },
-  MobilePhone: { name: 'Mobile Phone', image: "/icons/mobilephone.png" },
-  Modem: { name: 'Modem', image: "/icons/modem.png" },
+  Router: { name: 'Router', image: "/static/icons/ruter.png" },
+  Switch: { name: 'Switch L2', image: "/static/icons/switchL2.png" },
+  Switch3: { name: 'Switch L3', image: "/static/icons/switchL3.png" },
+  Firewall: { name: 'Zapora Ogniowa', image: "/static/icons/firewall.png" },
+  PC: { name: 'PC', image: "/static/icons/pc.png" },
+  Laptop: { name: 'Laptop', image: "/static/icons/laptop.png" },
+  AP: { name: 'AP', image: "/static/icons/AP.png" },
+  ASA: { name: 'ASA', image: "/static/icons/asa.png" },
+  IPS: { name: 'IPS/IDS', image: "/static/icons/ips.png" },
+  Server: { name: 'Serwer', image: "/static/icons/serwer.png" },
+  Printer: { name: 'Drukarka', image: "/static/icons/printer.png" },
+  VoIP: { name: 'VoIP', image: "/static/icons/voip.png" },
+  Cloud: { name: 'Chmura', image: "/static/icons/internet.png" },
+  CameraIP: { name: 'Kamera IP', image: "/static/icons/camera.png" },
+  MobilePhone: { name: 'Mobile Phone', image: "/static/icons/mobilephone.png" },
+  Modem: { name: 'Modem', image: "/static/icons/modem.png" },
 };
 
 
@@ -86,42 +86,42 @@ const DEVICE_TYPES = {
   const CONNECTION_TYPES = {
       copper: {
         label: "Kabel Skrętka",
-        icon: "/icons/copper.png",
+        icon: "/static/icons/copper.png",
         style: { color: "black", width: 3 }
       },
       fiber: {
         label: "Kabel Światłowód",
-        icon: "/icons/fiber.png",
+        icon: "/static/icons/fiber.png",
         style: { color: "gold", width: 3 }
       },
       vpn: {
         label: "Tunel VPN",
-        icon: "/icons/vpn.png",
+        icon: "/static/icons/vpn.png",
         style: { color: "blue", width: 5 }
       },
       wifi: {
         label: "Połączenie Wi-Fi",
-        icon: "/icons/wifi.png",
+        icon: "/static/icons/wifi.png",
         style: { color: "black", width: 3, dash: [10, 5] }
       },
       bluetooth: {
         label: "Połączenie Bluetooth",
-        icon: "/icons/bluetooth.png",
+        icon: "/static/icons/bluetooth.png",
         style: { color: "#2700FF", width: 3, dash: [10, 5] }
       },
       console: {
         label: "Kabel Konsolowy",
-        icon: "/icons/console.png",
+        icon: "/static/icons/console.png",
         style: { color: "#0FF9FF", width: 3 }
       },
       serial: {
         label: "Serial DCE/DTE",
-        icon: "/icons/serial.png",
+        icon: "/static/icons/serial.png",
         style: { color: "#ED1C24", width: 3 }
       },
       usb: {
         label: "Kabel USB",
-        icon: "/icons/usb.png",
+        icon: "/static/icons/usb.png",
         style: { color: "#882091", width: 3 }
       }
     };
@@ -150,7 +150,7 @@ const [editingItem, setEditingItem] = useState(null);
 useEffect(() => {
   const fetchDiagram = async () => {
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+      const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/topology/`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`
@@ -268,7 +268,7 @@ const handleDeviceClick = (clickedId) => {
 
   const handleDownloadLegend = () => {
   const link = document.createElement("a");
-  link.href = `${process.env.REACT_APP_API_URL}/api/legend/`; // Twój endpoint
+  link.href = `https://network-designer.szybec31.pl/api/legend/`; // Twój endpoint
   link.download = "legend.png"; // nazwa pliku do pobrania
   document.body.appendChild(link);
   link.click();
@@ -291,7 +291,7 @@ const saveDiagram = async () => {
   };
 
   try {
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+    const response = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/topology/`, {
       method: "POST",
       headers: {
           'Content-Type': 'application/json',

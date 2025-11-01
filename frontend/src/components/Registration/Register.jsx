@@ -23,7 +23,7 @@ const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/users/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),

@@ -14,16 +14,20 @@ from pathlib import Path
 from datetime import timedelta
 import os
 from dotenv import load_dotenv
+#import pymysql
 
 load_dotenv()
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
-GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+#GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+#GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-CSRF_TRUSTED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000","http://192.168.1.26:3000"]
-CORS_ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000","http://192.168.1.26:3000"]
+ALLOWED_HOSTS = ["http://network-designer.szybec31.pl", "https://network-designer.szybec31.pl", "network-designer.szybec31.pl"]
+
+
+CSRF_TRUSTED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000","http://192.168.1.26:3000","https://network-designer.szybec31.pl","http://network-designer.szybec31.pl"]
+CORS_ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000","http://192.168.1.26:3000","https://network-designer.szybec31.pl","http://network-designer.szybec31.pl"]
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -50,7 +54,7 @@ INSTALLED_APPS = [
     'api',
     'rest_framework',
     'corsheaders',
-    "rest_framework.authtoken",
+    #"rest_framework.authtoken",
     #"allauth",
     #"allauth.account",
     #"allauth.socialaccount",
@@ -78,6 +82,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
+'''
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         "SCOPE": ["profile", "email"],
@@ -88,6 +93,7 @@ SOCIALACCOUNT_PROVIDERS = {
         }
     }
 }
+'''
 SECURE_CROSS_ORIGIN_OPENER_POLICY = None
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -107,7 +113,7 @@ ROOT_URLCONF = 'Network_Designer.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / "templates"],
+        'DIRS': [BASE_DIR / "build"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -124,13 +130,14 @@ WSGI_APPLICATION = 'Network_Designer.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+pymysql.install_as_MySQLdb()
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'network_designer',
-        'USER': 'root',
-        'PASSWORD': 'root',
+        'NAME': 'srv97233_network-designer',
+        'USER': 'srv97233_network-designer',
+        'PASSWORD': 'bexKvEMG4ND522GjEgzp',
         'HOST': 'localhost',
         'PORT': '3306',
         'OPTIONS': {
@@ -163,7 +170,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / "build" / "static"]  # React build
+STATIC_ROOT = BASE_DIR / "staticfiles"             # collectstatic
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

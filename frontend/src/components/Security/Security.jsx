@@ -19,7 +19,7 @@ const Security = () => {
     useEffect(() => {
     const fetchData = async () => {
         try {
-            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/security/`, {
+            const res = await fetch(`https://network-designer.szybec31.pl/api/security/`, {
               headers: { Authorization: `Bearer ${token}` }
             });
                 const data = await res.json();

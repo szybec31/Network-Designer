@@ -19,7 +19,7 @@ const Info = () => {
     useEffect(() => {
     const fetchData = async () => {
         try {
-            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/security/`, {
+            const res = await fetch(`https://network-designer.szybec31.pl/api/security/`, {
               headers: { Authorization: `Bearer ${token}` }
             });
                 const data = await res.json();
@@ -66,7 +66,7 @@ const Info = () => {
                          Należy pamiętać o zapisaniu tabeli - w przeciwnym wypadku zmiany zostaną utracone. Gotową tabelę można pobrać w formacie CSV.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
-                          <img src="/assets/VLAN.png" alt="VLAN"/>
+                          <img src="/static/assets/VLAN.png" alt="VLAN"/>
                           <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
                             Przykładowe grupy VLAN
                           </figcaption>
@@ -90,7 +90,7 @@ const Info = () => {
                         Zarówno urządzenia, jak i strefy mają swoją domyślną nazwę, którą można zmienić klikając dwukrotnie myszą na nazwę lub strefę.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
-                          <img src="/assets/Stan.png" alt="Włączenie/Wyłączenie trybu rysowania"/>
+                          <img src="/static/assets/Stan.png" alt="Włączenie/Wyłączenie trybu rysowania"/>
                           <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
                             Włączenie/Wyłączenie trybu rysowania
                           </figcaption>
@@ -99,7 +99,7 @@ const Info = () => {
                         Uwaga! Każdą zmianę wprowadzoną na schemacie należy zapisać. W przeciwnym wypadku zmiany zostaną utracone. Gotowy schemat można pobrać w formacie PNG wraz z legendą.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
-                          <img src="/assets/Example_Diagram.png" alt="Diagram przykładowy"/>
+                          <img src="/static/assets/Example_Diagram.png" alt="Diagram przykładowy"/>
                           <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
                             Przykładowy diagram sieci
                           </figcaption>
@@ -121,7 +121,7 @@ const Info = () => {
                         Gotową tabelę można pobrać do formatu CSV.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
-                          <img src="/assets/Adresacja.png" alt="Adresacja"/>
+                          <img src="/static/assets/Adresacja.png" alt="Adresacja"/>
                           <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
                             Przykładowy podział na podsieci
                           </figcaption>
@@ -137,7 +137,7 @@ const Info = () => {
                         Następnie można przypisać rzeczywiste modele urządzeń do odpowiednich urządzeń znajdujących się na schemacie sieci.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
-                          <img src="/assets/PrzypisanieUrz.png" alt="Urządzenia"/>
+                          <img src="/static/assets/PrzypisanieUrz.png" alt="Urządzenia"/>
                           <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
                             Przykładowe przypisanie modelu do urządzenia na schemacie
                           </figcaption>
@@ -174,7 +174,7 @@ const Info = () => {
                         Gotową tabelę można pobrać do formatu CSV.
                         <br/><br/>
                         <figure style={{ textAlign: "center" }}>
-                          <img src="/assets/Kosztorys.png" alt="Kosztorys"/>
+                          <img src="/static/assets/Kosztorys.png" alt="Kosztorys"/>
                           <figcaption style={{ marginTop: "8px", fontSize: "14px" }}>
                             Przykładowy kosztorys projektu
                           </figcaption>

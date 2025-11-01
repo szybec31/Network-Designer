@@ -27,7 +27,7 @@ const Ai = () => {
 useEffect(() => {
   const fetchHistory = async () => {
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/ai/`, {
+      const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/ai/`, {
         method: "GET",
         headers: {
           "Authorization": `Bearer ${token}`
@@ -65,7 +65,7 @@ const handleSend = async () => {
     const body = { message: input };
 
     if (sendTopology) {
-      const resTopo = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
+      const resTopo = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/topology/`, {
         method: 'GET',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -85,7 +85,7 @@ const handleSend = async () => {
       }
     }
 
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/ai/`, {
+    const res = await fetch(`https://network-designer.szybec31.pl/api/projects/${id}/ai/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
