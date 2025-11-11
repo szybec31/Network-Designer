@@ -16,10 +16,10 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault('last_login', now())
         extra_fields.setdefault('date_joined', now())
         extra_fields.setdefault('code_count', 3)
-        user = self.model(username=username, **extra_fields)
-        '''
+        #user = self.model(username=username, **extra_fields)
+
         user = self.model(username=username, auth_provider=auth_provider, **extra_fields) # Google Version
-        '''
+
         if password:
             user.set_password(password)
         else:
@@ -43,11 +43,11 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
     last_login = models.DateTimeField(db_column='last_login', default=now)
     date_joined = models.DateTimeField(db_column='date_joined', default=now)
 
-    #auth_provider = models.CharField(
-    #    max_length=50,
-    #    default="login",   # domyślnie rejestracja
-    #    db_column="auth_provider"
-    #)
+    auth_provider = models.CharField(
+        max_length=50,
+        default="login",   # domyślnie rejestracja
+        db_column="auth_provider"
+    )
 
     objects = CustomUserManager()
 

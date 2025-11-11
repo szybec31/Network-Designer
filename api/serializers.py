@@ -30,7 +30,7 @@ class UserSerializer(serializers.ModelSerializer):
 class User_InfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserModel  # Powiązanie z modelem od klienta
-        fields = ['username', 'email','last_login','date_joined'] #,"auth_provider"]
+        fields = ['username', 'email','last_login','date_joined',"auth_provider"]
 
 class ProjectSerializer(serializers.ModelSerializer):
     class Meta:

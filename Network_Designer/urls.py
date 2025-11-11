@@ -29,35 +29,41 @@ from api.views import Diagram
 from api.views import DeviceModels
 from api.views import ThreatListView
 from api.views import AI_assistantView
-#from api.views import login_google
-#from api.views import ConnectToGoogle
+from api.views import login_google
+from api.views import ConnectToGoogle
 
 urlpatterns = [
-    path('api/projects/<int:pk>/ai/', AI_assistantView.as_view(), name="AI"),
+    # Admin
     path('admin/', admin.site.urls),
+
+    # --- Auth ---
     path('api/users/', Registration.as_view(), name='create-user'),
     path('api/users_info/', User_Info.as_view(), name='user-info'),
     path('api/login/', CustomTokenObtainPairView.as_view(), name='user-login'),
-    path('api/code/', ConfirmCode.as_view(), name='user-info'),
+    path('api/code/', ConfirmCode.as_view(), name='confirm-code'),
     path('activate/<int:uid>/<str:token>/', ActivateAccount.as_view(), name='activate'),
+
+    # --- Google OAuth ---
+    path('api/login_google/', login_google, name='login_google'),
+    path('api/connect_google/', ConnectToGoogle.as_view(), name='connect_google'),
+
+    # --- Projects ---
     path('api/projects/', ProjectView.as_view(), name='projects'),
     path('api/projects/<int:pk>/', ProjectDetails.as_view(), name="project-detail"),
-    path('api/projects/<int:pk>/costs/', CostEstimateView .as_view(), name="project-detail-cost"),
+    path('api/projects/<int:pk>/modify/', ProjectView.as_view(), name="project-modify"),
+    path('api/projects/<int:pk>/ai/', AI_assistantView.as_view(), name="AI"),
+    path('api/projects/<int:pk>/costs/', CostEstimateView.as_view(), name="project-detail-cost"),
     path("api/projects/<int:pk>/export_cost_estimate/", ExportCostEstimateCSV.as_view(), name="export-cost-csv"),
     path('api/projects/<int:pk>/vlan/', VlanView.as_view(), name="project-vlan"),
-    path('api/projects/<int:pk>/export_vlan/', ExportVlanCSV.as_view(), name="project-vlan"),
+    path('api/projects/<int:pk>/export_vlan/', ExportVlanCSV.as_view(), name="export-vlan-csv"),
     path('api/projects/<int:pk>/ipv4/', IPv4View.as_view(), name="project-ipv4"),
-    path('api/projects/<int:pk>/export_ipv4/', ExportIPv4CSV.as_view(), name="project-ipv4"),
-    path('api/projects/<int:pk>/modify/', ProjectView.as_view(), name="project-modify"),
+    path('api/projects/<int:pk>/export_ipv4/', ExportIPv4CSV.as_view(), name="export-ipv4-csv"),
     path('api/projects/<int:pk>/topology/', Diagram.as_view(), name="Diagram"),
     path('api/projects/<int:pk>/devices/', DeviceModels.as_view(), name="DeviceModels"),
-    path('api/security/', ThreatListView.as_view(), name="Treat"),
+
+    # --- Security ---
+    path('api/security/', ThreatListView.as_view(), name="ThreatList"),
+
+    # --- Misc ---
     path("api/legend/", get_legend, name="get_legend"),
-    #path("api/connect_google/", ConnectToGoogle.as_view(), name="connect_google"),
-
-
-    #path("auth/", include("dj_rest_auth.urls")),
-    #path("auth/registration/", include("dj_rest_auth.registration.urls")),
-    #path("auth/google/", login_google),
-
 ]

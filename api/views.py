@@ -35,8 +35,8 @@ import os
 from django.conf import settings
 import requests
 from django.http import JsonResponse
-#from google.oauth2 import id_token
-#from google.auth.transport import requests as google_request
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_request
 from django.views.decorators.csrf import csrf_exempt
 #from django.contrib.auth import login
 from django.db.models import Max
@@ -57,7 +57,7 @@ class Registration(APIView):
             # Uwtorzenie liku do aktywacji konta
             token = default_token_generator.make_token(user)
             uid = user.pk
-            activation_link = f"http://localhost:8000/activate/{uid}/{token}/"
+            activation_link = f"https://network-designer.szybec31.pl/activate/{uid}/{token}/"
             activate_account(user.email,activation_link)    # Wysłanie emaila z linkiem
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
@@ -719,7 +719,7 @@ class AI_assistantView(APIView):
                 print(f"[WARN] Blad przy konwersji topologii: {e}")
 
         payload = {
-            "model": "mistralai/mistral-7b-instruct",
+            "model": "mistralai/mistral-7b-instruct:free",
             "messages": messages
         }
 
@@ -754,88 +754,92 @@ class AI_assistantView(APIView):
             "topology_used": bool(topology)
         }, status=status.HTTP_200_OK)
 
-'''
+
+
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 
 @csrf_exempt
 def login_google(request):
-    data = json.loads(request.body)
-    token = data.get("credential")
+    try:
+        data = json.loads(request.body)
+        token = data.get("credential")
 
-    # Weryfikacja ID token od Google
-    idinfo = id_token.verify_oauth2_token(token, google_request.Request(), GOOGLE_CLIENT_ID)
-    email = idinfo["email"]
-    base_username = email.split("@")[0]
+        if not token:
+            return JsonResponse({"error": "Brak tokenu Google"}, status=400)
 
-    User = get_user_model()
+        if not GOOGLE_CLIENT_ID:
+            return JsonResponse({"error": "GOOGLE_CLIENT_ID nie ustawiony"}, status=500)
 
-    # Szukamy użytkownika po emailu
-    user = User.objects.filter(email=email).first()
+        idinfo = id_token.verify_oauth2_token(token, google_request.Request(), GOOGLE_CLIENT_ID)
+        email = idinfo.get("email")
+        if not email:
+            return JsonResponse({"error": "Nie udało się pobrać emaila z tokenu"}, status=400)
 
-    if user:
-        # Konto już istnieje
-        if user.auth_provider == "login":
-            return JsonResponse({
-                "error": "Na ten adres email istnieje konto z hasłem. "
-                         "Zaloguj się ręcznie za pomocą formularza"
-            }, status=400)
-        # Jeśli provider to Google (lub oba, jeśli tak rozwiniesz w przyszłości) → OK, logujemy
-    else:
-        # Znajdź max id (żeby zrobić unikalną nazwę użytkownika)
-        max_id_result = User.objects.aggregate(max_id=Max('id'))
-        max_id = max_id_result['max_id'] or 0
-        next_id = max_id + 1
+        base_username = email.split("@")[0]
+        User = get_user_model()
+        user = User.objects.filter(email=email).first()
 
-        # Tworzymy konto z Google
-        user = User.objects.create(
-            email=email,
-            username=f"{base_username}_{next_id}",
-            auth_provider="google",
-            is_active=True,
-        )
-        user.set_unusable_password()  # brak hasła dla kont Google
-        user.save()
+        if user:
+            if user.auth_provider == "login":
+                return JsonResponse({
+                    "error": "Na ten adres email istnieje konto z hasłem. Zaloguj się ręcznie."
+                }, status=400)
+        else:
+            max_id = User.objects.aggregate(max_id=Max('id'))['max_id'] or 0
+            next_id = max_id + 1
+            user = User.objects.create(
+                email=email,
+                username=f"{base_username}_{next_id}",
+                auth_provider="google",
+                is_active=True,
+            )
+            user.set_unusable_password()
+            user.save()
 
-    # Update last_login
-    user.last_login = now()
-    user.save(update_fields=["last_login"])
-    # Wygenerowanie JWT
-    refresh = RefreshToken.for_user(user)
-    return JsonResponse({
-        "access": str(refresh.access_token),
-        "refresh": str(refresh),
-        "email": user.email,
-        "last_login": user.last_login
-    })
+        # Update last_login
+        user.last_login = now()
+        user.save(update_fields=["last_login"])
+
+        refresh = RefreshToken.for_user(user)
+        return JsonResponse({
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+            "email": user.email,
+            "last_login": user.last_login
+        })
+
+    except ValueError as e:
+        # Błąd weryfikacji tokenu Google
+        return JsonResponse({"error": f"Niepoprawny token Google: {str(e)}"}, status=400)
+    except Exception as e:
+        # Inne błędy
+        return JsonResponse({"error": str(e)}, status=500)
 
 
 class ConnectToGoogle(APIView):
     permission_classes = [IsAuthenticated]
+
     def post(self, request):
 
         data = json.loads(request.body)
         token = data.get("credential")
 
         # Weryfikacja tokenu Google
-        idinfo = id_token.verify_oauth2_token(token, google_request.Request(), GOOGLE_CLIENT_ID)
-        email = idinfo["email"]
+        try:
+            idinfo = id_token.verify_oauth2_token(token, google_request.Request(), GOOGLE_CLIENT_ID)
+        except ValueError:
+            return Response({"error": "Nieprawidłowy token Google"}, status=400)
 
+        email = idinfo.get("email")
         user = request.user
 
-        # Sprawdzamy, czy email się zgadza
         if user.email != email:
-            return Response(
-                {"error": "Email z Google nie zgadza się z Twoim kontem."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"error": "Email z Google nie zgadza się z Twoim kontem."}, status=400)
 
-        # Zmieniamy provider → both
         if user.auth_provider == "login":
             user.auth_provider = "both"
             user.save(update_fields=["auth_provider"])
             return Response({"success": "Konto zostało połączone z Google."})
 
-        return Response({"info": "To konto jest już połączone z Google."})
-        
-'''
+        return Response({"info": "Konto jest już połączone z Google."})
