@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-//import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 import '../style.css';
 import './Login.css';
@@ -112,55 +112,49 @@ return (
                 <button onClick={goToRegister}>Rejestracja</button>
             </div>
         </form>
-        {/*
+
         <div className="GoogleDiv">
-            <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
-                <GoogleLogin
-                  onSuccess={credentialResponse => {
-                    fetch(`${process.env.REACT_APP_API_URL}/auth/google/`, {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ credential: credentialResponse.credential }),
-                    })
-                    .then(async res => {
-                      const data = await res.json();
+          <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
+            <GoogleLogin
+              onSuccess={async (credentialResponse) => {
+                try {
+                  const res = await fetch(`${process.env.REACT_APP_API_URL}/api/login_google/`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ credential: credentialResponse.credential }),
+                  });
 
-                      if (!res.ok) {
-                        // obsługa błędów zwróconych przez backend
-                        if (data.error) {
-                          alert(data.error);  // pokaż komunikat backendu
-                        } else {
-                          alert("Błąd logowania przez Google");
-                        }
-                        return;
-                      }
+                  const data = await res.json();
 
-                      if (data.access && data.refresh) {
-                        localStorage.setItem("access", data.access);
-                        localStorage.setItem("refresh", data.refresh);
-                        navigate("/dashboard");
-                      } else {
-                        alert("Brak tokenów w odpowiedzi serwera");
-                      }
-                    })
-                    .catch(err => {
-                      console.error(err);
-                      alert("Błąd połączenia z serwerem");
-                    });
-                  }}
-                  onError={() => console.log("Błąd logowania Google")}
-                  render={(renderProps) => (
-                    <button
-                      onClick={renderProps.onClick}
-                      disabled={renderProps.disabled}
-                    >
-                      Zaloguj się przez Google
-                    </button>
-                  )}
+                  if (!res.ok) {
+                    alert(data.error || "Błąd logowania przez Google");
+                    return;
+                  }
+
+                  if (data.access && data.refresh) {
+                    localStorage.setItem("access", data.access);
+                    localStorage.setItem("refresh", data.refresh);
+                    navigate("/dashboard");
+                  } else {
+                    alert("Brak tokenów w odpowiedzi serwera");
+                  }
+                } catch (err) {
+                  console.error(err);
+                  alert("Błąd połączenia z serwerem");
+                }
+              }}
+              onError={() => {
+                console.log("Błąd logowania Google");
+              }}
+              theme="filled_black"
+              size="large"
+              shape="pill"
+              text="continue_with"
+
                 />
             </GoogleOAuthProvider>
             </div>
-            */}
+
         </div>
     </main>
 

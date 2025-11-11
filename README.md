@@ -1,7 +1,8 @@
 # Aplikacja webowa do projektowania sieci komputerowych, wspomagana przez sztuczną inteligencję
 
 Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-end w React.
-
+Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
+[tutaj](https://network-designer.szybec31.pl/login)
 ## Podstawowe funkcje aplikacji:
 - Ręczna rejestracja i logowanie użytkownika 
   - Aktywacja konta przez link wysłany w automatycznym e-mailu
@@ -9,7 +10,7 @@ Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-en
   - Zastosowanie własnej polityki haseł
     - długość hasła min. 8 znaków
     - conajmniej 1 cyfra
-    - conajmniej 1 duża litera
+    - conajmniej 1 duża i mała litera
     - conajmniej 1 znak specjalny (z wyłączeniem spacji i cyfr)
 - Logowanie/Rejestracja przez konto Google
 - Wyświetlenie danych o użytkowniku, zmaina emaila i hasła

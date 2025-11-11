@@ -7,7 +7,7 @@ import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
 
 const Profile = () => {
-  const [user, setUser] = useState([]);
+  const [user, setUser] = useState({});
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -70,7 +70,6 @@ const changeEmail = async (e) => {
       },
       body: JSON.stringify({ new_email: formEmail.new_email })
     });
-
     if (!res.ok){
       const errorData = await res.json();
       if (errorData?.error?.includes("zajęty")) {
@@ -157,7 +156,7 @@ return (
         {diffDays !== null && (
           <label><strong>Liczba dni konta: </strong>{diffDays+1}</label>
         )}
-        {/*
+
         {user.auth_provider === "login" && (
           <div style={{ marginTop: "20px" }}>
             <h3>Połącz konto z Google</h3>
@@ -196,7 +195,7 @@ return (
 
         // Formularze w zależności od auth_provider
         {user.auth_provider === "login" && (
-          <>*/}
+          <>
 
         <form onSubmit={changeEmail} className="email-form">
            // Formularz zmiany emaila
@@ -249,7 +248,7 @@ return (
         </form>
 
 
-      {/*  temporary desibled
+
       </>
             )}
 
@@ -299,7 +298,7 @@ return (
         🔒 Konto utworzone przez Google – nie można zmieniać hasła ani adresu e-mail.
       </p>
     )}
-*/}
+
       </div>
     </main>
     <footer className="footer">
