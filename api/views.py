@@ -27,7 +27,7 @@ from .models import Projects
 from django.shortcuts import get_object_or_404
 import csv
 from django.http import HttpResponse
-from .addressation import generuj_podsieci,  wypisz_tabele, serialize_ipv4_table
+from .addressing import generuj_podsieci,  wypisz_tabele, serialize_ipv4_table
 from .models import Threat
 from .serializers import ThreatSerializer
 from django.http import FileResponse
