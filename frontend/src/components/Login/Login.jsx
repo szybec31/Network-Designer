@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import '../style.css';
 import './Login.css';
 
 const Login = () => {
+  const { t } = useTranslation("login","common");
+  const { i18n } = useTranslation();
+
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -78,14 +82,22 @@ return (
     <div className="page">
     <header className="header">
         <div className="logo" style={{ cursor: 'default' }}>Network Designer</div>
+          <div className="header_buttons">
+            <div className="lang-switch">
+              <button className={i18n.language === "pl" ? "active" : ""} onClick={() => i18n.changeLanguage("pl")}>PL</button>
+              <button className={i18n.language === "en" ? "active" : ""} onClick={() => i18n.changeLanguage("en")}>EN</button>
+              {/*<button className={i18n.language === "is" ? "active" : ""} onClick={() => i18n.changeLanguage("is")}>IS</button>*/}
+            </div>
+          </div>
     </header>
 
     <main className="main-content">
         <div className="container-login">
         <form onSubmit={handleSubmit} className="form-login">
-            <h2>Zaloguj się na stronę</h2>
+            <h2>{t("login:title")}</h2>
             <div className="div-login">
-            <label>Login:</label>
+
+                <label>{t("login:login_lab")}</label>
 
                 <input
                   type="text"
@@ -97,7 +109,7 @@ return (
                 />
             </div>
             <div className="div-password">
-            <label>Hasło:</label>
+            <label>{t("login:pass_lab")}</label>
                 <input
                   type="password"
                   name="password"
@@ -108,8 +120,8 @@ return (
                 />
             </div>
             <div className="button-row">
-                <button type="submit">Zaloguj</button>
-                <button onClick={goToRegister}>Rejestracja</button>
+                <button type="submit">{t("login:login_btn")}</button>
+                <button onClick={goToRegister}>{t("reg_btn")}</button>
             </div>
         </form>
 
@@ -159,8 +171,8 @@ return (
     </main>
 
     <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+        <p>{t("common:footer1")}</p>
+        <p>{t("common:footer2")}</p>
     </footer>
     </div>
 );

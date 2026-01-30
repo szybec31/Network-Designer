@@ -1,0 +1,27 @@
+.notfound-container {
+  text-align: center;
+  color: #e0e0e0;
+  padding: 40px;
+}
+
+.notfound-code {
+  font-size: 120px;
+  font-weight: 800;
+  color: #00bcd4;
+  letter-spacing: 4px;
+  margin-bottom: 10px;
+}
+
+.notfound-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.notfound-desc {
+  font-size: 15px;
+  color: #b0bec5;
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.6;
+}

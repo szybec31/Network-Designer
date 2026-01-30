@@ -1,0 +1,11 @@
+{
+  "btn":"Create",
+  "title":"Create a new project",
+  "label1":"Project Title:",
+  "label2":"Description:",
+  "mark":"marks",
+  "infobox":"Create a new network project from scratch. Start with a blank blueprint to design a network infrastructure tailored to your requirements.",
+  "change":"Change",
+  "title_mod":"Change project's data",
+  "infobox_mod": "Change basic project information, such as the title or description. This section allows you to quickly update your project's metadata without having to modify its content.\n"
+}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from "react";
 import Register from './components/Registration/Register';
 import Login from './components/Login/Login';
 import ConfirmCode from './components/Login/ConfirmCode';
@@ -16,7 +17,44 @@ import Device_Models from './components/Device_Models/Device';
 import Security from './components/Security/Security';
 import Ai from './components/AI/Ai';
 import Info from './components/Info/Info';
+import NotFound from "./components/NotFound/NotFound";
+import FloorPlan from "./components/FloorPlan/FloorPlan";
+
 function App() {
+
+  useEffect(() => {
+  let interval = null;
+
+  const startPing = () => {
+    interval = setInterval(async () => {
+      const token = localStorage.getItem("access");
+      if (!token) return;
+
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/ping/`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      // token nieważny to logout + stop ping
+      if (res.status === 401) {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+        clearInterval(interval);
+        window.location.href = "/login";
+      }
+    }, 30000);
+  };
+
+  startPing();
+
+  return () => {
+    if (interval) clearInterval(interval);
+  };
+}, []);
+
+
   return (
     <BrowserRouter>
       <Routes>
@@ -37,6 +75,9 @@ function App() {
         <Route path="/project/:id/security" element={<Security />} />
         <Route path="/project/:id/ai" element={<Ai />} />
         <Route path="/project/:id/info" element={<Info />} />
+        <Route path="/project/:id/floor-plan" element={<FloorPlan />} />
+        <Route path="*" element={<NotFound />} />
+
       </Routes>
     </BrowserRouter>
   );

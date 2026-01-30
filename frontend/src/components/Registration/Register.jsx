@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import './Register.css';
 import '../style.css';
 
 const Register = () => {
+  const { t } = useTranslation("common","registration","login");
+  const { i18n } = useTranslation();
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -56,24 +59,26 @@ return (
     <div className="page">
       <header className="header">
         <div className="logo" style={{ cursor: 'default' }}>Network Designer</div>
-        <button onClick={makeNav("/login")} >Powrót</button>
+        <button onClick={makeNav("/login")} >{t("common:back_btn")}</button>
       </header>
 
       <main className="main-content">
           <div className="container-registration">
         <form onSubmit={handleSubmit} className="form-reg">
-          <h2>Utwórz nowego użytkownika</h2>
+          <h2>{t("registration:title")}</h2>
           <div style={{textAlign:"left"}}>
+
+              {t("registration:title_rule")}
               <ul>
-                <li>Hasło musi mieć co najmniej 8 znaków.</li>
-                <li>Hasło musi zawierać co najmniej 1 wielką literę.</li>
-                <li>Hasło musi zawierać co najmniej 1 małą literę.</li>
-                <li>Hasło musi zawierać co najmniej 1 cyfrę.</li>
-                <li>Hasło musi zawierać co najmniej 1 znak specjalny (np. @, $, !, %).</li>
+                <li>{t("registration:rule1")}</li>
+                <li>{t("registration:rule2")}</li>
+                <li>{t("registration:rule3")}</li>
+                <li>{t("registration:rule4")}</li>
+                <li>{t("registration:rule5")}</li>
               </ul>
           </div>
         <div className="div-login-reg">
-          <label>Login</label>
+          <label>{t("login:login_lab")}</label>
             <input
               type="text"
               name="username"
@@ -83,7 +88,7 @@ return (
             />
         </div>
         <div className="div-password-reg">
-          <label>Hasło</label>
+          <label>{t("login:pass_lab")}</label>
             <input
               type="password"
               name="password"
@@ -93,7 +98,7 @@ return (
             />
         </div>
         <div className="div-email-reg">
-          <label>Email</label>
+          <label>{t("registration:email")}</label>
             <input
               type="email"
               name="email"
@@ -102,14 +107,14 @@ return (
               required
             />
         </div>
-          <button type="submit">Utwórz użytkownika</button>
+          <button type="submit">{t("registration:create_btn")}</button>
         </form>
         </div>
       </main>
 
       <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+        <p>{t("common:footer1")}</p>
+        <p>{t("common:footer2")}</p>
       </footer>
     </div>
   );

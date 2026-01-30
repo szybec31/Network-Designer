@@ -53,6 +53,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "api.middleware.EndpointLoggingMiddleware",  # Twój custom middleware
+    "api.middleware.LastSeenMiddleware",
 ]
 
 ROOT_URLCONF = "Network_Designer.urls"
@@ -71,7 +72,11 @@ TEMPLATES = [
         },
     },
 ]
-
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "api.validators.CustomPasswordValidator"    # własna polityka haseł
+    },
+]
 WSGI_APPLICATION = "Network_Designer.wsgi.application"
 
 # --- Database ---
@@ -117,31 +122,5 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = None
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Logging ---
-LOG_DIR = os.path.join(BASE_DIR, "logs")
-os.makedirs(LOG_DIR, exist_ok=True)
-
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "formatters": {
-        "simple": {"format": "[{asctime}] {levelname} {message}", "style": "{"},
-    },
-    "handlers": {
-        "auth_file": {
-            "class": "logging.FileHandler",
-            "filename": os.path.join(LOG_DIR, "auth.log"),
-            "formatter": "simple",
-        },
-        "endpoint_file": {
-            "class": "logging.FileHandler",
-            "filename": os.path.join(LOG_DIR, "endpoints.log"),
-            "formatter": "simple",
-        },
-    },
-    "loggers": {
-        "auth_logger": {"handlers": ["auth_file"], "level": "INFO", "propagate": False},
-        "endpoint_logger": {"handlers": ["endpoint_file"], "level": "INFO", "propagate": False},
-        "stats_logger": {"handlers": ["endpoint_file"], "level": "INFO", "propagate": False},
-    },
-}
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

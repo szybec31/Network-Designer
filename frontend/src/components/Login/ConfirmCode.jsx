@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import '../style.css';
 import './ConfirmCode.css';
 const ConfirmCode = () => {
+  const { t } = useTranslation("common","code");
+  const { i18n } = useTranslation();
   const [formData, setFormData] = useState({
     code: "",
   });
@@ -29,16 +32,16 @@ const ConfirmCode = () => {
       const data = await res.json();
 
       if (res.ok) {
-        alert("Kod poprawny");
+        alert(t("code:alert_ok"));
         localStorage.setItem("access", data.access);
         localStorage.setItem("refresh", data.refresh);
         navigate('/dashboard');
         return;
       } else {
-        alert(data.detail || "Kod nieprawidłowy lub wygasł.");
+        alert(data.detail || t("code:alert_incorrect"));
       }
     } catch (error) {
-      alert("Błąd sieci: " + error.message);
+      alert(t("code:alert_net_error") + error.message);
     }
   };
   return (
@@ -50,9 +53,9 @@ const ConfirmCode = () => {
     <main className="main-content">
         <div className="container-code">
         <form onSubmit={handleSubmit} className="form-code">
-            <h2>Podaj kod weryfikacyjny</h2>
+            <h2>{t("code:title")}</h2>
             <div className="div-code">
-            <label>Kod:</label>
+            <label>{t("code:code")}</label>
                 <input
                   type="text"
                   name="code"
@@ -62,13 +65,13 @@ const ConfirmCode = () => {
                   autoComplete="one-time-code"
                 />
             </div>
-            <button type="submit">potwierdź</button>
+            <button type="submit">{t("code:check")}</button>
         </form>
         </div>
     </main>
     <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+        <p>{t("common:footer1")}</p>
+        <p>{t("common:footer2")}</p>
     </footer>
     </div>
 );

@@ -1,0 +1,8 @@
+{
+  "title":"Podaj kod weryfikacyjny",
+  "alert_ok":"Kod jest poprawny",
+  "alert_incorrect":"Kod nieprawidłowy lub wygasł.",
+  "alert_net_error":"Błąd sieci:",
+  "code":"Kod:",
+  "check":"Sprawdź"
+}
