@@ -2,7 +2,7 @@
 
 Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-end w React.
 Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
-[tutaj](https://network-designer.szybec31.pl/login)
+[https://network-designer.szybec31.pl/login](https://network-designer.szybec31.pl/login)
 ## Podstawowe funkcje aplikacji:
 - Ręczna rejestracja i logowanie użytkownika 
   - Aktywacja konta przez link wysłany w automatycznym e-mailu
@@ -13,7 +13,7 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
     - conajmniej 1 duża i mała litera
     - conajmniej 1 znak specjalny (z wyłączeniem spacji i cyfr)
 - Logowanie/Rejestracja przez konto Google
-- Wyświetlenie danych o użytkowniku, zmaina emaila i hasła
+- Wyświetlenie danych o użytkowniku, zmaina emaila, hasła i loginu
 - Tworzenie nowego projektu sieci
 
 ## Funkjonalności do tworzenia projektu sieci:
@@ -21,6 +21,7 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
   - Dodanie urządzenia i przeciąganie go na schemacie
   - Łączenie urządzeń
   - Dodanie stref
+  - Dodanie i modyfikacja notatek użytkownika
   - Zapis schematu i legendy do PNG
   - Usunięcie pojedynczego elementu diagramu
   - Wyczyszczenie całego schematu
@@ -36,10 +37,11 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
   - Uwzględnienie VLANów w adresacji
   - Zapis schematu adresacji do bazy danych
   - Zapis schematu adresacji do CSV
-- Asystent AI
+- Asystent AI (Deepseek V3) pośrednik OpenRouer.ai
   - Wysyłanie zapytań do LLM wraz z historią chatu
   - Zapis i odczyt historii rozmowy z AI
-  - Analiza utworzonego schematu sieci
+  - Ograniczenie modelu tylko do tematyki sieci teleinformatycznych
+  - Analiza utworzonego schematu sieci (struktury JSON)
 - Bezpieczeństwo
   - Odczyt informacji na temat typowych zagrożeń w sieciach
 - Modele rzeczywistych urządzeń
@@ -53,6 +55,19 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
   - Zapis do bazy danych
 - Modyfikacja tytułu i opisu projektu
 - Usunięcie projektu
+
+## Rozwój aplikacji - obecny stan
+
+- Wybór języka (polski lub angielski)
+- Wysyłanie zaproszeń do znajomych innym użytkownikom
+  - Akceptacja lub odrzucenie zaproszenia
+- Wyświetlanie listy znajomych
+  - Bieżące wyświetlanie statusu znajomego (Online/Offline)
+- Dodawanie planów Budynków/Pięter
+  - Tworzenie budynków (podanie nazwy)
+  - Tworzenie pięter w obrębie budynku (dodanie planów)
+  - Usuwanie pięter lub budynków
+
 ## Instalacja i uruchomienie lokalne
 1. Sklonuj repozytorium:
    ```

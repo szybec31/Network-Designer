@@ -1,0 +1,19 @@
+{
+  "infobox": "This menu provides quick and convenient access to all key functions related to the current project. In one place, you can access the network diagram, configure VLANs, manage IP addresses, or edit cost estimates, significantly speeding up project work.",
+  "btn": "Enter",
+  "del_btn": "Delete",
+  "diag_lab": "Logical Diagram",
+  "vlan_lab": "VLAN",
+  "ip_lab": "IPv4 addressing",
+  "ai_lab": "AI Assistant",
+  "sec_lab": "Security",
+  "dev_lab": "Device models",
+  "cost_lab": "Estimate",
+  "mod_lab": "Title & description",
+  "del_lab": "Delete project",
+  "add_plan_lab": "Floor Planner",
+  "wifi_lab": "Wifi Planer",
+  "cable_lab": "Physical Diagram",
+  "rack_lab": "Rack cabinet",
+  "friend_lab": "Teammates"
+}

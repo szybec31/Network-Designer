@@ -1,8 +1,13 @@
+import os
+
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 from django.utils.timezone import now
 from django.conf import settings
+from api.validators import validate_image_type, validate_image_size
+
+
 # Create your models here.
 
 # Model Admina
@@ -42,6 +47,7 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=False,db_column='is_active')
     last_login = models.DateTimeField(db_column='last_login', default=now)
     date_joined = models.DateTimeField(db_column='date_joined', default=now)
+    last_seen = models.DateTimeField(null=True, blank=True)
 
     auth_provider = models.CharField(
         max_length=50,
@@ -100,3 +106,49 @@ class EndpointLog(models.Model):
 
     def __str__(self):
         return f"[{self.method}] {self.path} | {self.user or 'Anonymous'} | {self.status_code}"
+
+class Building(models.Model):
+    building_id = models.BigAutoField(primary_key=True,db_column="building_id")
+    project_id = models.ForeignKey(Projects, on_delete=models.CASCADE, db_column="project_id")
+    name = models.CharField(max_length=150,db_column="title")
+    class Meta:
+        db_table = "buildings"
+
+
+def numbered_upload_path(instance, filename):
+    ext = filename.split('.')[-1]
+    building = instance.building.building_id if instance.building else 'new'
+    existing_images = FloorPlans.objects.filter(building=instance.building).count()
+    next_number = existing_images + 1
+    filename = f"project_B{building}_img_nr_{next_number}.{ext}"
+    return os.path.join("UserPlans", filename)
+
+
+class FloorPlans(models.Model):
+    floor_id = models.BigAutoField(primary_key=True,db_column="floor_id")
+    title = models.CharField(max_length=150,db_column="title")
+    image = models.ImageField(upload_to=numbered_upload_path,validators=[validate_image_type,validate_image_size],db_column="image")
+    building = models.ForeignKey(Building,on_delete=models.CASCADE,db_column="building_id", related_name="floorplans",)
+    class Meta:
+        db_table = "floorplans"
+
+
+User = settings.AUTH_USER_MODEL
+class Friendship(models.Model):
+    STATUS_CHOICES = (
+        ("pending", "Pending"),
+        ("accepted", "Accepted"),
+        ("rejected", "Rejected"),
+    )
+
+    from_user = models.ForeignKey(
+        User, related_name="sent_requests", on_delete=models.CASCADE
+    )
+    to_user = models.ForeignKey(
+        User, related_name="received_requests", on_delete=models.CASCADE
+    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("from_user", "to_user")

@@ -17,8 +17,9 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from django.utils.timezone import now
 from urllib3 import request
 from django.db import IntegrityError
-from api.models import UserModel, Projects
-from api.serializers import UserSerializer, User_InfoSerializer, ProjectSerializer
+from api.models import UserModel, Projects, FloorPlans, Building, Friendship
+from api.serializers import UserSerializer, User_InfoSerializer, ProjectSerializer, FloorPlanSerializer, \
+    BuildingSerializer, FriendSerializer
 from django.core.cache import cache
 from .generator import generate_verify_code
 from rest_framework import status
@@ -57,7 +58,7 @@ class Registration(APIView):
             # Uwtorzenie liku do aktywacji konta
             token = default_token_generator.make_token(user)
             uid = user.pk
-            activation_link = f"https://network-designer.szybec31.pl/activate/{uid}/{token}/"
+            activation_link = f"http://127.0.0.1:8000/activate/{uid}/{token}/"
             activate_account(user.email,activation_link)    # Wysłanie emaila z linkiem
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
@@ -136,7 +137,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                     "access": str(refresh.access_token),
                 })
             else:
-                code = "11"#generate_verify_code() # Tymczasowo wyłączony  !!!!
+                code = '11' #generate_verify_code() # Tymczasowo wyłączony  !!!!
                 cache.set(f"2fa_code_user_{code}", user.email, timeout=300)
                 #ConfirmCodeMail(user.email,code)               # Tymczasowo wyłączony  !!!!
                 print(user.email)
@@ -229,6 +230,22 @@ class User_Info(APIView):
                 )
         return Response("Zmieniono email")
 
+    # Zmiana loginu użytkownika
+    def patch(self, request):
+        user = request.user
+        new_username = request.data.get("new_username")
+
+        if new_username:
+            try:
+                user.username = new_username
+                user.save()
+            except IntegrityError:
+                return Response(
+                    {"error": "Ten login jest już zajęty."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+        return Response("Zmieniono Login")
+
 class ProjectView(APIView):
     permission_classes = [IsAuthenticated]
     # Wyświetlenie wszystkich projektów użytkownika
@@ -304,6 +321,10 @@ class ProjectDetails(APIView):
 
         if project.user != request.user:
             return Response({"error": "Brak dostępu do tego projektu."}, status=status.HTTP_403_FORBIDDEN)
+
+        floors = FloorPlans.objects.filter(building__project_id=project)
+        for floor in floors:
+            floor.image.delete(save=False)
 
         project.delete()
         return Response({"details": "Projekt usunięty."}, status=status.HTTP_204_NO_CONTENT)
@@ -843,3 +864,168 @@ class ConnectToGoogle(APIView):
             return Response({"success": "Konto zostało połączone z Google."})
 
         return Response({"info": "Konto jest już połączone z Google."})
+
+
+# Po pracy dyplomowej
+
+class AddBuilding(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        buildings = Building.objects.filter(project_id=pk)
+        serializer = BuildingSerializer(buildings, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, pk):
+        try:
+            project = Projects.objects.get(project_id=pk)
+        except Projects.DoesNotExist:
+            return Response(
+                {"error": "Projekt nie istnieje"},
+                status=404
+            )
+
+        serializer = BuildingSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(project_id=project)
+            return Response(serializer.data, status=201)
+
+        return Response(serializer.errors, status=400)
+
+    def delete(self, request, pk):
+        building = get_object_or_404(Building, building_id=pk)
+
+        # ręcznie usuń pliki pięter
+        floors = FloorPlans.objects.filter(building=building)
+        for floor in floors:
+            if floor.image:
+                floor.image.delete(save=False)
+
+        # teraz usuń budynek (CASCADE usunie rekordy)
+        building.delete()
+        return Response(status=204)
+
+class AddFloorPlan(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        try:
+            building = Building.objects.get(building_id=pk)
+        except Building.DoesNotExist:
+            return Response({"error": "Budynek nie istnieje"}, status=404)
+
+        # filtrujemy po building_id, bo tak nazywa się pole w modelu
+        plans = FloorPlans.objects.filter(building_id=pk)
+        serializer = FloorPlanSerializer(plans, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, pk):
+        building = get_object_or_404(Building, building_id=pk)
+        serializer = FloorPlanSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(building=building)
+            return Response(serializer.data, status=201)
+        return Response(serializer.errors, status=400)
+
+    def delete(self, request, pk):
+        floor = get_object_or_404(FloorPlans, floor_id=pk)
+        floor.image.delete(save=False)
+        floor.delete()
+        return Response(
+            {"message": "Piętro usunięte"},
+            status=204
+        )
+
+# Dodawanie znajomych
+class AddFriendView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        username = request.data.get("username")
+        User = get_user_model()
+
+        if not username:
+            return Response({"error": "Brak loginu"}, status=400)
+
+        try:
+            to_user = User.objects.get(username=username)
+        except User.DoesNotExist:
+            return Response({"error": "Użytkownik nie istnieje"}, status=404)
+
+        if to_user == request.user:
+            return Response({"error": "Nie możesz dodać siebie"}, status=400)
+
+        friendship, created = Friendship.objects.get_or_create(
+            from_user=request.user,
+            to_user=to_user
+        )
+
+        if not created:
+            return Response({"error": "Zaproszenie już istnieje"}, status=400)
+
+        return Response({"message": "Zaproszenie wysłane"})
+
+class FriendRequestsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        requests = Friendship.objects.filter(
+            to_user=request.user,
+            status="pending"
+        )
+        return Response([
+            {
+                "id": r.id,
+                "username": r.from_user.username
+            } for r in requests
+        ])
+class RespondFriendRequestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        action = request.data.get("action")
+
+        friendship = Friendship.objects.get(
+            id=pk,
+            to_user=request.user
+        )
+
+        if action == "accept":
+            friendship.status = "accepted"
+            friendship.save()
+
+            # relacja w drugą stronę
+            Friendship.objects.get_or_create(
+                from_user=request.user,
+                to_user=friendship.from_user,
+                status="accepted"
+            )
+
+        elif action == "reject":
+            friendship.status = "rejected"
+            friendship.delete()
+
+        return Response({"message": "OK"})
+
+class FriendsListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        friends = Friendship.objects.filter(
+            from_user=request.user,
+            status="accepted"
+        )
+        serializer = FriendSerializer(friends, many=True)
+        return Response(serializer.data)
+
+class PingView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if not request.user.is_authenticated:
+            return Response(status=401)
+
+        request.user.last_seen = now()
+        request.user.save(update_fields=["last_seen"])
+        return Response({"status": "ok"})
+

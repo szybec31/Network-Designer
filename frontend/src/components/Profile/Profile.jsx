@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import InfoBox from '../InfoBox';
+import { useTranslation } from "react-i18next";
 import '../style.css';
 import './Profile.css';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
 
 const Profile = () => {
+  const { t } = useTranslation("common","registration","login","profile");
+  const { i18n } = useTranslation();
+
   const [user, setUser] = useState({});
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -47,7 +51,11 @@ const [formData, setFormData] = useState({
 const [formEmail, setFormEmail] = useState({
   new_email: '',
 });
+const [formUsername, setFormUsername] = useState({
+  new_username: '',
 
+
+});
 const makeNav = (path) => () => navigate(path);
 
 const handleEmailChange = (e) => {
@@ -136,30 +144,86 @@ const changePassword = async (e) => {
   ? Math.floor(Math.abs(new Date(user.date_joined) - new Date()) / (1000 * 60 * 60 * 24))
   : null;
 
+
+
+const changeUsername = async (e) => {
+  e.preventDefault();
+  const token = localStorage.getItem("access");
+
+  try {
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users_info/`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ new_username: formUsername.new_username })
+    });
+    if (!res.ok){
+      const errorData = await res.json();
+      if (errorData?.error?.includes("zajęty")) {
+        alert("Ten Login jest już zajęty.");
+      } else {
+        alert("Nie udało się zmienić Loginu.");
+      }
+      return;
+    }
+    setUser((prevUser) => ({
+      ...prevUser,
+      username: formUsername.new_username
+    }));
+    alert("Login został zmieniony.");
+    setFormUsername({ new_username: "" });
+  } catch (err) {
+    setError(err.message);
+  }
+};
+
+const handleUsernameChange = (e) => {
+  setFormUsername({
+    ...formUsername,
+    [e.target.name]: e.target.value
+  });
+};
+
 return (
     <div className="page">
     <header className="header">
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-        <button onClick={makeNav("/dashboard")} >Powrót</button>
+        <button onClick={makeNav("/dashboard")} >{t("common:back_btn")}</button>
     </header>
     <InfoBox>
-        Zarządzaj swoim kontem użytkownika w aplikacji.
-        Zmieniaj podstawowe dane kontaktowe, adres email lub hasło, aby zapewnić bezpieczeństwo swojego konta i projektów.
+        {t("profile:infobox")}
     </InfoBox>
     <main className="main-content">
       <div className="profile-container">
-        <h2>Profil użytkownika</h2>
+        <h2>{t("profile:title")}</h2>
         <label><strong>Login: </strong>{user.username}</label>
         <label><strong>Email: </strong>{user.email}</label>
-        <label><strong>Data utworzenia konta: </strong>{new Date(user.date_joined).toLocaleString()}</label>
-        <label><strong>Data ostatniego logowania: </strong>{new Date(user.last_login).toLocaleString()}</label>
+        <label><strong>{t("profile:acc_created")} </strong>{new Date(user.date_joined).toLocaleString()}</label>
+        <label><strong>{t("profile:acc_last")} </strong>{new Date(user.last_login).toLocaleString()}</label>
         {diffDays !== null && (
-          <label><strong>Liczba dni konta: </strong>{diffDays+1}</label>
+          <label><strong>{t("profile:days")} </strong>{diffDays+1}</label>
         )}
+
+        <form onSubmit={changeUsername} className="email-form">
+            Formularz zmiany Loginu
+          <p>
+            <label>{t("profile:username_lab1")} </label>
+            <input
+              type="text"
+              name="new_username"
+              value={formUsername.new_username}
+              onChange={handleUsernameChange}
+              required
+            />
+          </p>
+          <button type="submit">{t("profile:username_btn")}</button>
+        </form>
 
         {user.auth_provider === "login" && (
           <div style={{ marginTop: "20px" }}>
-            <h3>Połącz konto z Google</h3>
+            <h3>{t("profile:google_btn")}</h3>
             <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
               <GoogleLogin
                 onSuccess={async (credentialResponse) => {
@@ -187,20 +251,24 @@ return (
                   }
                 }}
                 onError={() => console.log("Błąd logowania Google")}
+
+                  theme="filled_black"
+                  size="large"
+                  shape="pill"
+                  text="continue_with"
               />
             </GoogleOAuthProvider>
           </div>
         )}
 
 
-        // Formularze w zależności od auth_provider
         {user.auth_provider === "login" && (
           <>
 
         <form onSubmit={changeEmail} className="email-form">
-           // Formularz zmiany emaila
+            Formularz zmiany emaila
           <p>
-            <label>Nowy Email: </label>
+            <label>{t("profile:email_lab1")} </label>
             <input
               type="email"
               name="new_email"
@@ -209,23 +277,24 @@ return (
               required
             />
           </p>
-          <button type="submit">Zmień email</button>
+          <button type="submit">{t("profile:email_btn")}</button>
         </form>
 
 
         <form onSubmit={changePassword} className="pass-form">
-            // Formularz zmiany hasła
+             Formularz zmiany hasła
           <p>
           <div style={{textAlign:"left"}}>
-          <ul>
-            <li>Hasło musi mieć co najmniej 8 znaków.</li>
-            <li>Hasło musi zawierać co najmniej 1 wielką literę.</li>
-            <li>Hasło musi zawierać co najmniej 1 małą literę.</li>
-            <li>Hasło musi zawierać co najmniej 1 cyfrę.</li>
-            <li>Hasło musi zawierać co najmniej 1 znak specjalny (np. @, $, !, %).</li>
-          </ul>
+              {t("registration:title_rule")}
+              <ul>
+                <li>{t("registration:rule1")}</li>
+                <li>{t("registration:rule2")}</li>
+                <li>{t("registration:rule3")}</li>
+                <li>{t("registration:rule4")}</li>
+                <li>{t("registration:rule5")}</li>
+              </ul>
           </div>
-            <label>Stare hasło: </label>
+            <label>{t("profile:pass_lab1")}</label>
             <input
               type="password"
               name="old_password"
@@ -235,7 +304,7 @@ return (
             />
           </p>
           <p>
-            <label>Nowe hasło: </label>
+            <label>{t("profile:pass_lab2")}</label>
             <input
               type="password"
               name="new_password"
@@ -244,7 +313,7 @@ return (
               required
             />
           </p>
-          <button type="submit">Zmień hasło</button>
+          <button type="submit">{t("profile:pass_btn")}</button>
         </form>
 
 
@@ -254,19 +323,19 @@ return (
 
     {user.auth_provider === "both" && (
       <>
-        // Tylko formularz zmiany hasła
         <form onSubmit={changePassword} className="pass-form">
           <p>
           <div style={{textAlign:"left"}}>
-          <ul>
-            <li>Hasło musi mieć co najmniej 8 znaków.</li>
-            <li>Hasło musi zawierać co najmniej 1 wielką literę.</li>
-            <li>Hasło musi zawierać co najmniej 1 małą literę.</li>
-            <li>Hasło musi zawierać co najmniej 1 cyfrę.</li>
-            <li>Hasło musi zawierać co najmniej 1 znak specjalny (np. @, $, !, %).</li>
-          </ul>
+              {t("registration:title_rule")}
+              <ul>
+                <li>{t("registration:rule1")}</li>
+                <li>{t("registration:rule2")}</li>
+                <li>{t("registration:rule3")}</li>
+                <li>{t("registration:rule4")}</li>
+                <li>{t("registration:rule5")}</li>
+              </ul>
           </div>
-            <label>Stare hasło: </label>
+            <label>{t("profile:pass_lab1")}</label>
             <input
               type="password"
               name="old_password"
@@ -276,7 +345,7 @@ return (
             />
           </p>
           <p>
-            <label>Nowe hasło: </label>
+            <label>{t("profile:pass_lab2")}</label>
             <input
               type="password"
               name="new_password"
@@ -285,25 +354,25 @@ return (
               required
             />
           </p>
-          <button type="submit">Zmień hasło</button>
+          <button type="submit">{t("profile:pass_btn")}</button>
         </form>
         <p style={{ color: "gray", marginTop: "10px" }}>
-          🔒 Konto połączone z Google – zmiana emaila jest zablokowana.
+          {t("profile:google_alert_pass")}
         </p>
       </>
     )}
 
     {user.auth_provider === "google" && (
       <p style={{ color: "gray", marginTop: "20px" }}>
-        🔒 Konto utworzone przez Google – nie można zmieniać hasła ani adresu e-mail.
+        {t("profile:google_alert_pass_em")}
       </p>
     )}
 
       </div>
     </main>
     <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+        <p>{t("common:footer1")}</p>
+        <p>{t("common:footer2")}</p>
     </footer>
     </div>
 );

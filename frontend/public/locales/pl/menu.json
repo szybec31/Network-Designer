@@ -1,0 +1,19 @@
+{
+  "infobox": "To menu zapewnia szybki i wygodny dostęp do wszystkich kluczowych funkcji związanych z bieżącym projektem. W jednym miejscu możesz przejść do schematu sieci, konfiguracji VLANów, zarządzania adresacją IP lub edycji kosztorysu, co znacznie przyspiesza pracę nad projektem.",
+  "btn": "Wejdź",
+  "del_btn": "Usuń",
+  "diag_lab": "Schemat Logiczny",
+  "vlan_lab": "Grupy VLAN",
+  "ip_lab": "Adresacja IPv4",
+  "ai_lab": "Asystent AI",
+  "sec_lab": "Bezpieczeństwo",
+  "dev_lab": "Modele urządzeń",
+  "cost_lab": "Kosztorys",
+  "mod_lab": "Tytuł i opis projektu",
+  "del_lab": "Usuń projekt",
+  "add_plan_lab": "Plany pięter",
+  "wifi_lab": "Plan sieci Wifi",
+  "cable_lab": "Tory kablowe",
+  "rack_lab": "Szafy Rack",
+  "friend_lab": "Członowie zespołu"
+}

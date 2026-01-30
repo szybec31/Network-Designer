@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import InfoBox from '../InfoBox';
 import './ProjectMenu.css';
 import '../style.css';
 import { handleApiError } from '../handleApiError'
 
 const ProjectMenu = () => {
+    const { t } = useTranslation("common","profile");
+    const { i18n } = useTranslation();
     const [projects, setProjects] = useState({
         user: '',
         title: '',
@@ -80,11 +83,10 @@ const DeleteProject = async (e) => {
         <div className="page">
             <header className="header">
                 <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-                <button onClick={makeNav("/dashboard")} >Powrót</button>
+                <button onClick={makeNav("/dashboard")} >{t("common:back_btn")}</button>
             </header>
             <InfoBox>
-                To menu zapewnia szybki i wygodny dostęp do wszystkich kluczowych funkcji związanych z bieżącym projektem.
-                W jednym miejscu możesz przejść do schematu sieci, konfiguracji VLANów, zarządzania adresacją IP lub edycji kosztorysu, co znacznie przyspiesza pracę nad projektem.
+                {t("menu:infobox")}
             </InfoBox>
                     <div className="ProjectInfo"><strong>{projects.title}</strong></div>
                     <div className="ProjectInfo">{projects.description}</div>
@@ -93,58 +95,84 @@ const DeleteProject = async (e) => {
                     <div className="sub-container">
                         <p><strong>Info</strong></p>
                         <img src="/icons/info.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("info/")} >Zacznij</button>
+                        <button className="menuButton" onClick={makeNavProject("info/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Schemat Logiczny</strong></p>
+                        <p><strong>{t("menu:diag_lab")}</strong></p>
                         <img src="/icons/diagram.png" alt="IMAGE" />
-                        <button className="menuButton" onClick={makeNavProject("logical-diagram/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("logical-diagram/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>VLANy</strong></p>
+                        <p><strong>{t("menu:vlan_lab")}</strong></p>
                         <img src="/icons/vlan.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("vlan/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("vlan/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Adresacja IPv4</strong></p>
+                        <p><strong>{t("menu:ip_lab")}</strong></p>
                         <img src="/icons/ip.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("ipv4-addressing/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("ipv4-addressing/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Asystent AI</strong></p>
+                        <p><strong>{t("menu:ai_lab")}</strong></p>
                         <img src="/icons/AI.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("ai/")} >Rozmawiaj</button>
+                        <button className="menuButton" onClick={makeNavProject("ai/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Bezpieczeństwo</strong></p>
+                        <p><strong>{t("menu:sec_lab")}</strong></p>
                         <img src="/icons/security.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("security/")} >Zobacz</button>
+                        <button className="menuButton" onClick={makeNavProject("security/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Modele urządzeń</strong></p>
+                        <p><strong>{t("menu:dev_lab")}</strong></p>
                         <img src="/icons/storage.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("models/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("models/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Kosztorys</strong></p>
+                        <p><strong>{t("menu:cost_lab")}</strong></p>
                         <img src="/icons/coin.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("cost/")} >Utwórz</button>
+                        <button className="menuButton" onClick={makeNavProject("cost/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Tytuł i opis projektu</strong></p>
+                        <p><strong>{t("menu:mod_lab")}</strong></p>
                         <img src="/icons/project.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={makeNavProject("modification/")} >Zmień</button>
+                        <button className="menuButton" onClick={makeNavProject("modification/")} >{t("menu:btn")}</button>
                     </div>
                     <div className="sub-container">
-                        <p><strong>Usuń projekt</strong></p>
+                        <p><strong>{t("menu:del_lab")}</strong></p>
                         <img src="/icons/delete.png" alt="IMAGE"/>
-                        <button className="menuButton" onClick={DeleteProject} >Usuń</button>
+                        <button className="menuButton" onClick={DeleteProject} >{t("menu:del_lab")}</button>
+                    </div>
+                    {/* new tools incoming soon */}
+                    <div className="sub-container">
+                        <p><strong>{t("menu:add_plan_lab")}</strong></p>
+                        <img src="/icons/floor.png" alt="IMAGE"/>
+                        <button className="menuButton" onClick={makeNavProject("floor-plan/")} >{t("menu:btn")}</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>{t("menu:wifi_lab")}</strong></p>
+                        <img src="/icons/wifi_icon.png" alt="IMAGE"/>
+                        <button className="menuButton" onClick={makeNavProject("modification/")} >{t("menu:btn")}</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>{t("menu:cable_lab")}</strong></p>
+                        <img src="/icons/physical_diagram.png" alt="IMAGE"/>
+                        <button className="menuButton" onClick={makeNavProject("modification/")} >{t("menu:btn")}</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>{t("menu:rack_lab")}</strong></p>
+                        <img src="/icons/rack.png" alt="IMAGE"/>
+                        <button className="menuButton" onClick={makeNavProject("modification/")} >{t("menu:btn")}</button>
+                    </div>
+                    <div className="sub-container">
+                        <p><strong>{t("menu:friend_lab")}</strong></p>
+                        <img src="/icons/team.png" alt="IMAGE"/>
+                        <button className="menuButton" onClick={makeNavProject("modification/")} >{t("menu:btn")}</button>
                     </div>
                 </div>
             </main>
             <footer className="footer">
-                <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-                <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+                <p>{t("common:footer1")}</p>
+                <p>{t("common:footer2")}</p>
             </footer>
         </div>
         )};

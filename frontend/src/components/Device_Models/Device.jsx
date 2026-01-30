@@ -91,6 +91,7 @@ const deleteDeviceModel = async (index) => {
 const [devices, setDevices] = useState([]);
 const [connections, setConnections] = useState([]);
 const [zones, setZones] = useState([]);
+const [notes, setNotes] = useState([]);
 
 useEffect(() => {
     console.log(deviceModels)
@@ -108,6 +109,7 @@ useEffect(() => {
       setDevices(data.devices || []);
       setConnections(data.connections || []);
       setZones(data.zones || []);
+      setNotes(data.notes || []);
     } catch (err) {
       setError(err.message);
     }
@@ -232,7 +234,8 @@ const saveTopology = async (newTopology) => {
                                       saveTopology({
                                       devices: newDevices,
                                       connections,
-                                      zones
+                                      zones,
+                                      notes
                                     });
                                     }}
                                   >

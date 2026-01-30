@@ -1,0 +1,12 @@
+{
+  "title":"Utwórz nowego użytkownika",
+  "email":"Email",
+  "create_btn":"Utwórz użytkownika",
+  "title_rule":"Hasło musi zawierać co najmniej:",
+  "rule1":"8 znaków",
+  "rule2":"1 wielką literę",
+  "rule3":"1 małą literę",
+  "rule4":"1 cyfrę",
+  "rule5":"1 znak specjalny (np. @, $, !, %)",
+  "alert_ok":"Account created. Check your e-mail for activation link."
+}

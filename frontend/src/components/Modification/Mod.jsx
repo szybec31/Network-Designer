@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import InfoBox from '../InfoBox';
 import './Mod.css';
 import '../style.css';
 import { handleApiError } from '../handleApiError'
 
 const Mod = () => {
+  const { t } = useTranslation("common","new_project");
+  const { i18n } = useTranslation();
+
   const { id } = useParams();
   const [project, setProject] = useState({ title: "", description: "" });
   const [error, setError] = useState("");
@@ -57,18 +61,17 @@ return (
     <div className="page">
     <header className="header">
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-        <button onClick={makeNavProject()} >Powrót</button>
+        <button onClick={makeNavProject()} >{t("common:back_btn")}</button>
     </header>
     <InfoBox>
-        Zmień podstawowe informacje o projekcie, takie jak tytuł lub opis.
-        Ta sekcja pozwala na szybką aktualizację metadanych projektu bez konieczności modyfikowania jego zawartości.
+        {t("new_project:infobox_mod")}
     </InfoBox>
     <main className="main-content">
         <div className="container-newproject">
-            <h2>Zmień dane projektu</h2>
+            <h2>{t("new_project:title_mod")}</h2>
             <form className="form-newproject" onSubmit={CreateNewProject}>
                 <div className='div-title'>
-                <label>Tytuł projektu:</label>
+                <label>{t("new_project:label1")}</label>
                 <input
                   maxLength="30"
                   type="text"
@@ -78,11 +81,11 @@ return (
                   required
                 />
                 <div style={{ textAlign: 'right', fontSize: '12px', color: '#555' }}>
-                    {project.title.length} / {30} znaków
+                    {project.title.length} / {30} {t("new_project:mark")}
                   </div>
                 </div>
                 <div className='div-description'>
-                <label>Opis projektu:</label>
+                <label>{t("new_project:label2")}</label>
                 <textarea
                   id="description"
                   maxLength="200"
@@ -93,17 +96,17 @@ return (
                   required
                 />
                 <div style={{ textAlign: 'right', fontSize: '12px', color: '#555' }}>
-                    {project.description.length} / {200} znaków
+                    {project.description.length} / {200} {t("new_project:mark")}
                 </div>
                 </div>
-            <button type="submit">Zmień</button>
+            <button type="submit">{t("new_project:change")}</button>
             </form>
         </div>
     </main>
 
     <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+        <p>{t("common:footer1")}</p>
+        <p>{t("common:footer2")}</p>
     </footer>
     </div>
 )};

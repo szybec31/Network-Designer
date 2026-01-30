@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import InfoBox from '../InfoBox';
 import './New_project.css';
 import '../style.css';
 
 
+
 const NewProject = () => {
+  const { t } = useTranslation("common","new_project");
+  const { i18n } = useTranslation();
+
   const [project, setProject] = useState({ title: "", description: "" });
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -52,18 +57,17 @@ return (
     <div className="page">
     <header className="header">
         <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-        <button onClick={makeNav("/dashboard")} >Powrót</button>
+        <button onClick={makeNav("/dashboard")}>{t("common:back_btn")}</button>
     </header>
     <InfoBox>
-        Utwórz nowy projekt sieciowy od podstaw.
-        Rozpocznij z pustym schematem, aby zaprojektować infrastrukturę sieciową dostosowaną do swoich wymagań.
+        {t("new_project:infobox")}
     </InfoBox>
     <main className="main-content">
         <div className="container-newproject">
-            <h2>Utwórz nowy projekt</h2>
+            <h2>{t("new_project:title")}</h2>
             <form className="form-newproject" onSubmit={CreateNewProject}>
                 <div className='div-title'>
-                <label>Tytuł projektu:</label>
+                <label>{t("new_project:label1")}</label>
                 <input
                   maxLength="30"
                   type="text"
@@ -73,11 +77,11 @@ return (
                   required
                 />
                 <div style={{ textAlign: 'right', fontSize: '12px', color: '#555' }}>
-                    {project.title.length} / {30} znaków
+                    {project.title.length} / {30} {t("new_project:mark")}
                   </div>
                 </div>
                 <div className='div-description'>
-                <label>Opis projektu:</label>
+                <label>{t("new_project:label2")}</label>
                 <textarea
                   id="description"
                   maxLength="200"
@@ -88,17 +92,17 @@ return (
                   required
                 />
                   <div style={{ textAlign: 'right', fontSize: '12px', color: '#555' }}>
-                    {project.description.length} / {200} znaków
+                    {project.description.length} / {200} {t("new_project:mark")}
                   </div>
                 </div>
-            <button type="submit">Utwórz</button>
+            <button type="submit">{t("new_project:btn")}</button>
             </form>
         </div>
     </main>
 
     <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
+        <p>{t("common:footer1")}</p>
+        <p>{t("common:footer2")}</p>
     </footer>
     </div>
 )};

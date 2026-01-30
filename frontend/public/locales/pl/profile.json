@@ -1,0 +1,17 @@
+{
+  "title": "Profil użytkownika",
+  "acc_created": "Data utworzenia konta:",
+  "acc_last": "Data ostatniego logowania:",
+  "days": "Liczba dni konta:",
+  "pass_lab1": "Stare hasło:",
+  "pass_lab2": "Nowe hasło:",
+  "pass_btn": "Zmień hasło",
+  "infobox": "Zarządzaj swoim kontem użytkownika w aplikacji. Zmieniaj podstawowe dane kontaktowe, adres email lub hasło, aby zapewnić bezpieczeństwo swojego konta i projektów.",
+  "google_alert_pass": "\uD83D\uDD12 Konto połączone z Google – zmiana emaila jest zablokowana.",
+  "google_alert_pass_em": "\uD83D\uDD12 Konto utworzone przez Google – nie można zmieniać hasła ani adresu e-mail.",
+  "google_btn": "Połącz konto z Google",
+  "email_lab1": "Nowy email",
+  "email_btn": "Zmień email",
+  "username_lab1":"Nowy Login",
+  "username_btn":"Zmień Login"
+}
