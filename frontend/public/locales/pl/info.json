@@ -1,0 +1,62 @@
+{
+  "title": "Jak zaprojektować sieć komputerową za pomocą narzędzia Network Designer?",
+  "intro": "Poniżej przedstawiono kroki zaproponowane przez developera, ułatwiające efektywne projektowanie sieci komputerowych z wykorzystaniem narzędzia Network Designer.",
+  "netacad_link": "Strona Cisco Netacad",
+  "steps": [
+    {
+      "title": "1. Zaprojektuj grupy robocze",
+      "paragraphs": [
+        "Strona pozwala wyznaczyć logiczne grupy VLAN, które ograniczają ruch rozgłoszeniowy i zwiększają wydajność sieci. Zastosowanie VLAN-ów zwiększa bezpieczeństwo, ponieważ nie ma możliwości komunikacji między różnymi VLAN-ami w warstwie łącza danych. Gotowa tabela przedstawia numer VLAN-u, nazwę grupy roboczej oraz przewidywaną liczbę hostów. Gotowy podział można następnie wykorzystać w podziale adresacji. Należy pamiętać o zapisaniu tabeli – w przeciwnym wypadku zmiany zostaną utracone. Gotową tabelę można pobrać w formacie CSV."
+      ],
+      "figures": [{ "src": "/assets/VLAN.png", "caption": "Przykładowe grupy VLAN" }]
+    },
+    {
+      "title": "2. Zaprojektuj schemat projektowanej sieci",
+      "paragraphs": [
+        "Ta strona umożliwia utworzenie zaawansowanego schematu sieci komputerowej. Strona została podzielona na trzy główne sekcje. Pierwsza z nich umożliwia dodawanie urządzeń na schemat. Są to między innymi urządzenia sieciowe, np. przełącznik, router, oraz urządzenia końcowe, np. laptop, kamera. Główną sekcją jest widok schematu. To właśnie na nim pojawią się dodawane urządzenia, które można przeciągać po schemacie.",
+        "Ostatnia sekcja umożliwia dodawanie stref oraz łączenie urządzeń na schemacie. Aby to zrobić, należy włączyć tryb rysowania lub analogicznie tryb łączenia. W trybie rysowania stref należy, trzymając przycisk myszy, przeciągnąć ją w dowolnym kierunku. W trybie łączenia należy wybrać odpowiedni typ połączenia, a następnie kliknąć najpierw jedno urządzenie, a potem drugie. Sekcja ta umożliwia również wyczyszczenie schematu lub usunięcie danego elementu – w tym celu należy włączyć tryb usuwania i kliknąć element schematu. Po zakończeniu pracy należy pamiętać o wyłączeniu trybu rysowania lub łączenia. Zarówno urządzenia, jak i strefy mają domyślną nazwę, którą można zmienić, klikając ją dwukrotnie.",
+        "Uwaga! Każdą zmianę wprowadzoną na schemacie należy zapisać. W przeciwnym wypadku zmiany zostaną utracone. Gotowy schemat można pobrać w formacie PNG wraz z legendą."
+      ],
+      "figures": [
+        { "src": "/assets/Stan.png", "caption": "Włączenie/wyłączenie trybu rysowania" },
+        { "src": "/assets/Example_Diagram.png", "caption": "Przykładowy diagram sieci" }
+      ]
+    },
+    {
+      "title": "3. Zaprojektuj adresację IPv4",
+      "paragraphs": [
+        "Aby urządzenia mogły się komunikować, należy wykonać podział adresacji dla projektowanej sieci. Podział wykonywany jest na podstawie podanego przez użytkownika adresu sieci z maską oraz liczby sieci o danej pojemności. Podział jest wykonywany automatycznie metodą VLSM. Jeżeli wcześniej zdefiniowano VLAN-y, można je uwzględnić przy podziale na podsieci. Wynikiem jest tabela przedstawiająca szczegóły każdej podsieci, którą można pobrać w formacie CSV."
+      ],
+      "figures": [{ "src": "/assets/Adresacja.png", "caption": "Przykładowy podział na podsieci" }]
+    },
+    {
+      "title": "4. Wprowadź rzeczywiste modele urządzeń",
+      "paragraphs": [
+        "Ta strona pozwala przechowywać dane wybranych rzeczywistych modeli urządzeń wraz z odnośnikiem do sklepu internetowego oraz najważniejszymi parametrami urządzenia. Następnie można przypisać rzeczywiste modele do odpowiednich urządzeń na schemacie sieci."
+      ],
+      "figures": [{ "src": "/assets/PrzypisanieUrz.png", "caption": "Przykładowe przypisanie modelu do urządzenia na schemacie" }]
+    },
+    {
+      "title": "5. Skorzystaj z pomocy AI",
+      "paragraphs": [
+        "Ta strona jest skierowana zarówno do użytkowników z doświadczeniem w projektowaniu sieci, jak i bez niego. Jeżeli użytkownik ma problem lub pytanie dotyczące sieci, asystent AI może zasugerować możliwe rozwiązania. Moduł pozwala zadawać pytania z zakresu sieci oraz analizuje utworzone diagramy pod kątem błędów i usprawnień projektu. Pamiętaj, że AI może popełniać błędy i każdą podaną informację należy weryfikować."
+      ],
+      "figures": []
+    },
+    {
+      "title": "6. Zapoznaj się z możliwymi zagrożeniami w sieciach komputerowych",
+      "paragraphs": [
+        "Ta strona pełni funkcję czysto informacyjną. Przedstawia opisy zagrożeń i możliwe rozwiązania związane z bezpieczeństwem sieci komputerowych. Przedstawione treści pochodzą z materiałów Cisco."
+      ],
+      "figures": [],
+      "link": "https://www.netacad.com"
+    },
+    {
+      "title": "7. Utwórz kosztorys projektu",
+      "paragraphs": [
+        "Strona pozwala utworzyć kosztorys, czyli podsumowanie kosztów wynikających z zastosowanych urządzeń, materiałów oraz licencji oprogramowania. Dane o wcześniej zdefiniowanych modelach urządzeń można pobrać do kosztorysu przyciskiem „Wczytaj modele urządzeń”. Kosztorys automatycznie oblicza sumy i całkowity koszt projektu. Niezapisanie tabeli spowoduje utratę zmian. Gotową tabelę można pobrać w formacie CSV."
+      ],
+      "figures": [{ "src": "/assets/Kosztorys.png", "caption": "Przykładowy kosztorys projektu" }]
+    }
+  ]
+}

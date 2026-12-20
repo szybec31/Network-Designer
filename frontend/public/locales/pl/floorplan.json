@@ -1,0 +1,18 @@
+{
+  "title": "Budynki i piętra",
+  "buildingPlaceholder": "Nazwa nowego budynku",
+  "addBuildingBtn": "Dodaj budynek",
+  "addFloorBtn": "Dodaj piętro",
+  "deleteBuildingBtn": "Usuń budynek",
+  "buildingNameRequired": "Nazwa budynku jest wymagana!",
+  "floorTitleRequired": "Nazwa piętra jest wymagana!",
+  "floorImageRequired": "Obraz planu piętra jest wymagany!",
+  "floorPlaceholder": "Nazwa piętra",
+  "confirmDeleteBuilding": "Usunąć budynek i wszystkie piętra?",
+  "confirmDeleteFloor": "Usunąć to piętro?",
+  "noBuildings": "Nie dodano jeszcze żadnych budynków. Dodaj pierwszy budynek powyżej.",
+  "prevFloor": "Poprzednie",
+  "nextFloor": "Następne",
+  "info_p1": "Tutaj możesz zarządzać budynkami i planami pięter dla swojego projektu.",
+  "info_p2": "Dodaj budynki, a następnie wgraj plany pięter dla każdego z nich."
+}

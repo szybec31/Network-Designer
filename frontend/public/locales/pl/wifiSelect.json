@@ -1,0 +1,7 @@
+{
+  "title": "Wybierz budynek i piętro dla projektu WiFi",
+  "noBuildings": "Nie dodano jeszcze żadnych budynków.",
+  "noFloors": "Brak pięter w tym budynku.",
+  "info_p1": "Tutaj możesz wybrać budynek i piętro dla projektu punktów dostępowych WiFi.",
+  "info_p2": "Kliknij na piętro, aby rozpocząć projektowanie zasięgu WiFi."
+}

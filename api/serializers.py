@@ -1,93 +1,116 @@
-import os
-
-from django.contrib.auth import get_user_model
-from rest_framework import serializers
-from .models import UserModel, Projects, Threat, FloorPlans, Building
 from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError
-from .models import Friendship
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.timezone import now
+from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
 
-# Serializer od użytkownika
-class UserSerializer(serializers.ModelSerializer):
+from .models import Building, FloorPlans, Friendship, Opinions, Projects, Threat, UserModel
+
+# Użytkownik jest "online", jeśli odezwał się (ping co 30 s) w tym oknie czasowym
+ONLINE_THRESHOLD_SECONDS = 60
+
+USERNAME_TAKEN = "Taki login już istnieje. Wybierz inny."
+EMAIL_TAKEN = "Podany adres e-mail jest już zajęty."
+
+
+def _unique(message):
+    return UniqueValidator(queryset=UserModel.objects.all(), message=message)
+
+
+# --- Użytkownicy ---
+
+class RegistrationSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(max_length=150, validators=[_unique(USERNAME_TAKEN)])
+    email = serializers.EmailField(validators=[_unique(EMAIL_TAKEN)])
+    password = serializers.CharField(write_only=True)
+
     class Meta:
-        model = UserModel  # Powiązanie z modelem od klienta
-        fields = ['username', 'password','email']  # Pola do serializacji z bazy danych
-        extra_kwargs = {"password": {"write_only": True}}  # Hasło dostępne tylko do zapisu niewidoczne w odpowiedzi
+        model = UserModel
+        fields = ["username", "email", "password"]
 
     def validate_password(self, value):
         try:
             validate_password(value)
-        except ValidationError as e:
+        except DjangoValidationError as e:
             raise serializers.ValidationError(e.messages)
         return value
 
-    # Tworzenie użytkownika
     def create(self, validated_data):
-        user = UserModel.objects.create_user(
-            username=validated_data['username'],
-            password=validated_data['password'],
-            email=validated_data['email'],
-        )
-        return user
+        return UserModel.objects.create_user(**validated_data)
 
-class User_InfoSerializer(serializers.ModelSerializer):
+
+class UserInfoSerializer(serializers.ModelSerializer):
+    """Dane zalogowanego użytkownika; przy PATCH można zmienić login i e-mail."""
+    username = serializers.CharField(max_length=150, validators=[_unique(USERNAME_TAKEN)])
+    email = serializers.EmailField(validators=[_unique(EMAIL_TAKEN)])
+
     class Meta:
-        model = UserModel  # Powiązanie z modelem od klienta
-        fields = ['username', 'email','last_login','date_joined',"auth_provider"]
+        model = UserModel
+        fields = ["username", "email", "last_login", "date_joined", "auth_provider"]
+        read_only_fields = ["last_login", "date_joined", "auth_provider"]
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    old_password = serializers.CharField()
+    new_password = serializers.CharField()
+
+    def validate_old_password(self, value):
+        if not self.context["user"].check_password(value):
+            raise serializers.ValidationError("Stare hasło jest niepoprawne.")
+        return value
+
+    def validate_new_password(self, value):
+        try:
+            validate_password(value, user=self.context["user"])
+        except DjangoValidationError as e:
+            raise serializers.ValidationError(e.messages)
+        return value
+
+
+# --- Projekty ---
 
 class ProjectSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Projects  # Powiązanie z modelem projekt
-        fields = ['project_id','user', 'title','description','date_created','last_visited']
+        model = Projects
+        fields = ["project_id", "user", "title", "description", "date_created", "last_visited", "approved_steps"]
+        read_only_fields = ["project_id", "user", "date_created", "last_visited", "approved_steps"]
         extra_kwargs = {
-            'date_created': {'required': False},
-            'last_visited': {'required': False},
+            "title": {"error_messages": {"max_length": "Tytuł nie może mieć więcej niż 30 znaków."}},
+            "description": {
+                "allow_blank": True,
+                "error_messages": {"max_length": "Opis nie może mieć więcej niż 200 znaków."},
+            },
         }
 
-    def validate_title(self, value):
-        if len(value) > 30:
-            raise serializers.ValidationError("Tytuł nie może mieć więcej niż 30 znaków.")
-        return value
-
-    def validate_description(self, value):
-        if len(value) > 200:
-            raise serializers.ValidationError("Opis nie może mieć więcej niż 200 znaków.")
-        return value
 
 class ThreatSerializer(serializers.ModelSerializer):
     class Meta:
         model = Threat
-        fields = ['id', 'name', 'description', 'mitigation']
+        fields = ["id", "name", "description", "mitigation"]
 
+
+# --- Infrastruktura fizyczna ---
 
 class FloorPlanSerializer(serializers.ModelSerializer):
     class Meta:
         model = FloorPlans
-        fields = ["floor_id", "title", "image", "building"]
-        read_only_fields = ["floor_id", "building"]
+        fields = ["floor_id", "title", "image", "building", "physical"]
+        read_only_fields = ["floor_id", "building", "physical"]
 
 
 class BuildingSerializer(serializers.ModelSerializer):
-    floors = FloorPlanSerializer(
-        many=True,
-        read_only=True,
-        source="floorplans"
-    )
+    floors = FloorPlanSerializer(many=True, read_only=True, source="floorplans")
 
     class Meta:
         model = Building
-        fields = [
-            "building_id",
-            "name",
-            "floors"
-        ]
+        fields = ["building_id", "name", "floors"]
 
-# Dodawanie znajomych
+
+# --- Znajomi i opinie ---
+
 class FriendSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="to_user.username", read_only=True)
     last_seen = serializers.DateTimeField(source="to_user.last_seen", read_only=True)
-
     is_online = serializers.SerializerMethodField()
 
     class Meta:
@@ -95,6 +118,20 @@ class FriendSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "status", "last_seen", "is_online"]
 
     def get_is_online(self, obj):
-        if obj.to_user.last_seen:
-            return (now() - obj.to_user.last_seen).seconds < 30
-        return False
+        last_seen = obj.to_user.last_seen
+        return bool(last_seen) and (now() - last_seen).total_seconds() < ONLINE_THRESHOLD_SECONDS
+
+
+class FriendRequestSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="from_user.username", read_only=True)
+
+    class Meta:
+        model = Friendship
+        fields = ["id", "username"]
+
+
+class OpinionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Opinions
+        fields = ["opinion", "lang", "user_label", "prediction"]
+        read_only_fields = ["lang", "prediction"]

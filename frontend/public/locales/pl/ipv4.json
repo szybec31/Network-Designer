@@ -1,0 +1,20 @@
+{
+  "networkAddress": "Adres Sieci",
+  "includeVlans": "Uwzględnij sieci z VLAN-ów",
+  "usableAddresses": "Adresy użyteczne / Ilość podsieci",
+  "performAddressing": "Dokonaj adresacji",
+  "ipv4Table": "Tabela Adresacji IPv4",
+  "downloadCsv": "Pobierz adresacje CSV",
+  "number": "Numer",
+  "hosts": "Hosty",
+  "firstHost": "Pierwszy host",
+  "lastHost": "Ostatni host",
+  "broadcast": "Broadcast",
+  "mask": "Maska",
+  "prefix": "Prefiks",
+  "vlan": "VLAN",
+  "addressingSuccess": "Adresacja zakończona pomyślnie",
+  "info_p1": "Podziel adres sieci na podsieci metodą VLSM: podaj adres z maską i liczbę podsieci każdego rozmiaru.",
+  "info_p2": "Możesz uwzględnić zdefiniowane wcześniej VLAN-y. Wynik zapisuje się automatycznie i można go pobrać w formacie CSV.",
+  "subnetsRequired": "Wybierz co najmniej jedną podsieć lub uwzględnij VLAN-y."
+}

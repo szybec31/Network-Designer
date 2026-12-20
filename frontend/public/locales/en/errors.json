@@ -1,0 +1,48 @@
+{
+  "unknown": "An unexpected error occurred. Please try again.",
+  "network_error": "Cannot connect to the server.",
+  "session_expired": "Your session has expired. Please log in again.",
+  "google_login_failed": "Google sign-in failed.",
+
+  "invalid_credentials": "Invalid login or password.",
+  "account_inactive": "Your account is not active. Check your activation e-mail.",
+  "invalid_code": "The code is invalid or has expired.",
+  "activation_mail_failed": "The activation e-mail could not be sent. Please try again later.",
+  "google_token_missing": "Google token is missing.",
+  "google_token_invalid": "Invalid Google token.",
+  "google_email_missing": "Could not read the e-mail address from the Google account.",
+  "google_not_configured": "Google sign-in is not configured.",
+  "google_account_conflict": "An account with a password already uses this e-mail. Log in manually and connect Google in your profile.",
+  "google_email_mismatch": "The Google account e-mail does not match your account e-mail.",
+  "google_email_locked": "The e-mail of an account connected to Google cannot be changed.",
+  "google_password_locked": "Google accounts have no password to change.",
+
+  "project_not_found": "The project does not exist.",
+  "project_forbidden": "You do not have access to this project.",
+  "building_not_found": "The building does not exist.",
+  "floor_not_found": "The floor plan does not exist.",
+  "device_not_found": "The device model does not exist.",
+  "device_name_missing": "Enter the device model name.",
+  "step_missing": "No step given.",
+  "invalid_format": "Invalid data format.",
+  "network_missing": "Enter the network address, e.g. 192.168.0.0/24.",
+  "subnets_missing": "Enter at least one subnet.",
+
+  "message_missing": "The message cannot be empty.",
+  "ai_not_configured": "The AI assistant is not configured.",
+  "ai_error": "Error communicating with the AI assistant. Please try again.",
+
+  "username_missing": "Enter the user's login.",
+  "user_not_found": "The user does not exist.",
+  "friend_self": "You cannot invite yourself.",
+  "friend_request_exists": "The invitation has already been sent.",
+  "friend_request_not_found": "The invitation does not exist.",
+  "invalid_action": "Invalid action.",
+  "sentiment_unavailable": "Sentiment analysis is temporarily unavailable.",
+
+  "not_authenticated": "You must be logged in.",
+  "permission_denied": "Permission denied.",
+  "not_found": "Resource not found.",
+  "method_not_allowed": "Operation not allowed.",
+  "parse_error": "Invalid request data."
+}

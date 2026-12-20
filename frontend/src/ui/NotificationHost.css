@@ -1,0 +1,135 @@
+/* Powiadomienia (prawy górny róg, pod nagłówkiem) */
+
+.toast-stack {
+  position: fixed;
+  top: calc(var(--header-height) + 14px);
+  right: 18px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 36px));
+  pointer-events: none;
+}
+
+.toast {
+  --toast-color: var(--accent);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 10px 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--toast-color);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.toast.success { --toast-color: var(--success); }
+.toast.warning { --toast-color: var(--warning); }
+.toast.error { --toast-color: var(--danger); }
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--bg);
+  background: var(--toast-color);
+}
+
+.toast-message {
+  flex: 1;
+  margin: 0;
+  padding-top: 2px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  background: transparent;
+  border: none;
+}
+
+.toast-close:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Okno potwierdzenia */
+.confirm-dialog {
+  width: min(420px, 100%);
+  text-align: center;
+}
+
+.confirm-dialog h3 {
+  margin-bottom: 8px;
+}
+
+.confirm-dialog p {
+  margin: 0 0 22px;
+  white-space: pre-line;
+}
+
+.confirm-dialog .actions {
+  justify-content: center;
+}
+
+.confirm-dialog .actions button {
+  min-width: 120px;
+}
+
+.confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.confirm-icon.danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* Pełny czerwony przycisk dla potwierdzenia usunięcia */
+.btn-danger.solid {
+  color: #fff;
+  background: var(--danger-strong);
+  border-color: var(--danger-strong);
+}
+
+.btn-danger.solid:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+}

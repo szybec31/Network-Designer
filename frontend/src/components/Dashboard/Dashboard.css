@@ -1,130 +1,149 @@
-/* Główny kontener - szary */
-.container-dashboard {
-    padding: 20px;
-    border: 2px solid black;
-    border-radius: 40px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    background-color:#a9aaab;
-    font-size:16px;
-}
-.dashboard-wrapper {
-  display: flex;
-  gap: 30px;
-  justify-content: center;
-  align-items: flex-start;
+/* Dashboard: projekty + opinia (lewa kolumna), znajomi (prawa kolumna) */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
   width: 100%;
+  align-items: start;
 }
 
-
-.header_buttons{
+.dashboard-main {
   display: flex;
-  gap: 10px;
-  justify-content: center;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
 }
 
-/* Przyciski */
-.details-button{
-  display: block;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  font-size:16px;
-  border: 1px solid black;
-  background-color:#2d2d2d;
-  color: #ffffff;
+/* ---------- Projekty ---------- */
+.projects-table tr.clickable {
   cursor: pointer;
 }
 
-.details-button:hover{
-  background-color: #444;
-  color: #00d1ff;
-}
-.details-button:active {
-  background-color:#a9aaab;
-  background-color: #555;
+.projects-table .project-title {
+  font-weight: 600;
+  color: var(--text);
 }
 
-.table-dashboard td {
-    padding:0;
+.projects-table td.muted {
+  font-size: 0.86rem;
+  white-space: nowrap;
 }
 
+.projects-table tbody tr:hover .btn-sm {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
+/* ---------- Znajomi ---------- */
 .friends-panel {
-  max-width: 420px;
-  width: 100%;
-  flex-direction: column;
-  align-items: stretch;
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
 }
 
 .add-friend {
   display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 
 .add-friend input {
   flex: 1;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #333;
+  min-width: 0;
 }
 
-.add-friend button {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid black;
-  background: #2d2d2d;
-  color: white;
-  cursor: pointer;
+.friend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
 }
-
-.add-friend button:hover {
-  background: #444;
-}
-
-/* =========================
-   WIERSZ ZNAJOMEGO
-========================= */
 
 .friend-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
   padding: 8px 10px;
-  margin-bottom: 6px;
-  border-radius: 10px;
-  background: #c5c5c5;
-  font-size: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .friend-row.request {
-  background: #bcbcbc;
+  border-color: rgba(34, 211, 238, 0.3);
+  background: var(--accent-soft);
 }
 
-.friend-row button {
-  margin-left: 6px;
-  border-radius: 6px;
-  border: 1px solid black;
-  background: #2d2d2d;
-  color: white;
-  cursor: pointer;
+.friend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
 }
 
-.friend-row button:hover {
-  background: #444;
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-contrast);
+  background: linear-gradient(135deg, var(--accent), var(--secondary));
 }
 
-.online {
-  color: green;
-  font-weight: bold;
+/* ---------- Opinia ---------- */
+.opinion-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.offline {
-  color: gray;
+.opinion-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.stars .star {
+  min-height: 0;
+  padding: 2px 3px;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--border-strong);
+  background: none;
+  border: none;
+  transition: color var(--transition), transform var(--transition);
+}
+
+.stars .star:hover:not(:disabled) {
+  background: none;
+  transform: scale(1.12);
+}
+
+.stars .star.active {
+  color: var(--warning);
+}
+
+@media (max-width: 960px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .friends-panel {
+    position: static;
+  }
 }

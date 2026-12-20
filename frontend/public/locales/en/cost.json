@@ -1,0 +1,18 @@
+{
+  "title": "Cost Estimate",
+  "col1": "Device/Item",
+  "col2": "Quantity",
+  "col3": "Unit Price",
+  "sum": "Total",
+  "sum1": "Total Price",
+  "addRow": "Add row",
+  "removeRow": "Delete last row",
+  "handleSave": "Save",
+  "downloadCSV": "Download CSV file",
+  "load_models": "Load devices from project",
+  "saveSuccess": "Cost estimate saved successfully.",
+  "noModels": "No devices available to load",
+  "unknownDevice": "Unknown device",
+  "info_p1": "Here you can create a cost estimate for your project.",
+  "info_p2": "Add items, specify quantities and prices to calculate the total cost."
+}

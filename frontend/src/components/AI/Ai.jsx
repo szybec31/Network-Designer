@@ -1,177 +1,146 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import '../style.css';
-import './Ai.css';
-import InfoBox from '../InfoBox';
-import { handleApiError } from '../handleApiError'
+import { useTranslation } from "react-i18next";
+import PageLayout from "../Layout/PageLayout";
+import { api } from "../../api/client";
+import { useApiError } from "../../hooks/useApiError";
+import "./Ai.css";
+
+const MAX_MESSAGE_LENGTH = 500;
 
 const Ai = () => {
-  const token = localStorage.getItem("access");
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const { id } = useParams();
-  const [error, setError] = useState(null);
+  const handleError = useApiError();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [devices, setDevices] = useState([]);
-  const [connections, setConnections] = useState([]);
-  const [zones, setZones] = useState([]);
-  const [notes, setNotes] = useState([]);
+  const [sendTopology, setSendTopology] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const chatEndRef = useRef(null);
 
+  useEffect(() => {
+    api.get(`/api/projects/${id}/ai/`)
+      .then(setMessages)
+      .catch((err) => setError(handleError(err)));
+  }, [id, handleError]);
 
-  const makeNavProject = () => () => navigate(`/project/${id}/`);
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
-// pobierz całą historię przy starcie
-useEffect(() => {
-  const fetchHistory = async () => {
+  const addMessage = (role, content) => setMessages((prev) => [...prev, { role, content }]);
+
+  const handleSend = async () => {
+    const message = input.trim();
+    if (!message || isLoading) return;
+
+    addMessage("user", message);
+    setInput("");
+    setError(null);
+    setIsLoading(true);
+
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/ai/`, {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${token}`
+      const body = { message };
+      if (sendTopology) {
+        const topology = await api.get(`/api/projects/${id}/topology/`);
+        if (Object.keys(topology).length > 0) {
+          body.topology = topology;
+          addMessage("system", t("ai:topologyAttached"));
         }
-      });
-      const handled = await handleApiError(res, navigate);
-      if (handled) return;
-      if (!res.ok) throw new Error("Błąd pobierania historii czatu");
+      }
 
-      const data = await res.json();
-
-      // data.ai jest już tablicą
-      setMessages(Array.isArray(data.ai) ? data.ai : []);
+      const { reply } = await api.post(`/api/projects/${id}/ai/`, body);
+      addMessage("assistant", reply);
     } catch (err) {
-      setError(err.message);
+      const errorText = handleError(err);
+      if (errorText) {
+        setError(errorText);
+        addMessage("assistant", t("ai:connectionError"));
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  fetchHistory();
-}, [id, token]);
-
-
-
-const [sendTopology, setSendTopology] = useState(false);
-
-const handleSend = async () => {
-  if (!input.trim()) return;
-
-  // dodajemy tylko wiadomość użytkownika do historii
-  const newMessages = [...messages, { role: "user", content: input }];
-  setMessages(newMessages);
-  setInput("");
-
-  try {
-    const body = { message: input };
-
-    if (sendTopology) {
-      const resTopo = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      if (!resTopo.ok) throw new Error("Nie udało się pobrać topologii projektu");
-
-      const topology = await resTopo.json();
-
-      if (topology && Object.keys(topology).length > 0) {
-        body.topology = topology;
-
-        // Dodaj komunikat lokalny, że topologia została wysłana
-        setMessages(prev => [
-          ...prev,
-          { role: "system", content: "Topologia sieci została dołączona do pytania." }
-        ]);
-      }
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
     }
-
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/ai/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
-      body: JSON.stringify(body)
-    });
-
-    if (!res.ok) throw new Error("Błąd serwera");
-
-    const data = await res.json();
-    const aiReply = data.reply;
-
-    // do historii dodajemy tylko odpowiedź AI
-    setMessages([...newMessages, { role: "assistant", content: aiReply }]);
-  } catch (err) {
-    setError(err.message);
-    setMessages([...newMessages, { role: "assistant", content: "❌ Błąd połączenia z AI" }]);
-  }
-};
-const chatEndRef = useRef(null);
-useEffect(() => {
-    if (chatEndRef.current) {
-      chatEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [messages]);
-
+  };
 
   return (
-    <div className="page">
-      <header className="header">
-        <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-        <button onClick={makeNavProject()}>Cofnij</button>
-      </header>
-        <InfoBox>
-            Skorzystaj z asystenta AI, który pomoże Ci w projektowaniu i rozwiązywaniu problemów sieciowych.
-            Zadawaj pytania dotyczące konfiguracji, optymalizacji lub bezpieczeństwa Twojej infrastruktury, aby otrzymać specjalistyczne porady i sugestie.
-        </InfoBox>
+    <PageLayout backTo={`/project/${id}`} info={["ai:info_p1", "ai:info_p2", "ai:info_p3"]}>
       <main className="main-content">
-        <div className="container-models">
-          {/* Możesz tu dodać np. jakieś podpowiedzi tematów */}
-        </div>
+        <div className="card chat-card">
+          <div className="chat-header">
+            <span className="chat-avatar" aria-hidden="true">AI</span>
+            <h2>{t("ai:assistant")}</h2>
+          </div>
 
-        <div className="container-Ai">
-          <h2>Asystent AI</h2>
-            <div className="chat-box">
-                {Array.isArray(messages) && messages.map((msg, i) => (
-                    <div key={i} className={`msg ${msg.role}`}>
-                      <div className="bubble">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                          {msg.content}
-                        </ReactMarkdown>
-                      </div>
-                    </div>
-                ))}
+          <div className="chat-box">
+            {messages.length === 0 && (
+              <div className="welcome-message">
+                <p>{t("ai:welcomeMessage")}</p>
+              </div>
+            )}
+
+            {messages.map((msg, i) => (
+              <div key={i} className={`msg ${msg.role}`}>
+                <div className="bubble">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                </div>
+              </div>
+            ))}
+
+            {isLoading && (
+              <div className="msg assistant">
+                <div className="bubble loading-bubble">
+                  <div className="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div ref={chatEndRef} />
-            </div>
-          <div className="input-row">
+          </div>
+
+          <div className="chat-composer">
+            <div className="input-row">
               <input
                 value={input}
-                maxLength="200"
+                maxLength={MAX_MESSAGE_LENGTH}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Zadaj pytanie o sieci..."
+                onKeyDown={handleKeyDown}
+                placeholder={t("ai:placeholder")}
+                disabled={isLoading}
               />
-              <button onClick={handleSend}>Wyślij</button>
-
-              <label style={{ marginLeft: "10px", display: "inline-flex", alignItems: "center" }}>
-                <input
-                  type="checkbox"
-                  checked={sendTopology}
-                  onChange={(e) => setSendTopology(e.target.checked)}
-                  style={{ marginRight: "5px" }}
-                />
-                Wyślij również topologię
-              </label>
+              <button className="btn-primary" onClick={handleSend} disabled={!input.trim() || isLoading}>
+                {isLoading ? t("ai:sending") : t("ai:send")}
+              </button>
             </div>
 
-          {error && <p className="error">{error}</p>}
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={sendTopology}
+                onChange={(e) => setSendTopology(e.target.checked)}
+                disabled={isLoading}
+              />
+              {t("ai:checkbox")}
+            </label>
+          </div>
+
+          {error && <p className="error-text">{error}</p>}
         </div>
       </main>
-
-      <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
-      </footer>
-    </div>
+    </PageLayout>
   );
 };
 

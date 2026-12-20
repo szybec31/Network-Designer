@@ -1,16 +1,16 @@
-import React, {useEffect, useState} from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
-import useImage from 'use-image';
-import { useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import useImage from "use-image";
 import { Stage, Layer, Image as KonvaImage, Text, Line, Rect } from "react-konva";
-import InfoBox from '../InfoBox';
-import '../style.css';
-import './Diagram.css';
-import EditModal from "./EditModal.jsx"
-import { handleApiError } from '../handleApiError'
+import PageLayout from "../Layout/PageLayout";
+import EditModal from "./EditModal.jsx";
+import { api, API_URL } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import "./Diagram.css";
+import { notify } from "../../ui/notify";
 
-const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) => {
+const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick }) => {
     const [image] = useImage(img);
     return(
     <>
@@ -38,7 +38,9 @@ const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) =>
         text={name}
         fontSize={14}
         width={64}
+        height={40}
         align="center"
+        wrap="none"
         onDblClick={() => onDoubleClick && onDoubleClick()}
       />
   </>
@@ -46,81 +48,73 @@ const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick  }) =>
 };
 
 const Diagram = () => {
-  const token = localStorage.getItem("access");
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const { id } = useParams();
-  const [error, setError] = useState(null);
-  const makeNav = (path) => () => navigate(path);
-  const makeNavProject = () => () => navigate(`/project/${id}/`);
+  const notifyError = useApiNotify();
   const stageRef = useRef(null);
 
 const DEVICE_TYPES = {
   Router: { name: 'Router', image: "/icons/ruter.png" },
   Switch: { name: 'Switch L2', image: "/icons/switchL2.png" },
   Switch3: { name: 'Switch L3', image: "/icons/switchL3.png" },
-  Firewall: { name: 'Zapora Ogniowa', image: "/icons/firewall.png" },
+  Firewall: { name: t('diagram:firewall'), image: "/icons/firewall.png" },
   PC: { name: 'PC', image: "/icons/pc.png" },
   Laptop: { name: 'Laptop', image: "/icons/laptop.png" },
   AP: { name: 'AP', image: "/icons/AP.png" },
   ASA: { name: 'ASA', image: "/icons/asa.png" },
   IPS: { name: 'IPS/IDS', image: "/icons/ips.png" },
-  Server: { name: 'Serwer', image: "/icons/serwer.png" },
-  Printer: { name: 'Drukarka', image: "/icons/printer.png" },
+  Server: { name: t('diagram:server'), image: "/icons/serwer.png" },
+  Printer: { name: t('diagram:printer'), image: "/icons/printer.png" },
   VoIP: { name: 'VoIP', image: "/icons/voip.png" },
-  Cloud: { name: 'Chmura', image: "/icons/internet.png" },
-  CameraIP: { name: 'Kamera IP', image: "/icons/camera.png" },
-  MobilePhone: { name: 'Mobile Phone', image: "/icons/mobilephone.png" },
+  Cloud: { name: 'Cloud', image: "/icons/internet.png" },
+  CameraIP: { name: t('diagram:camera'), image: "/icons/camera.png" },
+  MobilePhone: { name: t('diagram:phone'), image: "/icons/mobilephone.png" },
   Modem: { name: 'Modem', image: "/icons/modem.png" },
 };
 
-
-
   const [devices, setDevices] = useState([]);
-  const [deviceTypes, setDeviceTypes] = useState({});
-
-
 
   const [linkType, setLinkType] = useState(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState(null);
   const [connections, setConnections] = useState([]);
   const CONNECTION_TYPES = {
       copper: {
-        label: "Kabel Skrętka",
+        label: t('diagram:twisted'),
         icon: "/icons/copper.png",
         style: { color: "black", width: 3 }
       },
       fiber: {
-        label: "Kabel Światłowód",
+        label: t('diagram:fiber'),
         icon: "/icons/fiber.png",
         style: { color: "gold", width: 3 }
       },
       vpn: {
-        label: "Tunel VPN",
+        label: t('diagram:vpn'),
         icon: "/icons/vpn.png",
         style: { color: "blue", width: 5 }
       },
       wifi: {
-        label: "Połączenie Wi-Fi",
+        label: t('diagram:wifi'),
         icon: "/icons/wifi.png",
         style: { color: "black", width: 3, dash: [10, 5] }
       },
       bluetooth: {
-        label: "Połączenie Bluetooth",
+        label: t('diagram:blue'),
         icon: "/icons/bluetooth.png",
         style: { color: "#2700FF", width: 3, dash: [10, 5] }
       },
       console: {
-        label: "Kabel Konsolowy",
+        label: t('diagram:console'),
         icon: "/icons/console.png",
         style: { color: "#0FF9FF", width: 3 }
       },
       serial: {
-        label: "Serial DCE/DTE",
+        label: t('diagram:serial'),
         icon: "/icons/serial.png",
         style: { color: "#ED1C24", width: 3 }
       },
       usb: {
-        label: "Kabel USB",
+        label: t('diagram:usb'),
         icon: "/icons/usb.png",
         style: { color: "#882091", width: 3 }
       }
@@ -148,30 +142,15 @@ const [editingItem, setEditingItem] = useState(null);
 
 
 useEffect(() => {
-  const fetchDiagram = async () => {
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      const handled = await handleApiError(res, navigate);
-      if (handled) return;
-      if (!res.ok) throw new Error("Nie udało się pobrać danych");
-      const data = await res.json();
-
+  api.get(`/api/projects/${id}/topology/`)
+    .then((data) => {
       setDevices(data.devices || []);
       setConnections(data.connections || []);
       setZones(data.zones || []);
       setNotes(data.notes || []);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  fetchDiagram();
-}, [id, token]);
+    })
+    .catch(notifyError);
+}, [id, notifyError]);
 
 
 
@@ -200,7 +179,7 @@ const handleDeviceClick = (clickedId) => {
     const toId = clickedId;
 
     if (getLinkCount(fromId, toId, connections) >= 3) {
-      alert("Nie można dodać więcej niż 3 połączenia między tymi urządzeniami.");
+      notify.warning(t("diagram:max_links"));
       return;
     }
 
@@ -225,9 +204,6 @@ const handleDeviceClick = (clickedId) => {
         return () => window.removeEventListener("mousemove", handleMove);
     }, [zoneDrawing, zoneStart]);
 
-    useEffect(() => {
-      setDeviceTypes(DEVICE_TYPES); // just use static paths
-    }, []);
 
       const handleDragMove = (id, e) => {
         setDevices((prev) =>
@@ -239,7 +215,7 @@ const handleDeviceClick = (clickedId) => {
 
     const addDevice = (type) => {
       const newId = devices.length ? Math.max(...devices.map(d => d.id)) + 1 : 1;
-      const config = deviceTypes[type];
+      const config = DEVICE_TYPES[type];
       if (!config) return;
 
       const newDevice = {
@@ -268,8 +244,8 @@ const handleDeviceClick = (clickedId) => {
 
   const handleDownloadLegend = () => {
   const link = document.createElement("a");
-  link.href = `${process.env.REACT_APP_API_URL}/api/legend/`; // Twój endpoint
-  link.download = "legend.png"; // nazwa pliku do pobrania
+  link.href = `${API_URL}/api/legend/`;
+  link.download = "legend.png";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -291,53 +267,34 @@ const saveDiagram = async () => {
   };
 
   try {
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
-      method: "POST",
-      headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify(diagramData)
-    });
-
-    if (response.ok) {
-      alert("Schemat zapisany!");
-      console.log("diagramData:", diagramData);
-    } else {
-      alert("Błąd zapisu schematu.");
-    }
-  } catch (error) {
-    console.error("Błąd sieci:", error);
+    await api.put(`/api/projects/${id}/topology/`, diagramData);
+    notify.success(t("diagram:saved"));
+  } catch (err) {
+    notifyError(err);
   }
 };
 
     return(
-        <div className="page">
-            <header className="header">
-                <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-                <button onClick={makeNavProject()} >Powrót</button>
-            </header>
-            <InfoBox>
-                Twórz graficzną reprezentację swojej sieci komputerowej za pomocą intuicyjnego edytora.
-                Przeciągaj i upuszczaj ikony urządzeń, łącz je oraz projektuj topologię sieci dostosowaną do swoich potrzeb.
-            </InfoBox>
-            <main className="main-content">
-                <div className="bar-container">
-                    <h3>Urządzenia</h3>
-                <div className="container-devices">
-                {Object.entries(deviceTypes).map(([type, { name, image }]) => (
-                  <button key={type} className="buttons" style={{ height: "95px" }} onClick={() => addDevice(type)}>
-                    {image && <img src={image} alt={name} className="device-icon" />}
-                    <span>{name}</span>
-                  </button>
-                ))}
+        <PageLayout backTo={`/project/${id}`} info={["diagram:info_p1"]}>
 
-                </div>
+            <main className="main-content wide diagram-editor">
+                <aside className="card editor-panel">
+                  <h4 className="section-label">{t("diagram:device_header")}</h4>
+                  <div className="palette">
+                    {Object.entries(DEVICE_TYPES).map(([type, { name, image }]) => (
+                      <button key={type} className="palette-item" onClick={() => addDevice(type)}>
+                        {image && (
+                          <span className="icon-tile">
+                            <img src={image} alt="" />
+                          </span>
+                        )}
+                        <span>{name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </aside>
 
-
-                </div>
-
-                <div className="container-canvas">
+                <div className={`container-canvas ${zoneDrawing ? "drawing" : ""} ${deleteMode ? "deleting" : ""}`}>
 
                 {/* Modal edycji (urządzenie / strefa / notatka) */}
                 <EditModal
@@ -372,7 +329,7 @@ const saveDiagram = async () => {
                       y: Math.min(zoneStart.y, end.y),
                       width: Math.abs(zoneStart.x - end.x),
                       height: Math.abs(zoneStart.y - end.y),
-                      name: `Strefa ${zones.length + 1}`,
+                      name: `${t("diagram:zone")} ${zones.length + 1}`,
                       fill: hexToRgba(zoneStroke, 0.1),
                       stroke: zoneStroke,
                     };
@@ -384,7 +341,7 @@ const saveDiagram = async () => {
                       <Layer>
                         <Rect x={0} y={0} width={1000} height={1000} fill="white" />
                         {zones.map((zone, i) => (
-                        <React.Fragment key={i}>
+                        <Fragment key={i}>
                           <Rect
                             x={zone.x}
                             y={zone.y}
@@ -405,10 +362,12 @@ const saveDiagram = async () => {
                             x={zone.x + 5}
                             y={zone.y + 5}
                             text={zone.name}
+                            width={zone.width - 10}
+                            wrap="word"
                             fontSize={14}
                             fill={zone.stroke}
                           />
-                        </React.Fragment>
+                        </Fragment>
                         ))}
                         {zoneDrawing && zoneStart && (
                         <Rect
@@ -537,77 +496,83 @@ const saveDiagram = async () => {
 
                 </div>
 
-                <div className="bar-container">
-                    <h3>Narzędzia akcji</h3>
-                    <div className="container-devices">
-                        <button className="buttons-specials" onClick={saveDiagram}>Zapisz Schemat</button>
+                <aside className="card editor-panel">
+                    <button className="btn-primary btn-block" onClick={saveDiagram}>{t("diagram:btn_save")}</button>
+
+                    <h4 className="section-label">{t("diagram:tool_header")}</h4>
+                    <div className="tool-list">
                         <button
-                          className="buttons-specials"
+                          className="tool-btn"
                           onClick={() => {
                             const newNote = {
                               id: Date.now(),
                               x: 200,
                               y: 200,
-                              text: "Nowa notatka",
+                              text: t("diagram:note_placeholeder"),
                               fontSize: 16,
                               fill: "black"
                             };
                             setNotes(prev => [...prev, newNote]);
                           }}
                         >
-                          Dodaj notatkę
+                          {t("diagram:btn_note")}
                         </button>
-                        <button className="buttons" onClick={handleDownload}>Pobierz Schemat</button>
-                        <button className="buttons" onClick={handleDownloadLegend}>Pobierz Legendę</button>
-                        <button className="buttons" onClick={() => setDeleteMode(!deleteMode)}>
-                            {deleteMode ? "Wyłącz Tryb Usuwania" : "Włącz Tryb Usuwania"}
+                        <button className="tool-btn" onClick={handleDownload}>{t("diagram:btn_diagram")}</button>
+                        <button className="tool-btn" onClick={handleDownloadLegend}>{t("diagram:btn_legend")}</button>
+                        <button
+                          className={`tool-btn ${deleteMode ? "active danger" : ""}`}
+                          onClick={() => setDeleteMode(!deleteMode)}
+                        >
+                            {deleteMode ? t("diagram:del_off_mode") : t("diagram:del_on_mode")}
                         </button>
-                        <button className="buttons" onClick={handleClear}>Wyczyść Wszystko</button>
+                        <button className="tool-btn danger" onClick={handleClear}>{t("diagram:clear_all")}</button>
                     </div>
 
-                    <h3>Rysowanie Strefy</h3>
-                    <div className="container-devices">
+                    <h4 className="section-label">{t("diagram:zone_header")}</h4>
+                    <div className="tool-row">
                         <button
                           onClick={() => setZoneDrawing(!zoneDrawing)}
-                          className={`buttons ${zoneDrawing ? "active-button" : ""}`}
+                          className={`tool-btn ${zoneDrawing ? "active" : ""}`}
                         >
-                          {zoneDrawing ? "Zakończ Rysowanie Strefy" : "Rysuj Strefę"}
+                          {zoneDrawing ? t("diagram:btn_off_mode_zone") : t("diagram:btn_on_mode_zone")}
                         </button>
 
                         <input
-                          className="buttons"
                           type="color"
+                          title={t("diagram:zone_header")}
                           value={zoneStroke}
                           onChange={(e) => setZoneStroke(e.target.value)}
                         />
                       </div>
 
-                    <h3>Rodzaje połączeń</h3>
-                    <p>Tryb łączenia: {linkType ? CONNECTION_TYPES[linkType].label : "Nieaktywne"}</p>
+                    <h4 className="section-label">{t("diagram:connection_header")}</h4>
+                    <p className="conn-mode">
+                      {t("diagram:label_conn_mode")}{" "}
+                      <strong className={linkType ? "on" : ""}>
+                        {linkType ? CONNECTION_TYPES[linkType].label : t("diagram:inactive")}
+                      </strong>
+                    </p>
 
-                    <div className="container-devices">
+                    <div className="palette">
                       {Object.entries(CONNECTION_TYPES).map(([type, { label, icon }]) => (
                         <button
                           key={type}
-                          className={`buttons ${linkType === type ? "active-button" : ""}`}
+                          className={`palette-item ${linkType === type ? "active" : ""}`}
                           onClick={() => {
                             setLinkType(linkType === type ? null : type);
                             setSelectedDeviceId(null);
                           }}
                         >
-                          <img src={icon} alt={label} />
-                          {label}
+                          <span className="icon-tile">
+                            <img src={icon} alt="" />
+                          </span>
+                          <span>{label}</span>
                         </button>
                       ))}
                     </div>
-                </div>
+                </aside>
             </main>
-
-            <footer className="footer">
-                <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-                <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
-            </footer>
-        </div>
+        </PageLayout>
 
     )}
 export default Diagram;

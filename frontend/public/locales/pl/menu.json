@@ -1,7 +1,14 @@
 {
-  "infobox": "To menu zapewnia szybki i wygodny dostęp do wszystkich kluczowych funkcji związanych z bieżącym projektem. W jednym miejscu możesz przejść do schematu sieci, konfiguracji VLANów, zarządzania adresacją IP lub edycji kosztorysu, co znacznie przyspiesza pracę nad projektem.",
+  "info_p1": "To menu zapewnia szybki dostęp do wszystkich funkcji projektu: schematu sieci, VLAN-ów, adresacji IP, kosztorysu i pozostałych narzędzi.",
+  "info_p2": "Kliknij ikonę etapu, aby oznaczyć go jako wykonany – postęp projektu jest widoczny na wykresach powyżej.",
+  "other_tools": "Pomoc i zarządzanie projektem",
+  "info_gather": "Zbieranie informacji",
+  "logical_part": "Projekt logiczny",
+  "physical_part": "Projekt fizyczny",
+  "summary": "Podsumowanie",
+  "Project_progress": "Całkowity postęp projektu",
   "btn": "Wejdź",
-  "del_btn": "Usuń",
+  "mind": "Mapa myśli",
   "diag_lab": "Schemat Logiczny",
   "vlan_lab": "Grupy VLAN",
   "ip_lab": "Adresacja IPv4",
@@ -15,5 +22,11 @@
   "wifi_lab": "Plan sieci Wifi",
   "cable_lab": "Tory kablowe",
   "rack_lab": "Szafy Rack",
-  "friend_lab": "Członowie zespołu"
+  "friend_lab": "Członowie zespołu",
+  "areyousure": "Czy na pewno chcesz usunąć projekt?",
+  "deleted": "Projekt został usunięty",
+  "info_lab": "Przewodnik",
+  "toggle_step": "Kliknij, aby oznaczyć moduł jako wykonany",
+  "soon": "Wkrótce",
+  "steps_done": "{{done}} z {{total}} modułów wykonanych"
 }

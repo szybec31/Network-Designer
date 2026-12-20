@@ -1,19 +1,19 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams, useNavigate } from "react-router-dom";
-import "./FloorPlan.css";
+import { useParams } from "react-router-dom";
+import PageLayout from "../Layout/PageLayout";
+import { api, mediaUrl } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import "./Buildings.css";
+import { confirmDelete, notify } from "../../ui/notify";
 
+// Budynki projektu i plany ich pięter (obrazy).
 const FloorPlansPage = () => {
-  const { t } = useTranslation("common");
-  const { id } = useParams(); // projectId
-  const navigate = useNavigate();
-  const token = localStorage.getItem("access");
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const notifyError = useApiNotify();
 
   const [buildings, setBuildings] = useState([]);
-  const [selectedPlan, setSelectedPlan] = useState(null);
-  const [error, setError] = useState(null);
-
-  const [showBuildingForm, setShowBuildingForm] = useState(false);
   const [buildingName, setBuildingName] = useState("");
 
   const [activeBuildingId, setActiveBuildingId] = useState(null);
@@ -21,211 +21,152 @@ const FloorPlansPage = () => {
   const [floorImage, setFloorImage] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const [activeBuilding, setActiveBuilding] = useState(null);
-  const [activeFloorIndex, setActiveFloorIndex] = useState(null);
+  // podgląd planu piętra: budynek + indeks piętra
+  const [preview, setPreview] = useState(null);
+  const previewBuilding = preview && buildings.find((b) => b.building_id === preview.buildingId);
+  const previewFloors = previewBuilding?.floors || [];
+  const selectedPlan = preview ? previewFloors[preview.index] : null;
 
-  /* =========================
-     FETCH BUDYNKÓW PROJEKTU
-  ========================= */
-  const fetchBuildings = async () => {
+  const buildingsUrl = `/api/projects/${id}/buildings/`;
+
+  const fetchBuildings = useCallback(() => {
+    api.get(buildingsUrl).then(setBuildings).catch(notifyError);
+  }, [buildingsUrl, notifyError]);
+
+  useEffect(() => {
+    fetchBuildings();
+  }, [fetchBuildings]);
+
+  const updateBuilding = (buildingId, update) =>
+    setBuildings((prev) => prev.map((b) => (b.building_id === buildingId ? update(b) : b)));
+
+  const handleAddBuilding = async (e) => {
+    e.preventDefault();
+    if (!buildingName.trim()) {
+      notify.warning(t("floorplan:buildingNameRequired"));
+      return;
+    }
     try {
-      const res = await fetch(
-        `${process.env.REACT_APP_API_URL}/api/projects/${id}/buildings/`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const data = await res.json();
-      setBuildings(data);
-    } catch {
-      setError("Nie udało się pobrać budynków.");
+      const building = await api.post(buildingsUrl, { name: buildingName.trim() });
+      setBuildings((prev) => [...prev, { ...building, floors: [] }]);
+      setBuildingName("");
+    } catch (err) {
+      notifyError(err);
     }
   };
 
-  useEffect(() => {
-    if (token) fetchBuildings();
-    else setError("Brak tokenu.");
-  }, [id, token]);
-
-  /* =========================
-     DODAJ BUDYNEK
-  ========================= */
-  const handleAddBuilding = async (e) => {
-    e.preventDefault();
-    if (!buildingName) return;
-
-    const res = await fetch(
-      `${process.env.REACT_APP_API_URL}/api/projects/${id}/buildings/`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: buildingName }),
-      }
-    );
-
-    const newBuilding = await res.json();
-    setBuildings((prev) => [...prev, { ...newBuilding, floors: [] }]);
-    setBuildingName("");
-    setShowBuildingForm(false);
+  const resetFloorForm = () => {
+    setActiveBuildingId(null);
+    setFloorTitle("");
+    setFloorImage(null);
   };
 
-  /* =========================
-     DODAJ PIĘTRO DO BUDYNKU
-  ========================= */
   const handleAddFloor = async (e, buildingId) => {
     e.preventDefault();
-    if (!floorTitle || !floorImage) return;
+    if (!floorTitle.trim()) {
+      notify.warning(t("floorplan:floorTitleRequired"));
+      return;
+    }
+    if (!floorImage) {
+      notify.warning(t("floorplan:floorImageRequired"));
+      return;
+    }
 
     const formData = new FormData();
-    formData.append("title", floorTitle);
+    formData.append("title", floorTitle.trim());
     formData.append("image", floorImage);
 
     setLoading(true);
-    const res = await fetch(
-      `${process.env.REACT_APP_API_URL}/api/buildings/${buildingId}/floor-plans/`,
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      }
-    );
-
-    const newFloor = await res.json();
-
-    setBuildings((prev) =>
-      prev.map((b) =>
-        b.building_id === buildingId
-          ? { ...b, floors: [...(b.floors || []), newFloor] }
-          : b
-      )
-    );
-
-    setFloorTitle("");
-    setFloorImage(null);
-    setActiveBuildingId(null);
-    setLoading(false);
+    try {
+      const floor = await api.post(`${buildingsUrl}${buildingId}/floors/`, formData);
+      updateBuilding(buildingId, (b) => ({ ...b, floors: [...(b.floors || []), floor] }));
+      resetFloorForm();
+    } catch (err) {
+      notifyError(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-
-const goPrevFloor = () => {
-  if (activeFloorIndex > 0) {
-    const newIndex = activeFloorIndex - 1;
-    setActiveFloorIndex(newIndex);
-    setSelectedPlan(activeBuilding.floors[newIndex]);
-  }
-};
-
-const goNextFloor = () => {
-  if (activeFloorIndex < activeBuilding.floors.length - 1) {
-    const newIndex = activeFloorIndex + 1;
-    setActiveFloorIndex(newIndex);
-    setSelectedPlan(activeBuilding.floors[newIndex]);
-  }
-};
-/* Usuniecie budynku i piętra */
-
-const handleDeleteBuilding = async (buildingId) => {
-  if (!window.confirm("Usunąć budynek i wszystkie piętra?")) return;
-
-  await fetch(
-    `${process.env.REACT_APP_API_URL}/api/projects/${buildingId}/buildings/`,
-    {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
+  const handleDeleteBuilding = async (buildingId) => {
+    if (!(await confirmDelete(t("floorplan:confirmDeleteBuilding")))) return;
+    try {
+      await api.delete(`${buildingsUrl}${buildingId}/`);
+      setBuildings((prev) => prev.filter((b) => b.building_id !== buildingId));
+    } catch (err) {
+      notifyError(err);
     }
-  );
+  };
 
-  setBuildings((prev) =>
-    prev.filter((b) => b.building_id !== buildingId)
-  );
-};
-
-const handleDeleteFloor = async (floorId, buildingId) => {
-  if (!window.confirm("Usunąć to piętro?")) return;
-
-  await fetch(
-    `${process.env.REACT_APP_API_URL}/api/buildings/${floorId}/floor-plans/`,
-    {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
+  const handleDeleteFloor = async (floorId, buildingId) => {
+    if (!(await confirmDelete(t("floorplan:confirmDeleteFloor")))) return;
+    try {
+      await api.delete(`${buildingsUrl}${buildingId}/floors/${floorId}/`);
+      updateBuilding(buildingId, (b) => ({ ...b, floors: b.floors.filter((f) => f.floor_id !== floorId) }));
+    } catch (err) {
+      notifyError(err);
     }
-  );
+  };
 
-  setBuildings((prev) =>
-    prev.map((b) =>
-      b.building_id === buildingId
-        ? {
-            ...b,
-            floors: b.floors.filter((f) => f.floor_id !== floorId),
-          }
-        : b
-    )
-  );
-};
+  const closePreview = () => setPreview(null);
+  const goPrevFloor = () => setPreview((p) => ({ ...p, index: Math.max(0, p.index - 1) }));
+  const goNextFloor = () => setPreview((p) => ({ ...p, index: Math.min(previewFloors.length - 1, p.index + 1) }));
 
-
+  /* =========================
+     RENDER
+  ========================= */
   return (
-    <div className="page">
-      <header className="header">
-        <div className="logo" onClick={() => navigate("/dashboard")}>
-          Network Designer
-        </div>
-        <button onClick={() => navigate(`/project/${id}`)}>Powrót</button>
-      </header>
-
+    <PageLayout backTo={`/project/${id}`} info={["floorplan:info_p1", "floorplan:info_p2"]}>
       <main className="main-content">
-        <div className="content-container">
+        <div className="buildings-page">
+          <div className="buildings-header">
+            <h1>{t("floorplan:title")}</h1>
 
-        <div className="main-panel">
-        <h1 className="page-title">Budynki i piętra</h1>
-        {error && <div className="error">{error}</div>}
+            {/* =========================
+                PANEL DODAWANIA BUDYNKU
+            ========================= */}
+            <div className="add-building-panel">
+              <form className="add-building-form" onSubmit={handleAddBuilding}>
+                <input
+                  placeholder={t("floorplan:buildingPlaceholder")}
+                  value={buildingName}
+                  onChange={(e) => setBuildingName(e.target.value)}
+                />
+                <button type="submit" className="btn-primary">+ {t("floorplan:addBuildingBtn")}</button>
+              </form>
+            </div>
+          </div>
 
-        {/* =========================
-            PANEL DODAWANIA BUDYNKU
-        ========================= */}
-        <div className="add-building-panel">
-          <form onSubmit={handleAddBuilding}>
-            <input
-              placeholder="Nazwa nowego budynku"
-              value={buildingName}
-              onChange={(e) => setBuildingName(e.target.value)}
-            />
-            <button type="submit">+ Dodaj budynek</button>
-          </form>
-        </div>
-        </div>
+          <div className="buildings-list">
+            {buildings.length === 0 && (
+              <p className="empty-state">{t("floorplan:noBuildings")}</p>
+            )}
 
-        <div className="buildings-list">
             {buildings.map((building) => (
               <section
                 key={building.building_id}
-                className="building-section"
+                className="card building-section"
               >
                 <div className="building-header">
                   <h2 className="building-title">{building.name}</h2>
 
                   <button
-                    className="delete-building-btn"
+                    className="btn-danger btn-sm"
                     onClick={() => handleDeleteBuilding(building.building_id)}
                   >
-                    Usuń budynek
+                    {t("floorplan:deleteBuildingBtn")}
                   </button>
                 </div>
 
                 <div className="floor-grid">
-
                   {(building.floors || []).map((plan, index) => (
                     <div
                       key={plan.floor_id}
-                      className="floor-tile"
-                      onClick={() => {
-                          setActiveBuilding(building);
-                          setActiveFloorIndex(index);
-                          setSelectedPlan(plan);}}
+                      className="floor-tile selectable"
+                      onClick={() => setPreview({ buildingId: building.building_id, index })}
                     >
                       <button
-                        className="delete-floor-btn"
+                        className="btn-danger btn-icon floor-delete"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDeleteFloor(plan.floor_id, building.building_id);
@@ -234,78 +175,72 @@ const handleDeleteFloor = async (floorId, buildingId) => {
                         ✕
                       </button>
                       <img
-                        src={`http://localhost:8000${plan.image}`}
+                        src={mediaUrl(plan.image)}
                         alt={plan.title}
                       />
                       <div className="floor-title">{plan.title}</div>
                     </div>
-
                   ))}
 
-                    <div className="floor-tile add-floor-tile">
-                      {activeBuildingId === building.building_id ? (
-                        <form
-                          className="inline-floor-form"
-                          onSubmit={(e) => handleAddFloor(e, building.building_id)}
-                        >
-                          <input
-                            placeholder="Nazwa piętra"
-                            value={floorTitle}
-                            onChange={(e) => setFloorTitle(e.target.value)}
-                          />
+                  <div className="floor-tile add-floor-tile">
+                    {activeBuildingId === building.building_id ? (
+                      <form
+                        className="inline-floor-form"
+                        onSubmit={(e) => handleAddFloor(e, building.building_id)}
+                      >
+                        <input
+                          placeholder={t("floorplan:floorPlaceholder")}
+                          value={floorTitle}
+                          onChange={(e) => setFloorTitle(e.target.value)}
+                        />
 
-                          <input
-                            type="file"
-                            accept="image/png,image/jpeg"
-                            onChange={(e) => setFloorImage(e.target.files[0])}
-                          />
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg"
+                          onChange={(e) => setFloorImage(e.target.files[0])}
+                        />
 
-                          <div className="form-actions">
-                            <button
-                              type="button"
-                              onClick={() => setActiveBuildingId(null)}
-                            >
-                              ✕
-                            </button>
-                            <button type="submit" disabled={loading}>
-                              ✓
-                            </button>
-                          </div>
-                        </form>
-                      ) : (
-                        <div
-                          className="add-floor-trigger"
-                          onClick={() =>
-                            setActiveBuildingId(building.building_id)
-                          }
-                        >
-                          <span>+</span>
-                          <p>Dodaj piętro</p>
+                        <div className="form-actions">
+                          <button type="button" className="btn-ghost" onClick={resetFloorForm}>
+                            ✕
+                          </button>
+                          <button type="submit" className="btn-primary" disabled={loading}>
+                            ✓
+                          </button>
                         </div>
-                      )}
-                    </div>
-
+                      </form>
+                    ) : (
+                      <div
+                        className="add-floor-trigger"
+                        onClick={() =>
+                          setActiveBuildingId(building.building_id)
+                        }
+                      >
+                        <span>+</span>
+                        <p>{t("floorplan:addFloorBtn")}</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </section>
             ))}
+          </div>
         </div>
-        </div>
-
 
         {/* =========================
             MODAL PODGLĄDU
         ========================= */}
         {selectedPlan && (
           <div
-            className="modal-overlay"
-            onClick={() => setSelectedPlan(null)}
+            className="modal-backdrop"
+            onClick={closePreview}
           >
             <div
-              className="modal-content"
+              className="modal preview-modal"
               onClick={(e) => e.stopPropagation()}
             >
               <img
-                src={`http://localhost:8000${selectedPlan.image}`}
+                src={mediaUrl(selectedPlan.image)}
                 alt={selectedPlan.title}
                 className="modal-image"
               />
@@ -313,39 +248,32 @@ const handleDeleteFloor = async (floorId, buildingId) => {
                 {selectedPlan.title}
               </div>
               <button
-                className="modal-close"
-                onClick={() => setSelectedPlan(null)}
+                className="btn-ghost btn-icon modal-close"
+                onClick={closePreview}
               >
                 ✕
               </button>
-            <div className="modal-nav">
-              <button
-                onClick={goPrevFloor}
-                disabled={activeFloorIndex === 0}
-              >
-                ← Poprzednie
-              </button>
 
-              <button
-                onClick={goNextFloor}
-                disabled={
-                  activeFloorIndex === activeBuilding.floors.length - 1
-                }
-              >
-                Następne →
-              </button>
-            </div>
+              <div className="modal-nav">
+                <button
+                  onClick={goPrevFloor}
+                  disabled={preview.index === 0}
+                >
+                  ← {t("floorplan:prevFloor")}
+                </button>
 
+                <button
+                  onClick={goNextFloor}
+                  disabled={preview.index === previewFloors.length - 1}
+                >
+                  {t("floorplan:nextFloor")} →
+                </button>
+              </div>
             </div>
           </div>
         )}
       </main>
-
-      <footer className="footer">
-        <p>{t("common:footer1")}</p>
-        <p>{t("common:footer2")}</p>
-      </footer>
-    </div>
+    </PageLayout>
   );
 };
 

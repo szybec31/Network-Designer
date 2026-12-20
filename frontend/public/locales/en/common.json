@@ -1,9 +1,17 @@
 {
-  "back_btn":"Back",
-  "footer1":"Winter Semester 2025/2026 - Network Designer",
-  "footer2":"Project created as part of a diploma thesis - Wrocław University of Science and Technology",
-  "logout":"Logout",
+  "infoboxTitle": "The role of this section",
+  "back_btn": "Back",
+  "footer1": "Winter Semester 2025/2026 - Network Designer",
+  "footer2": "Project created as part of a diploma thesis - Wrocław University of Science and Technology",
+  "logout": "Logout",
   "notfound1": "Page not found",
-  "notfound2": "The address you entered does not exist or has been moved."
-
+  "notfound2": "The address you entered does not exist or has been moved.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "wip_title": "Feature under construction",
+  "wip_text": "This feature will be available in a future version of the application. We are working on it.",
+  "or": "or",
+  "confirm": "Confirm",
+  "confirm_title": "Are you sure?",
+  "delete": "Delete"
 }

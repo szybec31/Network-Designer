@@ -1,267 +1,233 @@
-import React, {useEffect, useState} from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
-import InfoBox from '../InfoBox';
-import '../style.css';
-import './Device.css';
-import { handleApiError } from '../handleApiError'
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageLayout from "../Layout/PageLayout";
+import { api } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import "./Device.css";
+import { confirmDelete, notify } from "../../ui/notify";
 
-const Device_Models = () => {
-    const token = localStorage.getItem("access");
-    const navigate = useNavigate();
-    const { id } = useParams();
-    const [error, setError] = useState(null);
-    const makeNav = (path) => () => navigate(path);
-    const makeNavProject = () => () => navigate(`/project/${id}/`);
+const EMPTY_FORM = { name: "", shop_url: "", specs: [] };
 
-    const [showForm, setShowForm] = useState(false);
-    const [name, setName] = useState("");
-    const [shopUrl, setShopUrl] = useState("");
-    const [spec, setSpec] = useState("");
-    const [specs, setSpecs] = useState([]);
-    const [deviceModels, setDeviceModels] = useState([]);
+// Formularz dodawania modelu urządzenia (okno modalne).
+const DeviceModelForm = ({ onSave, onClose }) => {
+  const { t } = useTranslation();
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [spec, setSpec] = useState("");
 
-const fetchDeviceModels = async () => {
-  try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    const handled = await handleApiError(res, navigate);
-    if (handled) return;
+  const addSpec = () => {
+    if (!spec.trim()) return;
+    setForm((prev) => ({ ...prev, specs: [...prev.specs, spec.trim()] }));
+    setSpec("");
+  };
 
-    const data = await res.json();
-    setDeviceModels(Array.isArray(data) ? data : []);
-  } catch (err) {
-    console.error("Błąd pobierania:", err);
-  }
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({ ...form, name: form.name.trim(), shop_url: form.shop_url.trim() });
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <form onSubmit={handleSubmit} className="device-form">
+          <h3>{t("device:addDeviceTitle")}</h3>
+
+          <div className="field">
+            <label htmlFor="model-name">{t("device:nameLabel")}</label>
+            <input
+              id="model-name"
+              value={form.name}
+              onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+              required
+              placeholder={t("device:namePlaceholder")}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="model-url">{t("device:urlLabel")}</label>
+            <input
+              id="model-url"
+              type="url"
+              value={form.shop_url}
+              onChange={(e) => setForm((prev) => ({ ...prev, shop_url: e.target.value }))}
+              required
+              placeholder="https://..."
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="model-spec">{t("device:specLabel")}</label>
+            <div className="spec-input-group">
+              <input id="model-spec" value={spec} onChange={(e) => setSpec(e.target.value)} placeholder={t("device:specPlaceholder")} />
+              <button type="button" onClick={addSpec}>
+                {t("device:addSpecBtn")}
+              </button>
+            </div>
+          </div>
+
+          {form.specs.length > 0 && (
+            <div className="specs-list">
+              <h4 className="section-label">{t("device:specsList")}</h4>
+              <ul className="spec-chips">
+                {form.specs.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="actions">
+            <button type="button" onClick={onClose} className="btn-ghost">{t("device:cancelBtn")}</button>
+            <button type="submit" className="btn-primary">{t("device:saveBtn")}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
 };
 
-useEffect(() => {
-  fetchDeviceModels();
-}, [id, token]);
+const DeviceModels = () => {
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const notifyError = useApiNotify();
+  const [showForm, setShowForm] = useState(false);
+  const [deviceModels, setDeviceModels] = useState([]);
+  const [topology, setTopology] = useState({ devices: [], connections: [], zones: [], notes: [] });
 
+  useEffect(() => {
+    Promise.all([api.get(`/api/projects/${id}/devices/`), api.get(`/api/projects/${id}/topology/`)])
+      .then(([models, diagram]) => {
+        setDeviceModels(models);
+        setTopology({
+          devices: diagram.devices || [],
+          connections: diagram.connections || [],
+          zones: diagram.zones || [],
+          notes: diagram.notes || [],
+        });
+      })
+      .catch(notifyError);
+  }, [id, notifyError]);
 
-const addSpec = () => {
-if (spec.trim()) {
-  setSpecs([...specs, spec.trim()]);
-  setSpec("");
-}
-};
-
-
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ name, shop_url: shopUrl, specs }),
-  });
-  setName("");
-  setShopUrl("");
-  setSpecs([]);
-
-  fetchDeviceModels();
-  setShowForm(false); // zamknij formularz
-};
-
-const deleteDeviceModel = async (index) => {
-  try {
-    const res = await fetch(
-      `${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/?index=${index}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-        },
-      }
-    );
-    const handled = await handleApiError(res, navigate);
-    if (handled) return;
-
-    const data = await res.json();
-    setDeviceModels(data);
-  } catch (err) {
-    console.error("Błąd usuwania:", err);
-  }
-};
-
-const [devices, setDevices] = useState([]);
-const [connections, setConnections] = useState([]);
-const [zones, setZones] = useState([]);
-const [notes, setNotes] = useState([]);
-
-useEffect(() => {
-    console.log(deviceModels)
-  const fetchDiagram = async () => {
+  const addDeviceModel = async (model) => {
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      if (!res.ok) throw new Error("Nie udało się pobrać danych");
-      const data = await res.json();
-
-      setDevices(data.devices || []);
-      setConnections(data.connections || []);
-      setZones(data.zones || []);
-      setNotes(data.notes || []);
+      setDeviceModels(await api.post(`/api/projects/${id}/devices/`, model));
+      setShowForm(false);
+      notify.success(t("device:addModelSuccess"));
     } catch (err) {
-      setError(err.message);
+      notifyError(err);
     }
   };
 
-  fetchDiagram();
-}, [id, token]);
-
-const saveTopology = async (newTopology) => {
-  try {
-     await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/topology/`, {
-      method: "POST", // lub PATCH, zależy od API
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify(newTopology)
-    });
-  } catch (err) {
-    console.error("Błąd zapisu topologii:", err);
-  }
-};
-    return(
-        <div className="page">
-        <header className="header">
-            <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-            <div className="header_buttons">
-            <button onClick={() => setShowForm(true)}>Dodaj urządzenie</button>
-            <button onClick={makeNavProject()} >Cofnij</button>
-            </div>
-        </header>
-        <InfoBox>
-            Dodawaj rzeczywiste modele urządzeń sieciowych (routery, przełączniki) do biblioteki i przypisuj je do ikon na schemacie.
-            Dzięki temu Twój projekt będzie zawierał dokładne informacje o sprzęcie i jego specyfikacji.
-        </InfoBox>
-        <main className="main-content">
-
-        {showForm && (
-          <div className="modal-overlay">
-            <div className="container-form">
-              <form onSubmit={handleSubmit} className="device-form">
-                <div className="button-row-form">
-                  <button type="button" onClick={addSpec}>Dodaj punkt</button>
-                  <button type="submit">Zapisz</button>
-                  <button type="button" onClick={() => setShowForm(false)}>Zamknij</button>
-                </div>
-
-                <div className="form-row">
-                <label>Nazwa Urządzenia:</label>
-                <input value={name} onChange={(e) => setName(e.target.value)} required />
-                </div>
-
-                <div className="form-row">
-                <label>Link do sklepu:</label>
-                <input value={shopUrl} onChange={(e) => setShopUrl(e.target.value)} required />
-                </div>
-
-
-                <div className="form-row">
-                <label>Specyfikacja:</label>
-                <input
-                  value={spec}
-                  onChange={(e) => setSpec(e.target.value)}
-                  placeholder="np. 24 porty 1GbE"
-                />
-                </div>
-                <ul>
-                  {specs.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ul>
-              </form>
-            </div>
-          </div>
-        )}
-
-            <div>
-            <div className="container-model">
-            <h2>Modele urządzeń</h2>
-              {deviceModels.length === 0 ? (
-                <p>Brak modeli urządzeń.</p>
-              ) : (
-                deviceModels.map((model, index) => (
-                  <div key={index} className="model">
-                    <h3>{model.name}</h3>
-                    <a href={model.shop_url} target="_blank" rel="noopener noreferrer">Link do sklepu</a>
-                    <ul>
-                      {model.specs && model.specs.map((spec, i) => (
-                        <li key={i}>{spec}</li>
-                      ))}
-                    </ul>
-                    <button onClick={() => deleteDeviceModel(index)}>Usuń</button>
-                  </div>
-                ))
-              )}
-
-            </div>
-
-            {devices.length > 0 && (
-            <div className="container-model">
-                <h2>Przypisanie urządzeń</h2>
-                 <table className="table table-dashboard">
-                      <thead>
-                        <tr>
-                          <th className="diagram">Oznaczenie na schemacie</th>
-                          <th className="podpis">Podpis</th>
-                          <th className="models">Model</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {devices.map((device, index) => (
-                          <tr key={index}>
-                            <td>{<img src={device.img} alt="IMAGE" />}</td>
-                            <td>{device.name}</td>
-                            <td>
-                              <select
-                                    value={device.model || ""}
-                                    onChange={(e) => {
-                                      const newDevices = [...devices];
-                                      newDevices[index].model = e.target.value;
-                                      setDevices(newDevices);
-                                      saveTopology({
-                                      devices: newDevices,
-                                      connections,
-                                      zones,
-                                      notes
-                                    });
-                                    }}
-                                  >
-                                    <option value="">-- wybierz model --</option>
-                                    {deviceModels.map((model, i) => (
-                                      <option key={i} value={model.name}>
-                                        {model.name}
-                                      </option>
-                                    ))}
-                              </select>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-            </div>
-            )}
-
-            </div>
-        </main>
-
-        <footer className="footer">
-            <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-            <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
-        </footer>
-        </div>
-        )
+  const deleteDeviceModel = async (index) => {
+    if (!(await confirmDelete(t("device:confirmDelete")))) return;
+    try {
+      setDeviceModels(await api.delete(`/api/projects/${id}/devices/${index}/`));
+    } catch (err) {
+      notifyError(err);
     }
-export default Device_Models;
+  };
+
+  // Przypisanie modelu do urządzenia na schemacie logicznym (zapis całej topologii)
+  const assignModel = async (index, model) => {
+    const updated = {
+      ...topology,
+      devices: topology.devices.map((device, i) => (i === index ? { ...device, model } : device)),
+    };
+    setTopology(updated);
+    try {
+      await api.put(`/api/projects/${id}/topology/`, updated);
+    } catch (err) {
+      notifyError(err);
+    }
+  };
+
+  
+  return (
+    <PageLayout backTo={`/project/${id}`} info={["device:info_p1", "device:info_p2"]} >
+      <main className="main-content">
+        {showForm && <DeviceModelForm onSave={addDeviceModel} onClose={() => setShowForm(false)} />}
+
+        <div className="devices-container">
+          <section className="card">
+            <div className="card-header">
+              <h2>{t("device:modelsTitle")}</h2>
+              <button className="btn-primary" onClick={() => setShowForm(true)}>+ {t("device:addDeviceBtn")}</button>
+            </div>
+
+            {deviceModels.length === 0 ? (
+              <p className="empty-state">{t("device:noModels")}</p>
+            ) : (
+              <div className="models-grid">
+                {deviceModels.map((model, index) => (
+                  <div key={index} className="model-card">
+                    <h3>{model.name}</h3>
+                    <a href={model.shop_url} target="_blank" rel="noopener noreferrer" className="shop-link">
+                      {t("device:shopLink")} ↗
+                    </a>
+                    {model.specs?.length > 0 && (
+                      <div className="model-specs">
+                        <h4 className="section-label">{t("device:specs")}</h4>
+                        <ul className="spec-chips">
+                          {model.specs.map((item, i) => (
+                            <li key={i}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    <button onClick={() => deleteDeviceModel(index)} className="btn-danger btn-sm delete-model-btn">
+                      {t("device:deleteBtn")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {topology.devices.length > 0 && (
+            <section className="card">
+              <h2>{t("device:assignmentTitle")}</h2>
+              <div className="table-wrap">
+                <table className="table assignment-table">
+                  <thead>
+                    <tr>
+                      <th>{t("device:diagramCol")}</th>
+                      <th>{t("device:labelCol")}</th>
+                      <th>{t("device:modelCol")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topology.devices.map((device, index) => (
+                      <tr key={device.id ?? index}>
+                        <td>
+                          {device.img && (
+                            <span className="icon-tile device-thumb">
+                              <img src={device.img} alt={device.name || ""} />
+                            </span>
+                          )}
+                        </td>
+                        <td>{device.name || "-"}</td>
+                        <td>
+                          <select
+                            value={device.model || ""}
+                            onChange={(e) => assignModel(index, e.target.value)}
+                          >
+                            <option value="">{t("device:selectModel")}</option>
+                            {deviceModels.map((model, i) => (
+                              <option key={i} value={model.name}>{model.name}</option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+        </div>
+      </main>
+    </PageLayout>
+  );
+};
+
+export default DeviceModels;

@@ -1,0 +1,18 @@
+{
+  "title": "Kosztorys",
+  "col1": "Urządzenie/Przedmiot",
+  "col2": "Ilość",
+  "col3": "Cena jednostkowa",
+  "sum": "Suma",
+  "sum1": "Całość",
+  "addRow": "Dodaj wiersz",
+  "removeRow": "Usuń ostatni",
+  "handleSave": "Zapisz",
+  "downloadCSV": "Pobierz plik CSV",
+  "load_models": "Wczytaj urządzenia z projektu",
+  "saveSuccess": "Kosztorys zapisany pomyślnie.",
+  "noModels": "Brak urządzeń do wczytania",
+  "unknownDevice": "Nieznane urządzenie",
+  "info_p1": "Tutaj możesz stworzyć kosztorys dla swojego projektu.",
+  "info_p2": "Dodaj przedmioty, określ ilości i ceny, aby obliczyć całkowity koszt."
+}

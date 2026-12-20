@@ -1,145 +1,107 @@
-.modal-overlay {
-  position: fixed; /* nakładka nad całą stroną */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5); /* przyciemnienie tła */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000; /* nad całą stroną */
-}
+/* Modele urządzeń */
 
-.container-form {
-  background: #a9aaab;
+.devices-container {
+  display: flex;
   flex-direction: column;
-  display:flex;
-  padding: 20px;
-  border-radius: 10px;
-  min-width: 700px;
-  max-width: 800px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-
-}
-.button-row-form{
-    justify-content: center;
-    display: flex;
-    margin:0 auto;
+  gap: 24px;
+  width: 100%;
 }
 
-/* Przycisk */
-.container-form button{
-  margin:10px;
-  justify-content: center;
-  min-width:100px;
-  min-height:40px;
-  font-size:16px;
-  border: 3px solid black;
-  border-radius: 10px;
-  background-color:#2d2d2d;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-.container-form button:hover{
-  background-color: #444;
-  color: #00d1ff;
-}
-.container-form button:active {
-  background-color:#a9aaab;
-  background-color: #555;
-}
-
-.form-row {
+/* ---------- Formularz w modalu ---------- */
+.device-form {
   display: flex;
-  align-items: center;
-  margin: 8px 0;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.form-row label {
-  width: 150px;
-  text-align: right;
-  font-weight: bold;
-  margin-right:10px;
+.spec-input-group {
+  display: flex;
+  gap: 8px;
 }
 
-.form-row input {
+.spec-input-group input {
   flex: 1;
-  padding: 6px 8px;
-  font-size: 16px;
+  min-width: 0;
 }
 
-
-.container-model {
-  padding: 40px;
-  border: 2px solid black;
-  border-radius: 40px;
-  gap: 20px;
-  margin:10px;
-  min-width: 900px;
-  background-color: #a9aaab;
+.specs-list .section-label {
+  margin-bottom: 8px;
 }
 
-.model{
-    padding-left:30px;
-    padding-right:30px;
-    border: 2px solid black;
-    border-radius: 20px;
-    background-color: white;
-    margin:30px;
+/* ---------- Karty modeli ---------- */
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
 }
 
-/* Przycisk */
-.container-model button{
-  margin:10px;
-  justify-content: center;
-  min-width:100px;
-  min-height:40px;
-  font-size:16px;
-  border: 3px solid black;
+.model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--transition);
+}
+
+.model-card:hover {
+  border-color: var(--border-strong);
+}
+
+.model-card h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop-link {
+  align-self: flex-start;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.model-specs {
+  flex: 1;
+}
+
+.model-specs .section-label {
+  margin-bottom: 8px;
+}
+
+.spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spec-chips li {
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.delete-model-btn {
+  align-self: flex-end;
+}
+
+/* ---------- Przypisanie modeli do urządzeń ---------- */
+.assignment-table th:first-child {
+  width: 80px;
+}
+
+.assignment-table th:nth-child(2) {
+  width: 30%;
+}
+
+.device-thumb {
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
-  background-color:#2d2d2d;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-.container-model button:hover{
-  background-color: #444;
-  color: #00d1ff;
-}
-.container-model button:active {
-  background-color:#a9aaab;
-  background-color: #555;
-}
-
-.container-model img {
-  width:48px;
-  height:48px;
-  margin-top:5px;
-}
-
-.container-model select {
-  width:100%;
-  height:100%;
-  text-align:center;
-  font-size:16px;
-  border: 1px solid black;
-  background-color:#2d2d2d;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-.container-model h2 {
-  text-align:center;
-}
-
-.diagram {
-  width:20%;
-}
-.podpis {
-  width:20%;
-}
-.models {
-  width:60%;
 }

@@ -1,0 +1,49 @@
+/* Całkowity postęp projektu (w nagłówku menu projektu) */
+
+.project-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 200px;
+  text-align: center;
+}
+
+.ring {
+  width: 136px;
+  height: 136px;
+}
+
+.ring-track,
+.ring-value {
+  fill: none;
+  stroke-width: 10;
+}
+
+.ring-track {
+  stroke: var(--surface-3);
+}
+
+.ring-value {
+  stroke: url(#ring-gradient);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 500ms ease;
+}
+
+.project-progress.complete .ring-value {
+  stroke: var(--success);
+}
+
+.ring-text {
+  fill: var(--text);
+  font-size: 26px;
+  font-weight: 750;
+}
+
+.progress-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+}

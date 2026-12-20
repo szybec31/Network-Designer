@@ -1,0 +1,7 @@
+{
+  "title": "Select Building and Floor for WiFi Design",
+  "noBuildings": "No buildings added yet.",
+  "noFloors": "No floors in this building.",
+  "info_p1": "Here you can select a building and floor for WiFi access point design.",
+  "info_p2": "Click on a floor to start designing WiFi coverage."
+}

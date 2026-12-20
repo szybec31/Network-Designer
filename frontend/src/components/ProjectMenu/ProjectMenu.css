@@ -1,70 +1,292 @@
-.ProjectInfo{
-    display: block;
-    justify-content: center;
-    align-items: center;
-    margin-top:20px;
-    color: white;
-    height: auto;              /* Zmienione z 5vh na auto, by tekst mógł się zmieścić */
-    font-size: 30px;
-    text-align: center;        /* Centrowanie tekstu w obrębie elementu */
-    white-space: normal;       /* Zezwól na łamanie wierszy */
-    overflow-wrap: break-word; /* Zawijaj długie słowa */
+/* Menu projektu: nagłówek z narzędziami i postępem + karty etapów w dwóch kolumnach */
+
+.project-menu {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
 }
 
-.container-menu {
-  flex: 1;
+/* ---------- Nagłówek projektu ---------- */
+.project-hero {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  padding: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-  font-size:16px;
+  align-items: center;
+  gap: 40px;
 }
 
-.sub-container {
-  margin:10px;
-  padding:20px;
-  width:200px;
-  box-sizing: border-box;
-  background-color:#a9aaab;
-  align-items: center;
-  text-align: center;
-  border: 4px solid black;
-  border-radius: 20px;
-  min-height:260px;
+.project-hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-hero-text h1 {
+  margin-bottom: 6px;
+  font-size: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.project-hero-text > p {
+  max-width: 70ch;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.project-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.tool-tile {
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 12px 8px 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+  background: var(--surface-2);
+  border-color: var(--border);
+  border-radius: var(--radius);
+}
+
+.tool-tile:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+.tool-tile.danger:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: rgba(248, 113, 113, 0.5);
+  background: var(--danger-soft);
+}
+
+.tool-tile .icon-tile {
+  width: 38px;
+  height: 38px;
+}
+
+.tool-tile .icon-tile img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Ikony w menu bez jasnej podkładki; delikatna poświata, żeby czarne kontury nie znikały na ciemnym tle */
+.module-icon,
+.tool-tile .icon-tile {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.module-icon img,
+.tool-tile .icon-tile img {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35));
+}
+
+/* ---------- Etapy ---------- */
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.stage-column {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  font-size:16px;
+  gap: 24px;
+  min-width: 0;
 }
 
-/* Przyciski */
-.menuButton{
-  display: block;
-  justify-content: center;
-  width: 150px;
-  min-height:40px;
-  font-size:16px;
+.stage-card {
+  padding: 22px;
+}
+
+.stage-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stage-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.stage-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  border: 3px solid black;
-  background-color:#2d2d2d;
-  color: #ffffff;
-  cursor: pointer;
-  margin-top: auto;
-
+  font-weight: 750;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(34, 211, 238, 0.3);
 }
 
-.menuButton:hover{
-  background-color: #444;
-  color: #00d1ff;
+.stage-card.complete .stage-number {
+  color: #04261b;
+  background: var(--success);
+  border-color: var(--success);
 }
-.menuButton:active {
-  background-color:#a9aaab;
-  background-color: #555;
+
+.stage-count {
+  font-size: 0.85rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
-.sub-container img {
-    width:100px;
-    height:100px;
+
+.stage-bar {
+  height: 5px;
+  margin: 14px 0 16px;
+  overflow: hidden;
+  background: var(--surface-3);
+  border-radius: var(--radius-pill);
+}
+
+.stage-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--secondary));
+  border-radius: inherit;
+  transition: width 400ms ease;
+}
+
+.stage-card.complete .stage-bar-fill {
+  background: var(--success);
+}
+
+/* ---------- Wiersze modułów ---------- */
+.module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.module-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Kółko "wykonane" */
+.module-check {
+  flex-shrink: 0;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: transparent;
+  background: transparent;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.module-check:hover:not(:disabled) {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.module-row.done .module-check {
+  color: #04261b;
+  background: var(--success);
+  border-color: var(--success);
+}
+
+/* Cały wiersz otwiera moduł */
+.module-open {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 88px;
+  padding: 10px 16px 10px 10px;
+  text-align: left;
+  white-space: normal;
+  background: var(--surface-2);
+  border-color: var(--border);
+  border-radius: var(--radius);
+}
+
+.module-open:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+
+.module-row.done .module-open {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.module-row.done .module-open:hover:not(:disabled) {
+  border-color: var(--success);
+}
+
+.module-icon {
+  width: 60px;
+  height: 60px;
+}
+
+.module-icon img {
+  width: 100%;
+  height: 100%;
+}
+
+.module-name {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.module-arrow {
+  font-size: 1.1rem;
+  color: var(--text-faint);
+  transition: transform var(--transition), color var(--transition);
+}
+
+.module-open:hover .module-arrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.badge {
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--warning);
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 960px) {
+  .project-hero {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  /* Jedna kolumna: kolumny "znikają", etapy układają się wg order (1, 2, 3, 4) */
+  .stage-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stage-column {
+    display: contents;
+  }
 }

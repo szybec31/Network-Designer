@@ -1,10 +1,12 @@
 {
-  "btn":"Utwórz",
-  "title":"Utwórz nowy projekt",
-  "label1":"Tytuł projektu",
-  "label2":"Opis projektu",
-  "infobox":"Utwórz nowy projekt sieciowy od podstaw. Rozpocznij z pustym schematem, aby zaprojektować infrastrukturę sieciową dostosowaną do swoich wymagań.",
-  "change":"Zmień",
-  "title_mod":"Zmień dane projektu",
-  "infobox_mod": ""
+  "btn": "Utwórz",
+  "title": "Utwórz nowy projekt",
+  "label1": "Tytuł projektu",
+  "label2": "Opis projektu",
+  "info_p1": "Utwórz nowy projekt sieciowy od podstaw. Rozpocznij z pustym schematem, aby zaprojektować infrastrukturę sieciową dostosowaną do swoich wymagań.",
+  "change": "Zmień",
+  "title_mod": "Zmień dane projektu",
+  "mod_info_p1": "Zmień podstawowe informacje o projekcie, takie jak tytuł lub opis. Ta sekcja pozwala szybko zaktualizować dane projektu bez modyfikowania jego zawartości.",
+  "mark": "znaków",
+  "changed": "Zmieniono dane projektu."
 }

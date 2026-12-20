@@ -1,0 +1,13 @@
+{
+  "assistant": "Asystent AI",
+  "placeholder": "Zadaj pytanie dotyczące swojej sieci...",
+  "send": "Wyślij",
+  "sending": "Wysyłanie...",
+  "checkbox": "Dołącz topologię projektu",
+  "connectionError": "❌ Błąd połączenia z AI",
+  "topologyAttached": "Topologia sieci została dołączona do pytania.",
+  "welcomeMessage": "Cześć! Jestem twoim asystentem sieciowym. W czym mogę pomóc?",
+  "info_p1": "Asystent AI może pomóc w pytaniach dotyczących projektowania sieci.",
+  "info_p2": "Możesz pytać o adresację IP, konfigurację VLAN, dobór urządzeń i więcej.",
+  "info_p3": "Włącz opcję 'Dołącz topologię projektu', aby uzyskać odpowiedzi oparte na bieżącym projekcie."
+}

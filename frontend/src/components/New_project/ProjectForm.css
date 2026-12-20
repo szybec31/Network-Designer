@@ -1,0 +1,11 @@
+/* Formularz projektu (nowy projekt i modyfikacja) */
+
+.project-form-card {
+  width: min(640px, 100%);
+}
+
+.project-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
