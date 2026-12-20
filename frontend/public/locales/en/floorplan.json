@@ -1,0 +1,18 @@
+{
+  "title": "Buildings and Floors",
+  "buildingPlaceholder": "New building name",
+  "addBuildingBtn": "Add Building",
+  "addFloorBtn": "Add floor",
+  "deleteBuildingBtn": "Delete Building",
+  "buildingNameRequired": "Building name is required!",
+  "floorTitleRequired": "Floor name is required!",
+  "floorImageRequired": "Floor plan image is required!",
+  "floorPlaceholder": "Floor name",
+  "confirmDeleteBuilding": "Delete building and all floors?",
+  "confirmDeleteFloor": "Delete this floor?",
+  "noBuildings": "No buildings added yet. Add your first building above.",
+  "prevFloor": "Previous",
+  "nextFloor": "Next",
+  "info_p1": "Here you can manage buildings and floor plans for your project.",
+  "info_p2": "Add buildings, then upload floor plans for each floor."
+}

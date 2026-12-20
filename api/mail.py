@@ -1,84 +1,65 @@
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from dotenv import load_dotenv
+"""Wysyłka e-maili (Gmail SMTP z hasłem aplikacji)."""
+import logging
 import os
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+
+from dotenv import load_dotenv
 
 load_dotenv()
-sender_em = os.getenv("sender")
-app_key = os.getenv("app_key")
+logger = logging.getLogger(__name__)
 
-def ConfirmCodeMail(reciver,code):
-    print(reciver,code)
-    sender_email = sender_em
-    app_password = app_key  # Wygenerowane hasło aplikacji
-    receiver_email = str(reciver) # email do kogo chcemy wysłać
+SENDER_EMAIL = os.getenv("sender")
+APP_PASSWORD = os.getenv("app_key")  # hasło aplikacji Gmail
 
-    html_content = """
-    <html>
-      <body style="font-family: Arial, sans-serif; color: #333;">
-        <h2 style="color: #007BFF;">Twój kod weryfikacyjny</h2>
-        <p><b>Twój kod:</b> <span style="font-size: 20px; color: red;">{}</span></p>
-        <p>Użyj go, aby potwierdzić swoją tożsamość.</p>
-        <hr>
-        <p style="font-size: 12px; color: gray;">Jeśli to nie Ty prosiłeś o kod, zignoruj tę wiadomość.</p>
-      </body>
-    </html>
-    """.format(code)
+_HTML_TEMPLATE = """
+<html>
+  <body style="font-family: Arial, sans-serif; color: #333;">
+    <h2 style="color: #007BFF;">{title}</h2>
+    {body}
+    <hr>
+    <p style="font-size: 12px; color: gray;">Jeśli to nie Ty, zignoruj tę wiadomość.</p>
+  </body>
+</html>
+"""
 
-    text_content = "To jest twój kod weryfikacyjny: {}. ".format(code)
 
+def send_email(receiver, subject, title, text_body, html_body):
+    """Wysyła wiadomość w wersji tekstowej i HTML. Zgłasza wyjątek przy błędzie SMTP."""
     msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = SENDER_EMAIL
+    msg["To"] = str(receiver)
+    msg.attach(MIMEText(text_body, "plain"))
+    msg.attach(MIMEText(_HTML_TEMPLATE.format(title=title, body=html_body), "html"))
 
-    # Dodanie wersji tekstowej i HTML
-    msg.attach(MIMEText(text_content, "plain"))  # Zwykły tekst
-    msg.attach(MIMEText(html_content, "html"))  # HTML
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(SENDER_EMAIL, APP_PASSWORD)
+        server.sendmail(SENDER_EMAIL, str(receiver), msg.as_string())
 
-    msg["Subject"] = "Network Designer Kod"
-    msg["From"] = sender_email
-    msg["To"] = receiver_email
+    logger.info("Wysłano e-mail '%s' do %s", subject, receiver)
 
-    server = smtplib.SMTP("smtp.gmail.com", 587)
-    server.starttls()
-    server.login(sender_email, app_password)  # Używamy hasła aplikacji
-    server.sendmail(sender_email, receiver_email, msg.as_string())
-    server.quit()
 
-    print("E-mail wyslany!")
+def send_verification_code(receiver, code):
+    send_email(
+        receiver,
+        subject="Network Designer – kod weryfikacyjny",
+        title="Twój kod weryfikacyjny",
+        text_body=f"Twój kod weryfikacyjny: {code}",
+        html_body=(
+            f'<p><b>Twój kod:</b> <span style="font-size: 20px; color: red;">{code}</span></p>'
+            "<p>Użyj go, aby potwierdzić swoją tożsamość.</p>"
+        ),
+    )
 
-def activate_account(reciver,link):
-    sender_email = sender_em
-    app_password = app_key  # Wygenerowane hasło aplikacji
-    receiver_email = str(reciver) # email do kogo chcemy wysłać
 
-    html_content = """
-    <html>
-      <body style="font-family: Arial, sans-serif; color: #333;">
-        <h2 style="color: #007BFF;">Twój link do aktywacji konta</h2>
-        <p><b>Twój link: </b><a href={}>Link</a></p>
-        <p>Kliknij by aktywować konto</p>
-        <hr>
-        <p style="font-size: 12px; color: gray;">Jeśli to nie Ty prosiłeś o kod, zignoruj tę wiadomość.</p>
-      </body>
-    </html>
-    """.format(link)
-
-    text_content = "To jest twój link: {}. ".format(link)
-
-    msg = MIMEMultipart("alternative")
-
-    # Dodanie wersji tekstowej i HTML
-    msg.attach(MIMEText(text_content, "plain"))  # Zwykły tekst
-    msg.attach(MIMEText(html_content, "html"))  # HTML
-
-    msg["Subject"] = "Network Designer Aktywacja konta"
-    msg["From"] = sender_email
-    msg["To"] = receiver_email
-
-    server = smtplib.SMTP("smtp.gmail.com", 587)
-    server.starttls()
-    server.login(sender_email, app_password)  # Używamy hasła aplikacji
-    server.sendmail(sender_email, receiver_email, msg.as_string())
-    server.quit()
-
-    print("E-mail wyslany!")
+def send_activation_link(receiver, link):
+    send_email(
+        receiver,
+        subject="Network Designer – aktywacja konta",
+        title="Aktywacja konta",
+        text_body=f"Link aktywacyjny: {link}",
+        html_body=f'<p>Kliknij, aby aktywować konto: <a href="{link}">aktywuj konto</a></p>',
+    )

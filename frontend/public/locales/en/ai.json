@@ -1,0 +1,13 @@
+{
+  "assistant": "AI Assistant",
+  "placeholder": "Ask a question about your network...",
+  "send": "Send",
+  "sending": "Sending...",
+  "checkbox": "Include project topology",
+  "connectionError": "❌ Connection to AI failed",
+  "topologyAttached": "Network topology has been attached to the question.",
+  "welcomeMessage": "Hello! I'm your network assistant. How can I help you today?",
+  "info_p1": "AI Assistant can help you with network design questions.",
+  "info_p2": "You can ask about IP addressing, VLAN configuration, device selection, and more.",
+  "info_p3": "Enable 'Include project topology' to get answers based on your current project."
+}

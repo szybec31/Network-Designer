@@ -1,7 +1,29 @@
+# Środowiska wirtualne Pythona
 .venv/
 myvenv/
-__pycache__
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Sekrety (dotyczy też frontend/.env)
 .env
-.idea/
+
+# Pliki użytkowników i logi
+media/
 logs/
-UserPlans/
+*.log
+
+# Modele NLP
+api/ml_models/
+*.pkl
+
+# IDE i system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

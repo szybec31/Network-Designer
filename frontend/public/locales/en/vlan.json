@@ -1,0 +1,13 @@
+{
+  "addRow": "Add row",
+  "removeRow": "Delete last row",
+  "handleSave": "Save",
+  "downloadCSV": "Download CSV file",
+  "title": "Workgroups",
+  "name": "Workgroup name",
+  "quantity": "Hosts quantity",
+  "vlanId": "VLAN ID",
+  "saveSuccess": "VLAN saved successfully",
+  "info_p1": "Here you can define workgroups and assign VLANs to them.",
+  "info_p2": "Each workgroup can have a specified number of hosts."
+}

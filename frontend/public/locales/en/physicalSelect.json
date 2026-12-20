@@ -1,0 +1,7 @@
+{
+  "title": "Select Building and Floor",
+  "noBuildings": "No buildings added yet.",
+  "noFloors": "No floors in this building.",
+  "info_p1": "Here you can select a building and floor for physical diagram.",
+  "info_p2": "Click on a floor to open its physical diagram."
+}

@@ -1,0 +1,13 @@
+{
+  "addRow": "Dodaj wiersz",
+  "removeRow": "Usuń ostatni",
+  "handleSave": "Zapisz",
+  "downloadCSV": "Pobierz plik CSV",
+  "title": "Grupy Robocze",
+  "name": "Nazwa grupy roboczej",
+  "quantity": "Ilość hostów",
+  "vlanId": "ID VLAN",
+  "saveSuccess": "VLAN zapisany pomyślnie",
+  "info_p1": "Tutaj możesz zdefiniować grupy robocze i przypisać im VLANy.",
+  "info_p2": "Każda grupa robocza może mieć określoną liczbę hostów."
+}

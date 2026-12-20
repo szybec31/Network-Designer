@@ -52,7 +52,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "api.middleware.EndpointLoggingMiddleware",  # Twój custom middleware
+    "api.middleware.EndpointLoggingMiddleware",
     "api.middleware.LastSeenMiddleware",
 ]
 
@@ -102,6 +102,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    # jednolity format błędów {"detail", "code"} – patrz api/exceptions.py
+    "EXCEPTION_HANDLER": "api.exceptions.api_exception_handler",
 }
 
 SIMPLE_JWT = {
@@ -117,6 +119,16 @@ GOOGLE_OAUTH2 = {
 }
 
 SECURE_CROSS_ORIGIN_OPENER_POLICY = None
+
+# --- Język i logi ---
+LANGUAGE_CODE = "pl"  # komunikaty Django/DRF (np. walidacji) po polsku
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"api": {"handlers": ["console"], "level": "INFO"}},
+}
 
 # --- Static ---
 STATIC_URL = "static/"

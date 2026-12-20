@@ -3,21 +3,29 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import Backend from "i18next-http-backend";
 
+export const LANGUAGES = ["pl", "en"];
+
+// Przestrzenie nazw = pliki public/locales/<język>/<ns>.json
+const NAMESPACES = [
+  "common", "errors", "login", "code", "registration", "dashboard", "profile",
+  "new_project", "menu", "info", "security", "diagram", "ai", "vlan", "ipv4",
+  "cost", "device", "floorplan", "physicalSelect", "wifiSelect",
+];
+
 i18n
   .use(Backend)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     fallbackLng: "pl",
+    supportedLngs: LANGUAGES,
+    load: "languageOnly", // np. "pl-PL" -> "pl"
     debug: false,
-    ns: ["common", "login", "dashboard", "code", "designer",
-        "registration","new_project","profile","menu"
-
-    ],
+    ns: NAMESPACES,
     defaultNS: "common",
     backend: {
-      loadPath: "/locales/{{lng}}/{{ns}}.json"
-    }
+      loadPath: "/locales/{{lng}}/{{ns}}.json",
+    },
   });
 
 export default i18n;

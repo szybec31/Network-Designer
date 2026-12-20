@@ -1,21 +1,23 @@
-// InfoBox.jsx
-import React from 'react';
+import React from "react";
+import "./InfoBox.css";
 
-const InfoBox = ({ children }) => {
+const InfoBox = ({ isOpen, onClose, title, children }) => {
   return (
-    <div style={{
-      backgroundColor: '#e3f2fd',
-      borderLeft: '4px solid #2196f3',
-      padding: '1rem',
-      marginBottom: '1.5rem',
-      borderRadius: '4px',
-      textAlign:'center',
-      margin: '0 auto',
-      width: '95%',
-      maxWidth: '1000px'
-    }}>
-      <p style={{ margin: 0, fontSize: '16px' }}>{children}</p>
-    </div>
+    <>
+      {isOpen && <div className="info-overlay" onClick={onClose} />}
+
+      <aside className={`info-panel ${isOpen ? "open" : ""}`}>
+        <div className="info-header">
+          <h3>{title}</h3>
+          <button className="btn-ghost btn-icon" onClick={onClose} aria-label="Close">✕</button>
+        </div>
+
+        <div className="info-content">
+          {children}
+        </div>
+      </aside>
+    </>
   );
 };
+
 export default InfoBox;

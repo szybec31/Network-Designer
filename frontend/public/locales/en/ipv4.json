@@ -1,0 +1,20 @@
+{
+  "networkAddress": "Network Address",
+  "includeVlans": "Include networks from VLANs",
+  "usableAddresses": "Usable addresses / Number of subnets",
+  "performAddressing": "Perform addressing",
+  "ipv4Table": "IPv4 Addressing Table",
+  "downloadCsv": "Download addressing CSV",
+  "number": "Number",
+  "hosts": "Hosts",
+  "firstHost": "First host",
+  "lastHost": "Last host",
+  "broadcast": "Broadcast",
+  "mask": "Mask",
+  "prefix": "Prefix",
+  "vlan": "VLAN",
+  "addressingSuccess": "Addressing completed successfully",
+  "info_p1": "Split a network address into subnets with VLSM: enter the address with its mask and the number of subnets of each size.",
+  "info_p2": "You can include the VLANs defined earlier. The result is saved automatically and can be downloaded as CSV.",
+  "subnetsRequired": "Choose at least one subnet or include the VLANs."
+}

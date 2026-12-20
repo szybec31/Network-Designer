@@ -1,230 +1,140 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
-import '../style.css';
-import InfoBox from '../InfoBox';
-import './Cost.css';
-import { handleApiError } from '../handleApiError'
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageLayout from "../Layout/PageLayout";
+import { api, downloadFile } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import { blockNegativeNumberKeys } from "../../utils/inputs";
+import "./Cost.css";
+import { notify } from "../../ui/notify";
+
+const emptyRow = (item = "") => ({ item, quantity: "", price: "", total: 0 });
+
+const rowTotal = ({ quantity, price }) => {
+  const q = parseFloat(quantity);
+  const p = parseFloat(price);
+  return Number.isNaN(q) || Number.isNaN(p) ? 0 : parseFloat((q * p).toFixed(2));
+};
 
 const CostTable = () => {
-  const [rows, setRows] = useState([
-    { item: '', quantity: '', price: '', total: 0 }
-  ]);
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const { id } = useParams();
-  const [error, setError] = useState(null);
-  const makeNav = (path) => () => navigate(path);
-  const makeNavProject = () => () => navigate(`/project/${id}/`);
+  const notifyError = useApiNotify();
+  const [rows, setRows] = useState([emptyRow()]);
+  const [deviceModels, setDeviceModels] = useState([]);
+
+  useEffect(() => {
+    Promise.all([api.get(`/api/projects/${id}/cost-estimate/`), api.get(`/api/projects/${id}/devices/`)])
+      .then(([estimate, models]) => {
+        if (estimate.length > 0) setRows(estimate);
+        setDeviceModels(models);
+      })
+      .catch(notifyError);
+  }, [id, notifyError]);
+
   const handleChange = (index, field, value) => {
-    const newRows = [...rows];
-    newRows[index][field] = value;
-
-    const quantity = parseFloat(newRows[index].quantity);
-    const price = parseFloat(newRows[index].price);
-    newRows[index].total = !isNaN(quantity) && !isNaN(price) ? parseFloat((quantity * price).toFixed(2)) : 0;
-
-    setRows(newRows);
+    setRows((prev) =>
+      prev.map((row, i) => {
+        if (i !== index) return row;
+        const updated = { ...row, [field]: value };
+        return { ...updated, total: rowTotal(updated) };
+      })
+    );
   };
 
-  const addRow = () => {
-    setRows([...rows, { item: '', quantity: '', price: '', total: 0 }]);
-  };
+  const addRow = () => setRows((prev) => [...prev, emptyRow()]);
+  const removeRow = () => setRows((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
 
-  const removeRow = () => {
-    if (rows.length > 1) {
-      setRows(rows.slice(0, -1));
+  const addAllModelsToCost = () => {
+    if (deviceModels.length === 0) {
+      notify.warning(t("cost:noModels"));
+      return;
     }
+    setRows((prev) => [...prev, ...deviceModels.map((model) => emptyRow(model.name || t("cost:unknownDevice")))]);
   };
 
   const handleSave = async () => {
-    const token = localStorage.getItem('access');
-    if (!token) {
-      setError('Brak autoryzacji.');
-      return;
-    }
-
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({cost_estimate: rows })
-      });
-      const handled = await handleApiError(res, navigate);
-      if (handled) return;
-      if (!res.ok) {
-        throw new Error('Błąd zapisu.');
-      }
-
-      alert('Kosztorys zapisany pomyślnie.');
+      setRows(await api.put(`/api/projects/${id}/cost-estimate/`, rows));
+      notify.success(t("cost:saveSuccess"));
     } catch (err) {
-      setError(err.message);
+      notifyError(err);
     }
   };
 
-  const totalSum = rows.reduce((sum, row) => sum + row.total, 0).toFixed(2);
+  const downloadCSV = () =>
+    downloadFile(`/api/projects/${id}/cost-estimate/export/`, `kosztorys_projekt_${id}.csv`).catch(notifyError);
 
-useEffect(() => {
-    const token = localStorage.getItem("access");
-    if (!token) return;
-
-    const fetchEstimate = async () => {
-      try {
-        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/costs/`,
-          {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
-        );
-        const handled = await handleApiError(res, navigate);
-        if (handled) return;
-        if (!res.ok) throw new Error("Nie udało się pobrać danych");
-        const data = await res.json();
-
-        if (data.cost_estimate && Array.isArray(data.cost_estimate)) {
-          setRows(data.cost_estimate);
-        }
-      } catch (err) {
-        setError(err.message);
-      }
-    };
-
-    fetchEstimate();
-  }, [id]);
-
-  const downloadCSV = async () => {
-  const token = localStorage.getItem("access");
-
-  try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_cost_estimate/`, {
-      headers: {
-        "Authorization": `Bearer ${token}`,
-      },
-    });
-    const handled = await handleApiError(res, navigate);
-    if (handled) return;
-
-    if (!res.ok) {
-      throw new Error("Nie udało się pobrać pliku CSV");
-    }
-
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `kosztorys_projekt_${id}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    alert("Błąd podczas pobierania pliku CSV");
-  }
-};
-const [deviceModels,setDeviceModels] = useState([]);
-useEffect(() => {
-  const token = localStorage.getItem("access");
-  if (!token) return;
-
-  const fetchModels = async () => {
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/devices/`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!res.ok) throw new Error("Błąd pobierania modeli urządzeń");
-      const data = await res.json();
-      setDeviceModels(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  fetchModels();
-}, [id]);
-
-const addAllModelsToCost = () => {
-  const newRows = deviceModels.map(model => ({
-    item: model.name,   // tylko nazwa
-    quantity: "",       // puste
-    price: "",          // puste
-    total: 0            // 0
-  }));
-
-  setRows(prev => [...prev, ...newRows]);
-};
+  const totalSum = rows.reduce((sum, row) => sum + (parseFloat(row.total) || 0), 0).toFixed(2);
 
   return (
-    <div className="page">
-    <header className="header">
-        <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-        <button onClick={makeNavProject()} >Cofnij</button>
-    </header>
-    <InfoBox>
-        Twórz szczegółowe kosztorysy dla swoich projektów sieciowych.
-        Dodawaj ceny urządzeń, obliczaj całkowity koszt inwestycji oraz eksportuj zestawienia do plików CSV, aby łatwo zarządzać budżetem.
-    </InfoBox>
-    <main className="main-content">
-    <div className="container-cost">
-      <h2>Kosztorys projektu</h2>
-      <table className='table' border="1" cellPadding="10">
-        <thead>
-          <tr>
-            <th className="device">Urządzenie / Usługa</th>
-            <th className="quantity">Ilość [szt.] / Długość [m]</th>
-            <th className="cost">Cena jednostkowa / za metr [zł]</th>
-            <th className="total">Suma [zł]</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={index}>
-              <td><input value={row.item} onChange={(e) => handleChange(index, 'item', e.target.value)} /></td>
-              <td><input type="number" min="0"
-                value={row.quantity}
-                onKeyDown={(e) => {
-                  if (e.key === '-' || e.key === 'e') {
-                    e.preventDefault();}
-                }}
-                onChange={(e) => handleChange(index, 'quantity', e.target.value)} /></td>
-              <td><input type="number" min="0"
-                value={row.price}
-                onKeyDown={(e) => {
-                  if (e.key === '-' || e.key === 'e') {
-                    e.preventDefault();}
-                }}
-               onChange={(e) => handleChange(index, 'price', e.target.value)} /></td>
-              <td>{row.total}</td>
-            </tr>
-          ))}
-          <tr>
-            <td colSpan="3"><strong>SUMA:</strong></td>
-            <td><strong>{totalSum}</strong></td>
-          </tr>
-        </tbody>
-      </table>
+    <PageLayout backTo={`/project/${id}`} info={["cost:info_p1", "cost:info_p2"]}>
+      <main className="main-content">
+        <div className="card module-card cost-card">
+          <h2>{t("cost:title")}</h2>
 
-      <div className="button-row-cost">
-        <button onClick={addRow}>➕ Dodaj wiersz</button>
-        <button onClick={removeRow}>➖ Usuń ostatni</button>
-        <button onClick={addAllModelsToCost}>Wczytaj Modele Urządzeń</button>
-        <button onClick={handleSave}>Zapisz</button>
-        <button onClick={downloadCSV}>Pobierz kosztorys CSV</button>
-      </div>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th className="device">{t("cost:col1")}</th>
+                  <th className="quantity num">{t("cost:col2")}</th>
+                  <th className="cost num">{t("cost:col3")}</th>
+                  <th className="total num">{t("cost:sum1")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, index) => (
+                  <tr key={index}>
+                    <td>
+                      <input value={row.item} onChange={(e) => handleChange(index, "item", e.target.value)} />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="0"
+                        className="num"
+                        value={row.quantity}
+                        onKeyDown={blockNegativeNumberKeys}
+                        onChange={(e) => handleChange(index, "quantity", e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        className="num"
+                        value={row.price}
+                        onKeyDown={blockNegativeNumberKeys}
+                        onChange={(e) => handleChange(index, "price", e.target.value)}
+                      />
+                    </td>
+                    <td className="num">{(parseFloat(row.total) || 0).toFixed(2)}</td>
+                  </tr>
+                ))}
+                <tr className="summary">
+                  <td colSpan="3">{t("cost:sum")}</td>
+                  <td className="num">{totalSum}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-    </div>
-    </main>
-    <footer className="footer">
-        <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-        <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
-    </footer>
-    </div>
+          <div className="toolbar">
+            <div className="actions">
+              <button onClick={addRow}>+ {t("cost:addRow")}</button>
+              <button className="btn-ghost" onClick={removeRow}>− {t("cost:removeRow")}</button>
+              <button className="btn-ghost" onClick={addAllModelsToCost}>{t("cost:load_models")}</button>
+            </div>
+            <div className="actions">
+              <button onClick={downloadCSV}>⤓ {t("cost:downloadCSV")}</button>
+              <button className="btn-primary" onClick={handleSave}>{t("cost:handleSave")}</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </PageLayout>
   );
 };
 

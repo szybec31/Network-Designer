@@ -1,0 +1,62 @@
+{
+  "title": "How to design a computer network with Network Designer?",
+  "intro": "Below are the steps suggested by the developer to help you design computer networks effectively with Network Designer.",
+  "netacad_link": "Cisco Netacad website",
+  "steps": [
+    {
+      "title": "1. Design the workgroups",
+      "paragraphs": [
+        "This page lets you define logical VLAN groups that limit broadcast traffic and improve network performance. VLANs also increase security, because different VLANs cannot communicate with each other at the data link layer. The finished table shows the VLAN number, the workgroup name and the expected number of hosts. The VLANs can then be used when splitting the address space. Remember to save the table – otherwise your changes will be lost. The table can be downloaded as a CSV file."
+      ],
+      "figures": [{ "src": "/assets/VLAN.png", "caption": "Example VLAN groups" }]
+    },
+    {
+      "title": "2. Design the network diagram",
+      "paragraphs": [
+        "This page lets you create an advanced computer network diagram. It is divided into three main sections. The first one lets you add devices to the diagram – network devices such as switches and routers, and end devices such as laptops and cameras. The main section is the diagram view, where the added devices appear and can be dragged around.",
+        "The last section lets you add zones and connect devices. To do this, turn on drawing mode or connection mode. In zone drawing mode, hold the mouse button and drag in any direction. In connection mode, choose the connection type and click one device and then the other. This section also lets you clear the diagram or delete a single element – turn on delete mode and click the element. When you are done, remember to turn off drawing or connection mode. Devices and zones have default names that you can change by double-clicking them.",
+        "Note! Every change on the diagram must be saved, otherwise it will be lost. The finished diagram can be downloaded as a PNG file together with the legend."
+      ],
+      "figures": [
+        { "src": "/assets/Stan.png", "caption": "Turning drawing mode on/off" },
+        { "src": "/assets/Example_Diagram.png", "caption": "Example network diagram" }
+      ]
+    },
+    {
+      "title": "3. Design the IPv4 addressing",
+      "paragraphs": [
+        "For devices to communicate, the address space of the designed network has to be split into subnets. The split is based on the network address and mask entered by the user and the number of subnets of each size. It is performed automatically with the VLSM method. VLANs defined earlier can be included in the split. The result is a table with the details of every subnet, which can be downloaded as a CSV file."
+      ],
+      "figures": [{ "src": "/assets/Adresacja.png", "caption": "Example subnetting" }]
+    },
+    {
+      "title": "4. Add real device models",
+      "paragraphs": [
+        "This page stores the selected real device models together with a link to an online shop and their key parameters. The models can then be assigned to the corresponding devices on the network diagram."
+      ],
+      "figures": [{ "src": "/assets/PrzypisanieUrz.png", "caption": "Example of assigning a model to a device on the diagram" }]
+    },
+    {
+      "title": "5. Get help from AI",
+      "paragraphs": [
+        "This page is meant both for users with and without experience in network design. If you have a problem or a question about networks, the AI assistant can suggest possible solutions. You can ask networking questions and have your diagrams analysed for errors and possible improvements. Remember that AI can make mistakes – verify every piece of information it gives you."
+      ],
+      "figures": []
+    },
+    {
+      "title": "6. Learn about threats in computer networks",
+      "paragraphs": [
+        "This page is purely informative. It describes threats and possible security measures in computer networks. The content comes from Cisco materials."
+      ],
+      "figures": [],
+      "link": "https://www.netacad.com"
+    },
+    {
+      "title": "7. Create the cost estimate",
+      "paragraphs": [
+        "This page lets you create a cost estimate – a summary of the costs of devices, materials and software licences. Device models defined earlier can be loaded into the estimate with the “Load device models” button. Row totals and the total project cost are calculated automatically. Remember to save the table, otherwise your changes will be lost. The table can be downloaded as a CSV file."
+      ],
+      "figures": [{ "src": "/assets/Kosztorys.png", "caption": "Example project cost estimate" }]
+    }
+  ]
+}

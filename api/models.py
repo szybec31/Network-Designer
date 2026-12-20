@@ -73,6 +73,7 @@ class Projects(models.Model):
     description = models.CharField(max_length=200, db_column='description')
     date_created = models.DateTimeField(db_column='date_created', default=now)
     last_visited = models.DateTimeField(db_column='last_visited', default=now)
+    approved_steps = models.JSONField(default=list, blank=True)
 
     cost_estimate = models.JSONField(null=True, blank=True)
     vlan = models.JSONField(null=True, blank=True)
@@ -129,6 +130,8 @@ class FloorPlans(models.Model):
     title = models.CharField(max_length=150,db_column="title")
     image = models.ImageField(upload_to=numbered_upload_path,validators=[validate_image_type,validate_image_size],db_column="image")
     building = models.ForeignKey(Building,on_delete=models.CASCADE,db_column="building_id", related_name="floorplans",)
+    physical = models.JSONField(null=True, blank=True)
+    wifi = models.JSONField(null=True, blank=True, db_column="wifi")
     class Meta:
         db_table = "floorplans"
 
@@ -152,3 +155,25 @@ class Friendship(models.Model):
 
     class Meta:
         unique_together = ("from_user", "to_user")
+
+class ProjectShare(models.Model):
+    project = models.ForeignKey(Projects,on_delete=models.CASCADE,related_name="shared_with")
+    user = models.ForeignKey(User,on_delete=models.CASCADE,related_name="shared_projects")
+    shared_by = models.ForeignKey(User,on_delete=models.CASCADE,related_name="projects_shared_by_me")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("project", "user")
+
+class Opinions(models.Model):
+    SENTIMENT_CHOICES = [
+        ('positive', 'Pozytywny'),
+        ('negative', 'Negatywny'),
+        ('neutral', 'Neutralny'),
+    ]
+    opinion_id = models.BigAutoField(primary_key=True,db_column="opinion_id")
+    user = models.ForeignKey(UserModel, on_delete=models.CASCADE, db_column="user_id")
+    opinion = models.TextField(max_length=500,db_column="opinion")
+    lang = models.CharField(max_length=2,db_column="lang")
+    user_label = models.CharField(max_length=10,choices=SENTIMENT_CHOICES,db_column="user_label")
+    prediction = models.CharField(max_length=10,db_column="prediction")

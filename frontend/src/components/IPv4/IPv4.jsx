@@ -1,267 +1,159 @@
-import React, {useEffect, useState} from 'react';
-import { useNavigate, useParams  } from 'react-router-dom';
-import InfoBox from '../InfoBox';
-import '../style.css';
-import './IPv4.css';
-import { handleApiError } from '../handleApiError'
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageLayout from "../Layout/PageLayout";
+import { api, downloadFile } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import "./IPv4.css";
+import { notify } from "../../ui/notify";
 
-const Adresacja = () => {
-    const token = localStorage.getItem('access');
-    const [rows, setRows] = useState ([
-    {id:'', work_group:'',hosts:''}
-    ])
-    const hosty = [2, 6, 14, 30, 62, 126, 254, 510, 1022];
-    const [data, setdata] = useState({
-        wektor:[],
-        adres:'',
-        });
+// Dostępne rozmiary podsieci (liczba hostów użytkowych: 2^n - 2)
+const SUBNET_SIZES = [2, 6, 14, 30, 62, 126, 254, 510, 1022];
 
+const Addressing = () => {
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const notifyError = useApiNotify();
+  const [network, setNetwork] = useState("");
+  const [counts, setCounts] = useState(SUBNET_SIZES.map(() => 0));
+  const [includeVlans, setIncludeVlans] = useState(false);
+  const [vlans, setVlans] = useState([]);
+  const [table, setTable] = useState([]);
 
-    const [liczby, setLiczby] = useState(Array(hosty.length).fill(0));
-    const [wynikiAdresacji, setWynikiAdresacji] = useState([]);
-    const [vlanData, setVlanData] = useState([]);
-    const [dodajVLANY, setDodajVLANY] = useState(false);
+  useEffect(() => {
+    Promise.all([api.get(`/api/projects/${id}/vlans/`), api.get(`/api/projects/${id}/ipv4/`)])
+      .then(([vlanData, ipv4Data]) => {
+        setVlans(vlanData);
+        setTable(ipv4Data);
+      })
+      .catch(notifyError);
+  }, [id, notifyError]);
 
+  const handleCountChange = (index, value) => {
+    setCounts((prev) => prev.map((count, i) => (i === index ? Math.max(0, parseInt(value, 10) || 0) : count)));
+  };
 
-
-    const navigate = useNavigate();
-    const { id } = useParams();
-    const [error, setError] = useState(null);
-    const makeNav = (path) => () => navigate(path);
-    const makeNavProject = () => () => navigate(`/project/${id}/`);
-
-    const handleChange = (index, value) => {
-    const nowe = [...liczby];
-    nowe[index] = Math.max(0, parseInt(value) || 0); // nie pozwól na liczby ujemne
-    setLiczby(nowe);
-    };
-
-    useEffect(() => {
-      const fetchVlans = async () => {
-        try {
-          const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`, {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
-          if (!res.ok) throw new Error('Nie udało się pobrać VLAN-ów');
-          const data = await res.json();
-          console.log("VLAN data from API:", data);
-          setVlanData(Array.isArray(data.vlan) ? data.vlan : []);
-        } catch (err) {
-          console.error('Błąd pobierania VLAN-ów:', err);
-        }
-      };
-
-  if (token) fetchVlans();
-}, [id, token]);
-
-    const handleSubmit = async (e) => {
-      e.preventDefault(); // ważne, by nie przeładować strony
-
-      if (!data.adres.trim()) {
-        alert("Adres sieci jest wymagany!");
-        return;
-      }
-      const wynik = [];
-      hosty.forEach((adres, i) => {
-        for (let j = 0; j < liczby[i]; j++) {
-          wynik.push({ hosts: adres, vlan: false });
-        }
+  const buildSubnets = () => {
+    const subnets = SUBNET_SIZES.flatMap((hosts, i) => Array(counts[i]).fill({ hosts, vlan: "" }));
+    if (includeVlans) {
+      vlans.forEach((vlan) => {
+        const hosts = parseInt(vlan.hosts, 10);
+        if (!Number.isNaN(hosts)) subnets.push({ hosts, vlan: vlan.work_group || "" });
       });
-      if (dodajVLANY && Array.isArray(vlanData)) {
-        vlanData.forEach(vlan => {
-          const hostCount = parseInt(vlan.hosts);
-          if (!isNaN(hostCount)) {
-            wynik.push({ hosts: hostCount, vlan: true, work_group: vlan.work_group });
-          }
-        });
-      }
-    const nowyObiekt = {
-      adres: data.adres,
-      wektor: wynik,
-    };
-    setdata(nowyObiekt);
-       console.log(nowyObiekt)
-       try {
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/ipv4/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify(nowyObiekt)
-    });
-    if (!response.ok) {
-      throw new Error(`Błąd: ${response.status}`);
+    }
+    return subnets;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const subnets = buildSubnets();
+    if (subnets.length === 0) {
+      notify.warning(t("ipv4:subnetsRequired"));
+      return;
     }
 
-    const responseData = await response.json();
-    setWynikiAdresacji(responseData);
-    console.log('Dane przesłane:', responseData);
-
-  } catch (err) {
-    console.error('Błąd zapisu:', err);
-    setError('Nie udało się wysłać danych.');
-    alert("Błąd przy podziale adresacji")
-  }
-};
-  const downloadCSV = async () => {
-  try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_ipv4/`, {
-      method: 'GET',
-      headers: {
-        "Authorization": `Bearer ${token}`,
-      },
-    });
-    const handled = await handleApiError(res, navigate);
-    if (handled) return;
-    if (!res.ok) {
-      throw new Error("Nie udało się pobrać pliku CSV");
-    }
-
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `adresacja_projekt_${id}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    alert("Błąd podczas pobierania pliku CSV");
-  }
-};
-useEffect(() => {
-  if (!token) return;
-
-  const fetchIP = async () => {
     try {
-      const res = await fetch(
-        `${process.env.REACT_APP_API_URL}/api/projects/${id}/ipv4/`,
-        {
-          method: 'GET',
-          headers: {
-              Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      const handled = await handleApiError(res, navigate);
-      if (handled) return;
-      if (!res.ok) throw new Error('Nie udało się pobrać danych');
-      const data = await res.json();
-
-      // Zakładam, że API zwraca { ipv4: [...] }
-      if (data.ipv4 && Array.isArray(data.ipv4)) {
-        setRows(data.ipv4);
-        setWynikiAdresacji(data.ipv4);
-      }
+      setTable(await api.post(`/api/projects/${id}/ipv4/`, { network: network.trim(), subnets }));
+      notify.success(t("ipv4:addressingSuccess"));
     } catch (err) {
-      setError(err.message);
+      notifyError(err);
     }
   };
 
-  fetchIP();
-}, [id, token]);
+  const downloadCSV = () =>
+    downloadFile(`/api/projects/${id}/ipv4/export/`, `adresacja_projekt_${id}.csv`).catch(notifyError);
 
-    return(
-        <div className="page">
-        <header className="header">
-            <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-            <button onClick={makeNavProject()} >Cofnij</button>
-        </header>
-        <InfoBox>
-          Wykorzystaj zdefiniowane VLANy do podziału sieci na podsieci.
-        </InfoBox>
-        <main className="main-content">
-            <div className="container-create">
-                <form onSubmit={handleSubmit}>
-                    <h2>Adres Sieci</h2>
-                    <input
-                        type="text"
-                        className='adres-sieci-input'
-                        value={data.adres}
-                        placeholder="150.48.128.0/18"
-                        onChange={(e) => setdata(prev => ({ ...prev, adres: e.target.value }))}
-                        required
-                    />
-                  <div className="checkbox-container">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={dodajVLANY}
-                      onChange={(e) => setDodajVLANY(e.target.checked)}
-                    />
-                    Uwzględnij sieci z VLAN-ów
-                  </label>
-                </div>
-                  <h2>Adresy użyteczne / Ilość podsieci</h2>
-                  {hosty.map((adres, index) => (
-                    <div key={index} className="row-usable-number">
-                      <div className="usable-addresses">{adres}</div>
-                      <input
-                        type="number"
-                        className="number-of-networks"
-                        min="0"
-                        max="10000"
-                        value={liczby[index]}
-                        onChange={(e) => handleChange(index, e.target.value)}
-                      />
-                    </div>
-                  ))}
-                  <button type="submit" className="buttons-vlan">
-                    Dokonaj adresacji
-                  </button>
-                </form>
+  return (
+    <PageLayout backTo={`/project/${id}`} info={["ipv4:info_p1", "ipv4:info_p2"]}>
+      <main className="main-content ipv4-layout">
+        <div className="card ipv4-form-card">
+          <form onSubmit={handleSubmit} className="ipv4-form">
+            <h2>{t("ipv4:networkAddress")}</h2>
+            <input
+              type="text"
+              className="network-input"
+              value={network}
+              placeholder="150.48.128.0/18"
+              onChange={(e) => setNetwork(e.target.value)}
+              required
+            />
+            <div>
+              <label className="check">
+                <input type="checkbox" checked={includeVlans} onChange={(e) => setIncludeVlans(e.target.checked)} />
+                {t("ipv4:includeVlans")}
+              </label>
             </div>
-            <div className="container-show-ip-table">
-            <h2>Tabela Adresacji IPv4</h2>
-            <button className="buttons-vlan" onClick={downloadCSV}>Pobierz adresacje CSV</button>
-            {wynikiAdresacji.length > 0 && (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Numer</th>
-                  <th>Hosty</th>
-                  <th>Adres sieci</th>
-                  <th>Pierwszy host</th>
-                  <th>Ostatni host</th>
-                  <th>Broadcast</th>
-                  <th>Maska</th>
-                  <th>Prefiks</th>
-                  <th>VLAN</th>
-                </tr>
-              </thead>
-              <tbody>
-                {wynikiAdresacji.map((r, index) => (
-                  <tr key={index}>
-                    <td>{r.Numer}</td>
-                    <td>{r.Hosty}</td>
-                    <td>{String(r["Adres sieci"])}</td>
-                    <td>{String(r["Pierwszy host"])}</td>
-                    <td>{String(r["Ostatni host"])}</td>
-                    <td>{String(r.Broadcast)}</td>
-                    <td>{String(r.Maska)}</td>
-                    <td>{r.Prefiks}</td>
-                    <td>{r["VLAN"] || "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
 
+            <h3 className="section-label">{t("ipv4:usableAddresses")}</h3>
+            <div className="subnet-sizes">
+            {SUBNET_SIZES.map((hosts, index) => (
+              <div key={hosts} className="subnet-size">
+                <span className="subnet-hosts">{hosts}</span>
+                <span className="muted">×</span>
+                <input
+                  type="number"
+                  className="number-of-networks"
+                  min="0"
+                  max="10000"
+                  value={counts[index]}
+                  onChange={(e) => handleCountChange(index, e.target.value)}
+                />
+              </div>
+            ))}
             </div>
-        </main>
 
-        <footer className="footer">
-            <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-            <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
-        </footer>
+            <button type="submit" className="btn-primary btn-block">
+              {t("ipv4:performAddressing")}
+            </button>
+          </form>
         </div>
-    );
+
+        <div className="card ipv4-table-card">
+          <div className="card-header">
+            <h2>{t("ipv4:ipv4Table")}</h2>
+            <button onClick={downloadCSV}>⤓ {t("ipv4:downloadCsv")}</button>
+          </div>
+
+          {table.length > 0 ? (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>{t("ipv4:number")}</th>
+                    <th>{t("ipv4:hosts")}</th>
+                    <th>{t("ipv4:networkAddress")}</th>
+                    <th>{t("ipv4:firstHost")}</th>
+                    <th>{t("ipv4:lastHost")}</th>
+                    <th>{t("ipv4:broadcast")}</th>
+                    <th>{t("ipv4:mask")}</th>
+                    <th>{t("ipv4:prefix")}</th>
+                    <th>{t("ipv4:vlan")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.map((row) => (
+                    <tr key={row.number}>
+                      <td>{row.number}</td>
+                      <td>{row.hosts}</td>
+                      <td className="mono">{row.network}</td>
+                      <td className="mono">{row.first_host}</td>
+                      <td className="mono">{row.last_host}</td>
+                      <td className="mono">{row.broadcast}</td>
+                      <td className="mono">{row.mask}</td>
+                      <td className="mono">{row.prefix}</td>
+                      <td>{row.vlan || "-"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="empty-state">—</p>
+          )}
+        </div>
+      </main>
+    </PageLayout>
+  );
 };
-export default Adresacja;
+
+export default Addressing;

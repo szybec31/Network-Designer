@@ -1,30 +1,69 @@
-.container-Ai {
+/* Asystent AI – czat */
+
+.chat-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 980px;
+  height: calc(100vh - var(--header-height) - 140px);
+  min-height: 520px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.chat-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-contrast);
+  background: linear-gradient(135deg, var(--accent), var(--secondary));
+}
+
+/* ---------- Wiadomości ---------- */
+.chat-box {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 1100px;
-  max-width: 1300px;
-  margin: auto;
-  text-align: justify;
-}
-
-/* Chat area */
-.chat-box {
-  background: #1e1e1e;
-  padding: 15px;
-  border-radius: 10px;
-  height: 550px;
+  gap: 14px;
+  padding: 24px;
   overflow-y: auto;
-  margin-bottom: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
-/* Wiadomości */
+.welcome-message {
+  margin: auto;
+  max-width: 520px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.welcome-message p {
+  margin: 0;
+}
+
 .msg {
   display: flex;
   width: 100%;
+  animation: pop-in 160ms ease;
 }
 
 .msg.user {
@@ -35,97 +74,168 @@
   justify-content: flex-start;
 }
 
-/* Bąbelki */
 .bubble {
-  max-width: 70%;
-  padding: 10px 15px;
-  border-radius: 15px;
-  font-size: 14px;
-  line-height: 1.5;
-  word-wrap: break-word;
+  max-width: min(76%, 680px);
+  padding: 11px 16px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
 }
 
-/* user (prawa strona, czarne bąbelki) */
 .msg.user .bubble {
-  background: #000;
-  color: white;
-  border-bottom-right-radius: 5px;
+  color: var(--accent-contrast);
+  background: linear-gradient(180deg, #3ddcf2, var(--accent-strong));
+  border-bottom-right-radius: 4px;
 }
 
-/* assistant (lewa strona, jasnoszare) */
 .msg.assistant .bubble {
-  background: #e0e0e0;
-  color: #000;
-  border-bottom-left-radius: 5px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
 }
 
-/* input */
+/* Treść markdown od AI */
+.bubble > :first-child {
+  margin-top: 0;
+}
+
+.bubble > :last-child {
+  margin-bottom: 0;
+}
+
+.bubble p {
+  margin: 0.35em 0;
+}
+
+.bubble h1,
+.bubble h2,
+.bubble h3 {
+  margin: 0.8em 0 0.4em;
+  font-size: 1.02rem;
+}
+
+.bubble ul,
+.bubble ol {
+  margin: 0.4em 0;
+  padding-left: 1.4em;
+}
+
+.bubble li {
+  margin-bottom: 0.25em;
+}
+
+.bubble li::marker {
+  color: var(--accent);
+}
+
+.msg.user .bubble li::marker {
+  color: inherit;
+}
+
+.bubble strong {
+  color: inherit;
+  font-weight: 700;
+}
+
+.bubble code {
+  padding: 1px 6px;
+  font-size: 0.85em;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 5px;
+}
+
+.bubble pre {
+  padding: 12px;
+  overflow-x: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.bubble pre code {
+  padding: 0;
+  background: none;
+}
+
+.bubble table {
+  border-collapse: collapse;
+  margin: 0.5em 0;
+  font-size: 0.88em;
+}
+
+.bubble th,
+.bubble td {
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+}
+
+/* Wskaźnik pisania */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 2px;
+}
+
+.typing-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: typing 1.4s infinite ease-in-out both;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* ---------- Pole wiadomości ---------- */
+.chat-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 24px 18px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
 .input-row {
   display: flex;
   gap: 10px;
-  color: white;
 }
 
 .input-row input {
   flex: 1;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  min-height: 46px;
 }
 
 .input-row button {
-  padding: 10px 15px;
-  border: none;
-  border-radius: 8px;
-  background: #000;
-  color: white;
-  cursor: pointer;
-  transition: 0.2s;
+  min-width: 110px;
 }
 
-.input-row button:hover {
-  background: #333;
+.chat-composer .check {
+  font-size: 0.85rem;
 }
 
-/* Tytuł sekcji */
-.container-Ai h2 {
-  color: white;
-}
-
-/* Formatowanie treści markdown (od AI) */
-.bubble h1, .bubble h2, .bubble h3 {
-  font-size: 1.1rem;
-  margin-top: 0.8em;
-  margin-bottom: 0.4em;
-  font-weight: 600;
-}
-
-/* listy wypunktowane i numerowane */
-.bubble ul,
-.bubble ol {
-  margin-left: 1.5em;
-  margin-top: 0.4em;
-  margin-bottom: 0.4em;
-  padding-left: 1em;
-}
-
-/* każdy element listy */
-.bubble li {
-  margin-bottom: 0.3em;
-  color: inherit;
-}
-
-/* numer / punktor listy */
-.bubble li::marker {
-  color: inherit;
-  font-weight: 600;
-}
-
-/* pogrubienia i akapity */
-.bubble strong {
-  color: #000; /* czarny zamiast niebieskiego */
-}
-
-.bubble p {
-  margin: 0.3em 0;
+.chat-card > .error-text {
+  margin: 0 24px 16px;
 }

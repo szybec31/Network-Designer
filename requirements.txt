@@ -1,10 +1,18 @@
-Django==5.0.6
-djangorestframework==3.15.1
-djangorestframework-simplejwt==5.3.1
-django-cors-headers==4.4.0
+# Backend (Django + REST API)
+Django==5.2.3
+djangorestframework==3.16.0
+djangorestframework-simplejwt==5.5.0
+django-cors-headers==4.7.0
 mysqlclient==2.2.7
-python-dotenv==1.0.1
-requests==2.32.3
-google-auth==2.29.0
-python-decouple==3.8
-pillow==11.1.0
+pillow==12.0.0
+
+# Konfiguracja, integracje zewnętrzne
+python-dotenv==1.1.0
+requests==2.32.4
+google-auth==2.40.3
+
+# Moduł NLP (analiza opinii). Wersja scikit-learn musi pasować do tej,
+# którą zapisano modele .pkl w api/ml_models/.
+scikit-learn==1.8.0
+joblib==1.5.3
+langdetect==1.0.9

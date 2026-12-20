@@ -92,6 +92,7 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
     ```
 6. Stwórz plik .env dla Backendu:
     ```
+    DJANGO_SECRET_KEY=               # tajny klucz Django (bez niego używany jest niebezpieczny klucz domyślny)
     app_key=                         # klucz aplikacji do wysyłania poczty
     sender=                          # adres email z którego ma być wysyłany mail
     DEEPSEEK_API_KEY=                # klucz API z https://openrouter.ai

@@ -1,115 +1,83 @@
-.main-content{
-    display: flex;
-    justify-content: center; /* Centruje elementy w poziomie */
-    align-items: flex-start;
-    gap: 20px; /* Odstęp między kontenerami */
-    padding: 20px;
+/* Adresacja IPv4: formularz (lewa kolumna) + tabela wyników */
+
+.ipv4-form-card {
+  flex: 0 0 300px;
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
 }
 
-.container-create {
-    padding:30px;
-    width:300px;
-    align-self: flex-start;
-    background-color: #a9aaab;
-    margin:20px;
-    min-height:500px;
-    border: 1px solid black;
-    border-radius: 40px;
-}
-.adres-sieci-input{
-    width:200px;
-    display: block;
-    margin:0 auto;
-    text-align: center;
-    font-size:16px;
-
-}
-.checkbox-container {
-    margin: 10px 0;
-    font-size: 16px;
-    text-align: center;
-}
-.checkbox-container input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-}
-.container-create h2 {
-    text-align:center;
+.ipv4-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.row-usable-number {
-    display:flex;
-    align-items: center;
-    justify-content: center;
+.ipv4-form h2 {
+  margin-bottom: 0;
 }
 
-.number-of-networks {
-    width:60px;
-    height:40px;
-    margin:10px;
-    text-align: center;
-    font-size:16px;
-}
-
-
-.usable-addresses {
-    padding:10px;
-    width:100px;
-    margin:10px;
-    height:40px;
-    background-color: white;
-    text-align: center;
-    border: 1px solid black;
-}
-
-/* -------------------------------------- */
-.container-show-ip-table {
-    padding: 30px;
-    display: inline-block;
-    background-color: #a9aaab;
-    margin: 20px;
-    min-height: 200px;
-    min-width:900px;
-    border: 1px solid black;
-    border-radius: 40px;
-}
-.container-show-ip-table h2 {
+.network-input {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
   text-align: center;
 }
 
-
-
-/* -------------------------------------- */
-/* Przycisk */
-.buttons-vlan {
-  display: block;
-  margin:0 auto;
-  margin-top:20px;
-  justify-content: center;
-  min-width:200px;
-  min-height:40px;
-  font-size:16px;
-  border: 3px solid black;
-  border-radius: 10px;
-  background-color:#2d2d2d;
-  color: #ffffff;
-  cursor: pointer;
+.ipv4-form .section-label {
+  margin: 8px 0 0;
 }
 
-.buttons-vlan:hover{
-  background-color: #444;
-  color: #00d1ff;
-}
-.buttons-vlan:active {
-  background-color:#a9aaab;
-  background-color: #555;
+.subnet-sizes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
-/* Inputy */
-.adres-sieci-input {
-  min-width:250px;
-  min-height:30px;
-  border: 2px solid black;
-  border-radius: 10px;
-  font-size:16px;
+.subnet-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.subnet-hosts {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.subnet-size input {
+  width: 58px;
+  min-height: 32px;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.ipv4-layout {
+  max-width: 1480px;
+}
+
+.ipv4-table-card {
+  flex: 1 1 560px;
+  min-width: 0;
+}
+
+.ipv4-table-card .table th,
+.ipv4-table-card .table td {
+  padding: 10px;
+  white-space: nowrap;
+}
+
+.ipv4-table-card .table .mono {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 960px) {
+  .ipv4-form-card {
+    flex: 1 1 100%;
+    position: static;
+  }
 }

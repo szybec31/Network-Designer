@@ -1,0 +1,7 @@
+{
+  "title": "Wybierz budynek i piętro",
+  "noBuildings": "Nie dodano jeszcze żadnych budynków.",
+  "noFloors": "Brak pięter w tym budynku.",
+  "info_p1": "Tutaj możesz wybrać budynek i piętro dla diagramu fizycznego.",
+  "info_p2": "Kliknij na piętro, aby otworzyć jego diagram fizyczny."
+}

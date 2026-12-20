@@ -1,100 +1,58 @@
-import React, {useEffect, useState, useRef} from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
-import InfoBox from '../InfoBox';
-import '../style.css';
-import './Security.css';
+import { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageLayout from "../Layout/PageLayout";
+import { api } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import "./Security.css";
 
+// Lista typowych zagrożeń sieciowych ze spisem treści.
 const Security = () => {
-    const navigate = useNavigate();
-    const { id } = useParams();
-    const [error, setError] = useState(null);
-    const makeNav = (path) => () => navigate(path);
-    const makeNavProject = () => () => navigate(`/project/${id}/`);
-    const token = localStorage.getItem("access");
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const notifyError = useApiNotify();
+  const [threats, setThreats] = useState([]);
+  const refs = useRef({});
 
-    const [threats, setThreats] = useState([]);
-    const refs = useRef({});
+  useEffect(() => {
+    api.get("/api/threats/").then(setThreats).catch(notifyError);
+  }, [notifyError]);
 
-    useEffect(() => {
-    const fetchData = async () => {
-        try {
-            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/security/`, {
-              headers: { Authorization: `Bearer ${token}` }
-            });
-                const data = await res.json();
-                setThreats(Array.isArray(data) ? data : []);
-        } catch (err) {
-        console.error("Błąd pobierania:", err);
-        }
-    };
+  const scrollToThreat = (threatId) => {
+    refs.current[threatId]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-    fetchData();
-    }, [token]);
-
-    // Funkcja przewijania do wybranego elementu
-    const scrollToThreat = (id) => {
-    const element = refs.current[id];
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    };
-
-    return(
-        <div className="page">
-        <header className="header">
-            <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-            <button onClick={makeNavProject()} >Cofnij</button>
-        </header>
-        <InfoBox>
-            Zapoznaj się z informacjami o typowych zagrożeniach bezpieczeństwa w sieciach komputerowych.
-            Dowiedz się, jak zabezpieczyć swoją infrastrukturę przed atakami i jak wdrażać dobre praktyki bezpieczeństwa.
-        </InfoBox>
-        <main className="main-content">
-
-                <div className="container-model-sec threats">
-                    <div className="title">
-                    <h2>Analiza Bezpieczeństwa</h2>
-                    </div>
-                    {threats.map((threat) => (
-                      <div
-                        key={threat.id}
-                        ref={(el) => (refs.current[threat.id] = el)}
-                        style={{ marginBottom: "30px"}}
-                      >
-                      <div className="threat-description">
-                        <h2>{threat.name}</h2>
-                        <strong>Opis zagrożenia:</strong> <p>{threat.description}</p>
-                        <strong>Mechanizm zabezpieczenia:</strong> <p>{threat.mitigation}</p>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-
-                <div className="container-model-sec contents">
-                    <div className="title">
-                    <h2>Spis Treści:</h2>
-                    </div>
-                    <ul>
-                      {threats.map((threat) => (
-                        <li
-                          key={threat.id}
-                          style={{ cursor: "pointer", padding: "5px" }}
-                          onClick={() => scrollToThreat(threat.id)}
-                        >
-                          {threat.name}
-                        </li>
-                      ))}
-                    </ul>
-
-                </div>
-        </main>
-
-        <footer className="footer">
-            <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-            <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
-        </footer>
+  return (
+    <PageLayout backTo={`/project/${id}`} info={["security:info_p1"]}>
+      <main className="main-content security-layout">
+        <div className="threats">
+          <h1>{t("security:title")}</h1>
+          {threats.map((threat) => (
+            <article key={threat.id} ref={(el) => (refs.current[threat.id] = el)} className="card threat-card">
+              <h2>{threat.name}</h2>
+              <h4 className="section-label">{t("security:description")}</h4>
+              <p>{threat.description}</p>
+              <h4 className="section-label mitigation">{t("security:mitigation")}</h4>
+              <p>{threat.mitigation}</p>
+            </article>
+          ))}
         </div>
-        )
-    }
+
+        <nav className="card contents">
+          <h4 className="section-label">{t("security:contents")}</h4>
+          <ul>
+            {threats.map((threat) => (
+              <li key={threat.id}>
+                <button type="button" onClick={() => scrollToThreat(threat.id)}>
+                  {threat.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </main>
+    </PageLayout>
+  );
+};
+
 export default Security;

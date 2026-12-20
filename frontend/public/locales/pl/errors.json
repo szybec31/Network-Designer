@@ -1,0 +1,48 @@
+{
+  "unknown": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
+  "network_error": "Brak połączenia z serwerem.",
+  "session_expired": "Sesja wygasła. Zaloguj się ponownie.",
+  "google_login_failed": "Logowanie przez Google nie powiodło się.",
+
+  "invalid_credentials": "Nieprawidłowy login lub hasło.",
+  "account_inactive": "Konto jest nieaktywne. Sprawdź e-mail aktywacyjny.",
+  "invalid_code": "Nieprawidłowy kod lub kod wygasł.",
+  "activation_mail_failed": "Nie udało się wysłać e-maila aktywacyjnego. Spróbuj ponownie później.",
+  "google_token_missing": "Brak tokenu Google.",
+  "google_token_invalid": "Nieprawidłowy token Google.",
+  "google_email_missing": "Nie udało się pobrać adresu e-mail z konta Google.",
+  "google_not_configured": "Logowanie przez Google nie jest skonfigurowane.",
+  "google_account_conflict": "Na ten adres e-mail istnieje konto z hasłem. Zaloguj się ręcznie i połącz konto z Google w profilu.",
+  "google_email_mismatch": "E-mail konta Google nie zgadza się z e-mailem Twojego konta.",
+  "google_email_locked": "Adresu e-mail konta połączonego z Google nie można zmienić.",
+  "google_password_locked": "Konta Google nie mają hasła do zmiany.",
+
+  "project_not_found": "Projekt nie istnieje.",
+  "project_forbidden": "Brak dostępu do tego projektu.",
+  "building_not_found": "Budynek nie istnieje.",
+  "floor_not_found": "Plan piętra nie istnieje.",
+  "device_not_found": "Model urządzenia nie istnieje.",
+  "device_name_missing": "Podaj nazwę modelu urządzenia.",
+  "step_missing": "Nie podano etapu.",
+  "invalid_format": "Niepoprawny format danych.",
+  "network_missing": "Podaj adres sieci, np. 192.168.0.0/24.",
+  "subnets_missing": "Podaj co najmniej jedną podsieć.",
+
+  "message_missing": "Wiadomość nie może być pusta.",
+  "ai_not_configured": "Asystent AI nie jest skonfigurowany.",
+  "ai_error": "Błąd komunikacji z asystentem AI. Spróbuj ponownie.",
+
+  "username_missing": "Podaj login użytkownika.",
+  "user_not_found": "Użytkownik nie istnieje.",
+  "friend_self": "Nie możesz zaprosić samego siebie.",
+  "friend_request_exists": "Zaproszenie zostało już wysłane.",
+  "friend_request_not_found": "Zaproszenie nie istnieje.",
+  "invalid_action": "Nieprawidłowa akcja.",
+  "sentiment_unavailable": "Ocena wydźwięku jest chwilowo niedostępna.",
+
+  "not_authenticated": "Musisz być zalogowany.",
+  "permission_denied": "Brak uprawnień.",
+  "not_found": "Nie znaleziono zasobu.",
+  "method_not_allowed": "Niedozwolona operacja.",
+  "parse_error": "Niepoprawne dane żądania."
+}

@@ -1,0 +1,14 @@
+.placeholder-box {
+  max-width: 480px;
+  margin: auto;
+  text-align: center;
+}
+
+.placeholder-icon {
+  margin-bottom: 16px;
+  font-size: 64px;
+}
+
+.placeholder-box p {
+  margin-bottom: 24px;
+}

@@ -1,8 +1,5 @@
 {
-  "title":"Enter the verification code",
-  "alert":"Code is correct",
-  "alert_incorrect":"Code is incorrect or expired.",
-  "alert_net_error":"Network Error:",
-  "code":"Code:",
-  "check":"Check"
+  "title": "Enter the verification code",
+  "code": "Code",
+  "check": "Check"
 }

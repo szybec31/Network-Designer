@@ -1,7 +1,14 @@
 {
-  "infobox": "This menu provides quick and convenient access to all key functions related to the current project. In one place, you can access the network diagram, configure VLANs, manage IP addresses, or edit cost estimates, significantly speeding up project work.",
+  "info_p1": "This menu provides quick and convenient access to all key functions related to the current project. In one place, you can access the network diagram, configure VLANs, manage IP addresses, or edit cost estimates, significantly speeding up project work.",
+  "info_p2": "Click a step's icon to mark it as done – the project progress is shown in the charts above.",
+  "other_tools": "Support tools and management",
+  "info_gather": "Gathering information",
+  "logical_part": "Logical design",
+  "physical_part": "Physical design",
+  "summary": "Summary",
+  "Project_progress": "Project progress",
   "btn": "Enter",
-  "del_btn": "Delete",
+  "mind": "Mind map",
   "diag_lab": "Logical Diagram",
   "vlan_lab": "VLAN",
   "ip_lab": "IPv4 addressing",
@@ -15,5 +22,11 @@
   "wifi_lab": "Wifi Planer",
   "cable_lab": "Physical Diagram",
   "rack_lab": "Rack cabinet",
-  "friend_lab": "Teammates"
+  "friend_lab": "Teammates",
+  "areyousure": "Are you sure to delete the project?",
+  "deleted": "Project has been deleted",
+  "info_lab": "Guide",
+  "toggle_step": "Click to mark the module as done",
+  "soon": "Soon",
+  "steps_done": "{{done}} of {{total}} modules done"
 }

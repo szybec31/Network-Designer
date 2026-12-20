@@ -1,188 +1,104 @@
-import React, {useEffect, useState} from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
-import InfoBox from '../InfoBox';
-import '../style.css';
-import './VLAN.css';
-import { handleApiError } from '../handleApiError'
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageLayout from "../Layout/PageLayout";
+import { api, downloadFile } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import { blockNegativeNumberKeys } from "../../utils/inputs";
+import "./VLAN.css";
+import { notify } from "../../ui/notify";
+
+const emptyRow = () => ({ id: "", work_group: "", hosts: "" });
 
 const VLAN = () => {
-    const [rows, setRows] = useState ([
-        {id:'', work_group:'',hosts:''}
-        ])
-    const navigate = useNavigate();
-    const { id } = useParams();
-    const [error, setError] = useState(null);
-    const makeNav = (path) => () => navigate(path);
-    const makeNavProject = () => () => navigate(`/project/${id}/`);
-    const handleChange = (index,field,value) => {
-        const newRows = [...rows]
-        newRows[index][field] = value;
-        const id = parseFloat(newRows[index].id);
-        const work_group = parseFloat(newRows[index].work_group);
-        const hosts = parseFloat(newRows[index].hosts);
-        setRows(newRows);
-    };
-    const addRow = () => {
-        setRows([...rows, {id:'', work_group:'',hosts:''}]);
-    };
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const notifyError = useApiNotify();
+  const [rows, setRows] = useState([emptyRow()]);
 
-    const removeRow = () => {
-        if (rows.length > 1) {
-            setRows(rows.slice(0, -1));
-        }
-    };
-    const handleSave = async () => {
-        const token = localStorage.getItem('access');
-        if (!token) {
-          setError('Brak autoryzacji.');
-          return;
-        }
+  useEffect(() => {
+    api.get(`/api/projects/${id}/vlans/`)
+      .then((data) => data.length > 0 && setRows(data))
+      .catch(notifyError);
+  }, [id, notifyError]);
 
-        try {
-          const response = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`, {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({vlan: rows })
-          });
+  const handleChange = (index, field, value) => {
+    setRows((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
+  };
 
-          const handled = await handleApiError(response, navigate);
-          if (handled) return;
+  const addRow = () => setRows((prev) => [...prev, emptyRow()]);
+  const removeRow = () => setRows((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
 
-          if (!response.ok) {
-            throw new Error('Błąd zapisu.');
-          }
-
-          alert('Vlan zapisany pomyślnie.');
-        } catch (err) {
-          setError(err.message);
-        }
-    };
-    useEffect(() => {
-        const token = localStorage.getItem("access");
-        if (!token) return;
-
-        const fetchVlans = async () => {
-          try {
-            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/vlan/`,
-              {
-                method: 'GET',
-                headers: {
-                  Authorization: `Bearer ${token}`
-                }
-              }
-            );
-            const handled = await handleApiError(res, navigate);
-            if (handled) return;
-
-            if (!res.ok) throw new Error("Nie udało się pobrać danych");
-            const data = await res.json();
-
-            if (data.vlan && Array.isArray(data.vlan)) {
-              setRows(data.vlan);
-            }
-          } catch (err) {
-            setError(err.message);
-          }
-        };
-
-        fetchVlans();
-      }, [id]);
-
-  const downloadCSV = async () => {
-  const token = localStorage.getItem("access");
-
-  try {
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/projects/${id}/export_vlan/`, {
-      headers: {
-        "Authorization": `Bearer ${token}`,
-      },
-    });
-
-    const handled = await handleApiError(res, navigate);
-    if (handled) return;
-    if (!res.ok) {
-      throw new Error("Nie udało się pobrać pliku CSV");
+  const handleSave = async () => {
+    try {
+      setRows(await api.put(`/api/projects/${id}/vlans/`, rows));
+      notify.success(t("vlan:saveSuccess"));
+    } catch (err) {
+      notifyError(err);
     }
+  };
 
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
+  const downloadCSV = () => downloadFile(`/api/projects/${id}/vlans/export/`, `vlan_projekt_${id}.csv`).catch(notifyError);
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `vlan_projekt_${id}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    alert("Błąd podczas pobierania pliku CSV");
-  }
-};
-    return(
-        <div className="page">
-        <header className="header">
-            <div className="logo" onClick={() => navigate('/dashboard')}>Network Designer</div>
-            <button onClick={makeNavProject()} >Cofnij</button>
-        </header>
-        <InfoBox>
-          Definiuj Virtual LAN (VLAN) w swojej sieci. VLANy pozwalają na logiczne wydzielenie
-          i izolację grup urządzeń (np. dział HR, goście, serwery) w obrębie jednej fizycznej infrastruktury.
-        </InfoBox>
-        <main className="main-content">
+  return (
+    <PageLayout backTo={`/project/${id}`} info={["vlan:info_p1", "vlan:info_p2"]}>
+      <main className="main-content">
+        <div className="card module-card vlan-card">
+          <h2>{t("vlan:title")}</h2>
 
-            <div className="container-vlan">
-              <h2>Grupy Robocze</h2>
-              <table className="table" border="1" cellPadding="10">
-                <thead>
-                  <tr>
-                    <th>VLAN ID</th>
-                    <th>Nazwa Grupy Roboczej</th>
-                    <th>Ilość hostów</th>
-                  </tr>
-                </thead>
-                 <tbody>
-                 {rows.map((row, index) => (
-                    <tr key={index}>
-                      <td><input type="number" min="0"
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t("vlan:vlanId")}</th>
+                  <th>{t("vlan:name")}</th>
+                  <th>{t("vlan:quantity")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, index) => (
+                  <tr key={index}>
+                    <td>
+                      <input
+                        type="number"
+                        min="0"
                         value={row.id}
-                        onKeyDown={(e) => {
-                          if (e.key === '-' || e.key === 'e') {
-                            e.preventDefault();}
-                        }}
-                        onChange={(e) => handleChange(index, 'id', e.target.value)} /></td>
-                      <td><input value={row.work_group} onChange={(e) => handleChange(index, 'work_group', e.target.value)} /></td>
-                      <td><input type="number" min="0"
+                        onKeyDown={blockNegativeNumberKeys}
+                        onChange={(e) => handleChange(index, "id", e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input value={row.work_group} onChange={(e) => handleChange(index, "work_group", e.target.value)} />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="0"
                         value={row.hosts}
-                        onKeyDown={(e) => {
-                          if (e.key === '-' || e.key === 'e') {
-                            e.preventDefault();}
-                        }}
-                       onChange={(e) => handleChange(index, 'hosts', e.target.value)} /></td>
-                    </tr>
-                 ))}
-                 </tbody>
-              </table>
+                        onKeyDown={blockNegativeNumberKeys}
+                        onChange={(e) => handleChange(index, "hosts", e.target.value)}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-               <div className="button-row-vlan">
-                <button onClick={addRow}>➕ Dodaj wiersz</button>
-                <button onClick={removeRow}>➖ Usuń ostatni</button>
-                <button onClick={handleSave}>Zapisz</button>
-                <button onClick={downloadCSV}>Pobierz plik CSV</button>
-              </div>
-
+          <div className="toolbar">
+            <div className="actions">
+              <button onClick={addRow}>+ {t("vlan:addRow")}</button>
+              <button className="btn-ghost" onClick={removeRow}>− {t("vlan:removeRow")}</button>
             </div>
-        </main>
-
-        <footer className="footer">
-            <p>Semestr Zimowy 2025/2026 - Network Designer</p>
-            <p>Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska</p>
-        </footer>
+            <div className="actions">
+              <button onClick={downloadCSV}>⤓ {t("vlan:downloadCSV")}</button>
+              <button className="btn-primary" onClick={handleSave}>{t("vlan:handleSave")}</button>
+            </div>
+          </div>
         </div>
-        )
-    }
+      </main>
+    </PageLayout>
+  );
+};
+
 export default VLAN;

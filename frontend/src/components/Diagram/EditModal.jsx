@@ -1,8 +1,10 @@
 // src/components/EditModal.jsx
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const EditModal = ({ item, onSave, onCancel }) => {
   const [value, setValue] = useState("");
+  const { t } = useTranslation("common","diagram");
 
   useEffect(() => {
     if (!item) return;
@@ -15,79 +17,59 @@ const EditModal = ({ item, onSave, onCancel }) => {
   if (!item) return null;
 
   const title =
-    item.type === "device" ? "Edycja urządzenia" :
-    item.type === "zone" ? "Edycja strefy" :
-    item.type === "note" ? "Edycja notatki" : "Edycja";
+    item.type === "device" ? t("diagram:device_edit") :
+    item.type === "zone" ? t("diagram:zone_edit") :
+    item.type === "note" ? t("diagram:note_edit") : "Edycja";
+
+  // Ustaw maksymalną długość w zależności od typu
+  let maxLength;
+  let typeLabel;
+
+  switch(item.type) {
+    case "device":
+      maxLength = 9;
+      typeLabel = t("diagram:device_header");
+      break;
+    case "zone":
+      maxLength = 50;
+      typeLabel = t("diagram:zone_header");
+      break;
+    case "note":
+      maxLength = 50;
+      typeLabel = t("diagram:note_label");
+      break;
+    default:
+      maxLength = undefined;
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave && onSave(item, value);
+  };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        zIndex: 1000,
-      }}
-    >
-      <div
-        style={{
-          background: "white",
-          padding: "20px",
-          borderRadius: "8px",
-          minWidth: "320px",
-          textAlign: "center",
-          boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
-        }}
-      >
+    <div className="modal-backdrop" onClick={() => onCancel && onCancel()}>
+      <form className="modal edit-modal" onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()}>
         <h3>{title}</h3>
 
-        <input
-          autoFocus
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          style={{
-            width: "90%",
-            padding: "8px",
-            fontSize: "14px",
-            marginBottom: "12px",
-          }}
-        />
+        <div className="field">
+          <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} maxLength={maxLength} />
+          {maxLength && (
+            <div className={`field-hint ${value.length >= maxLength ? "limit" : ""}`}>
+              {value.length}/{maxLength}
+            </div>
+          )}
+        </div>
 
-        <div>
-          <button
-            onClick={() => onCancel && onCancel()}
-            style={{
-              padding: "6px 12px",
-              marginRight: "10px",
-              backgroundColor: "#f44336",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
-            }}
-          >
-            Anuluj
+        <div className="actions">
+          <button type="button" className="btn-ghost" onClick={() => onCancel && onCancel()}>
+            {t("common:cancel")}
           </button>
-          <button
-            onClick={() => onSave && onSave(item, value)}
-            style={{
-              padding: "6px 12px",
-              backgroundColor: "#4CAF50",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
-            }}
-          >
-            Zapisz
+          <button type="submit" className="btn-primary">
+            {t("common:save")}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 };

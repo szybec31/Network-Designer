@@ -1,9 +1,17 @@
 {
-  "back_btn":"Cofnij",
-  "footer1":"Semestr Zimowy 2025/2026 - Network Designer",
-  "footer2":"Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska",
-  "logout":"Wyloguj",
+  "infoboxTitle": "Rola tej sekcji",
+  "back_btn": "Cofnij",
+  "footer1": "Semestr Zimowy 2025/2026 - Network Designer",
+  "footer2": "Projekt stworzony w ramach pracy dyplomowej - Politechnika Wrocławska",
+  "logout": "Wyloguj",
   "notfound1": "Strona nie została znaleziona",
-  "notfound2": "Adres, który wpisałeś, nie istnieje lub został przeniesiony."
-
+  "notfound2": "Adres, który wpisałeś, nie istnieje lub został przeniesiony.",
+  "save": "Zapisz",
+  "cancel": "Anuluj",
+  "wip_title": "Funkcja w budowie",
+  "wip_text": "Ta funkcjonalność pojawi się w przyszłej wersji aplikacji. Pracujemy nad jej wdrożeniem.",
+  "or": "lub",
+  "confirm": "Potwierdź",
+  "confirm_title": "Czy na pewno?",
+  "delete": "Usuń"
 }
