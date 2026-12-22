@@ -28,6 +28,7 @@ CORS_ALLOW_CREDENTIALS = True
 
 # --- Apps ---
 INSTALLED_APPS = [
+    "daphne",  # musi być pierwsze: runserver obsługuje wtedy także WebSockety (ASGI)
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -38,6 +39,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",
+    "channels",
 
     "api",
 ]
@@ -78,6 +80,24 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 WSGI_APPLICATION = "Network_Designer.wsgi.application"
+ASGI_APPLICATION = "Network_Designer.asgi.application"
+
+# --- WebSockety (współpraca na żywo) ---
+# Bez REDIS_URL działa warstwa w pamięci – wystarcza dla jednego procesu serwera.
+# Na produkcji z kilkoma procesami ustaw REDIS_URL, np. redis://127.0.0.1:6379/0.
+REDIS_URL = os.getenv("REDIS_URL")
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REDIS_URL]},
+        }
+    }
+else:
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+
+# skąd (Origin) wolno łączyć się z WebSocketem: adresy frontendu i samego backendu
+WEBSOCKET_ALLOWED_ORIGINS = CORS_ALLOWED_ORIGINS + ALLOWED_HOSTS
 
 # --- Database ---
 DATABASES = {

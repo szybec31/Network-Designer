@@ -831,3 +831,50 @@ input[type="number"] {
     display: none;
   }
 }
+
+/* --- Plakietki (np. "Wkrótce", rola w projekcie) --- */
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--warning);
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: var(--radius-pill);
+}
+
+.badge.accent {
+  color: var(--accent);
+  background: rgba(34, 211, 238, 0.1);
+  border-color: rgba(34, 211, 238, 0.3);
+}
+
+.badge.muted {
+  color: var(--text-muted);
+  background: var(--surface-3);
+  border-color: var(--border);
+}
+
+/* Kolumna z przyciskiem usuwania wiersza w edytowalnych tabelach */
+.table td.row-actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* --- Awatar użytkownika (pierwsza litera loginu) --- */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-contrast);
+  background: linear-gradient(135deg, var(--accent), var(--secondary));
+}

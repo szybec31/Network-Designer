@@ -1,4 +1,9 @@
-"""Infrastruktura fizyczna: budynki, plany pięter, schemat fizyczny piętra."""
+"""
+Infrastruktura fizyczna: budynki, plany pięter, schemat fizyczny piętra.
+
+Po każdej zmianie inne osoby w projekcie dostają zdarzenie przez WebSocket
+("buildings.changed" albo "physical.changed") i wczytują dane ponownie.
+"""
 import logging
 
 from rest_framework import status
@@ -7,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.exceptions import ApiError
+from api.live.broadcast import project_event
 from api.models import Building, FloorPlans
 from api.serializers import BuildingSerializer, FloorPlanSerializer
 from api.views.common import get_building, get_floor, get_project
@@ -23,6 +29,14 @@ DEFAULT_SCALE = {
 }
 
 
+def user_info(user):
+    return {"id": user.id, "username": user.username}
+
+
+def buildings_changed(project, user):
+    project_event(project.pk, "buildings.changed", by=user_info(user))
+
+
 def delete_floor_images(floors):
     for floor in floors:
         if floor.image:
@@ -37,19 +51,22 @@ class BuildingListView(APIView):
         return Response(BuildingSerializer(buildings, many=True).data)
 
     def post(self, request, pk):
-        project = get_project(request, pk)
+        project = get_project(request, pk, "write")
         serializer = BuildingSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(project_id=project)
+        buildings_changed(project, request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class BuildingDetailView(APIView):
 
     def delete(self, request, pk, building_id):
-        building = get_building(get_project(request, pk), building_id)
+        project = get_project(request, pk, "write")
+        building = get_building(project, building_id)
         delete_floor_images(building.floorplans.all())
         building.delete()  # CASCADE usuwa rekordy pięter
+        buildings_changed(project, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -61,20 +78,23 @@ class FloorListView(APIView):
         return Response(FloorPlanSerializer(building.floorplans.all(), many=True).data)
 
     def post(self, request, pk, building_id):
-        building = get_building(get_project(request, pk), building_id)
+        project = get_project(request, pk, "write")
+        building = get_building(project, building_id)
         serializer = FloorPlanSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(building=building)
+        buildings_changed(project, request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class FloorDetailView(APIView):
 
     def delete(self, request, pk, building_id, floor_id):
-        project = get_project(request, pk)
+        project = get_project(request, pk, "write")
         floor = get_floor(project, floor_id, building=get_building(project, building_id))
         delete_floor_images([floor])
         floor.delete()
+        buildings_changed(project, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -117,7 +137,8 @@ class PhysicalDiagramView(APIView):
         return Response(result)
 
     def put(self, request, pk, floor_id):
-        floor = get_floor(get_project(request, pk), floor_id)
+        project = get_project(request, pk, "write")
+        floor = get_floor(project, floor_id)
         data = request.data
         if not isinstance(data, dict):
             raise ApiError("Dane muszą być obiektem JSON.", "invalid_format")
@@ -135,4 +156,5 @@ class PhysicalDiagramView(APIView):
 
         floor.physical = data
         floor.save(update_fields=["physical"])
+        project_event(project.pk, "physical.changed", floor=floor.floor_id, by=user_info(request.user))
         return Response(data)

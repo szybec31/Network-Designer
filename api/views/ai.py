@@ -40,13 +40,16 @@ def load_history(project):
 
 
 class AiAssistantView(APIView):
-    """GET – historia rozmowy, POST – nowe pytanie (opcjonalnie z topologią do analizy)."""
+    """
+    GET – historia rozmowy, POST – nowe pytanie (opcjonalnie z topologią do analizy).
+    Tylko dla właściciela projektu (narzędzie zarządzające, płatne zapytania do API).
+    """
 
     def get(self, request, pk):
-        return Response(load_history(get_project(request, pk)))
+        return Response(load_history(get_project(request, pk, "owner")))
 
     def post(self, request, pk):
-        project = get_project(request, pk)
+        project = get_project(request, pk, "owner")
         message = (request.data.get("message") or "").strip()
         topology = request.data.get("topology")
 

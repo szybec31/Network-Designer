@@ -81,6 +81,9 @@ class Projects(models.Model):
     devices = models.JSONField(default=list)
     topology = models.JSONField(null=True, blank=True)
     ai = models.JSONField(null=True, blank=True)
+    # numer wersji każdego modułu edytowanego na żywo, np. {"vlan": 12} – patrz api/live/
+    live_versions = models.JSONField(default=dict, blank=True)
+
     class Meta:
         db_table = "projects"
 
@@ -157,9 +160,18 @@ class Friendship(models.Model):
         unique_together = ("from_user", "to_user")
 
 class ProjectShare(models.Model):
+    """Udostępnienie projektu znajomemu: viewer – tylko odczyt, editor – odczyt i edycja modułów."""
+    ROLE_VIEWER = "viewer"
+    ROLE_EDITOR = "editor"
+    ROLE_CHOICES = (
+        (ROLE_VIEWER, "Odczyt"),
+        (ROLE_EDITOR, "Edycja"),
+    )
+
     project = models.ForeignKey(Projects,on_delete=models.CASCADE,related_name="shared_with")
     user = models.ForeignKey(User,on_delete=models.CASCADE,related_name="shared_projects")
     shared_by = models.ForeignKey(User,on_delete=models.CASCADE,related_name="projects_shared_by_me")
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default=ROLE_VIEWER)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

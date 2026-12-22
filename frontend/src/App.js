@@ -24,6 +24,7 @@ import WifiDiagram from "./components/WifiDiagram/WifiDiagram";
 import ShareProject from "./components/ShareProject/ShareProject";
 import Placeholder from "./components/Placeholder/Placeholder";
 import NotificationHost from "./ui/NotificationHost";
+import { OwnerOnly, ProjectLiveProvider } from "./live/ProjectLive";
 
 function App() {
   return (
@@ -44,19 +45,22 @@ function App() {
           <Route path="/new-project" element={<NewProject />} />
           <Route path="/placeholder" element={<Placeholder />} />
 
-          <Route path="/project/:id">
+          <Route path="/project/:id" element={<ProjectLiveProvider />}>
             <Route index element={<ProjectMenu />} />
             <Route path="cost" element={<CostTable />} />
             <Route path="vlan" element={<VLAN />} />
             <Route path="ipv4-addressing" element={<Addressing />} />
-            <Route path="modification" element={<Mod />} />
             <Route path="logical-diagram" element={<Diagram />} />
             <Route path="models" element={<DeviceModels />} />
             <Route path="security" element={<Security />} />
-            <Route path="ai" element={<Ai />} />
-            <Route path="info" element={<Info />} />
             <Route path="floor-plan" element={<FloorPlan />} />
-            <Route path="share" element={<ShareProject />} />
+            {/* narzędzia zarządzające projektem – tylko właściciel */}
+            <Route element={<OwnerOnly />}>
+              <Route path="modification" element={<Mod />} />
+              <Route path="ai" element={<Ai />} />
+              <Route path="info" element={<Info />} />
+              <Route path="share" element={<ShareProject />} />
+            </Route>
             <Route path="physical" element={<FloorSelect mode="physical" />} />
             <Route path="building/:buildingId/floor/:floorId/physical" element={<PhysicalDiagram />} />
             <Route path="wifi" element={<FloorSelect mode="wifi" />} />

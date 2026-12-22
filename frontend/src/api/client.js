@@ -59,6 +59,28 @@ function refreshAccessToken() {
   return refreshPromise;
 }
 
+// Czas wygaśnięcia tokenu JWT (ms) odczytany z jego treści; 0, gdy nie da się odczytać.
+function tokenExpiry(token) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return payload.exp * 1000;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Ważny token dostępu (odświeżony, gdy wygasa w ciągu 30 s) – np. do uwierzytelnienia WebSocketu.
+ * Zwraca null, gdy sesji nie da się odnowić (użytkownik trafia wtedy na /login).
+ */
+export async function getFreshAccessToken() {
+  const token = getAccessToken();
+  if (token && tokenExpiry(token) > Date.now() + 30_000) return token;
+  if (await refreshAccessToken()) return getAccessToken();
+  sessionExpired();
+  return null;
+}
+
 function sessionExpired() {
   clearTokens();
   if (window.location.pathname !== "/login") {

@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from api.views import ai, auth, infrastructure, misc, modules, projects, social, users
+from api.views import ai, auth, infrastructure, members, misc, modules, projects, social, users
 
 urlpatterns = [
     # --- Uwierzytelnianie ---
@@ -21,6 +21,10 @@ urlpatterns = [
     path("projects/", projects.ProjectListView.as_view(), name="projects"),
     path("projects/<int:pk>/", projects.ProjectDetailView.as_view(), name="project"),
     path("projects/<int:pk>/steps/toggle/", projects.ProjectStepToggleView.as_view(), name="project-step-toggle"),
+    path("projects/<int:pk>/members/", members.ProjectMemberListView.as_view(), name="project-members"),
+    path("projects/<int:pk>/members/me/", members.ProjectLeaveView.as_view(), name="project-leave"),
+    path("projects/<int:pk>/members/<int:user_id>/", members.ProjectMemberDetailView.as_view(),
+         name="project-member"),
 
     # --- Moduły projektu ---
     path("projects/<int:pk>/cost-estimate/", modules.CostEstimateView.as_view(), name="cost-estimate"),
@@ -48,8 +52,9 @@ urlpatterns = [
 
     # --- Znajomi ---
     path("friends/", social.FriendListView.as_view(), name="friends"),
+    path("friends/<int:user_id>/", social.FriendDetailView.as_view(), name="friend"),
     path("friends/requests/", social.FriendRequestListView.as_view(), name="friend-requests"),
-    path("friends/requests/<int:pk>/", social.FriendRequestRespondView.as_view(), name="friend-request-respond"),
+    path("friends/requests/<int:pk>/", social.FriendRequestDetailView.as_view(), name="friend-request"),
 
     # --- Pozostałe ---
     path("opinions/", social.OpinionCreateView.as_view(), name="opinions"),

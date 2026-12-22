@@ -9,7 +9,7 @@ export const LANGUAGES = ["pl", "en"];
 const NAMESPACES = [
   "common", "errors", "login", "code", "registration", "dashboard", "profile",
   "new_project", "menu", "info", "security", "diagram", "ai", "vlan", "ipv4",
-  "cost", "device", "floorplan", "physicalSelect", "wifiSelect",
+  "cost", "device", "floorplan", "physicalSelect", "wifiSelect", "live", "share",
 ];
 
 i18n

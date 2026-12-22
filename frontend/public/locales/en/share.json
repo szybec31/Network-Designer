@@ -1,0 +1,17 @@
+{
+  "info_p1": "Share the project with friends. The “Can view” role lets them browse all modules, “Can edit” also lets them change them. Project management tools (AI assistant, title, members, deleting) stay yours only.",
+  "info_p2": "Changes made by members are visible live to everyone who has the project open.",
+  "members_title": "Project members",
+  "add_title": "Share with a friend",
+  "roles_hint": "Can view – browse all modules. Can edit – browse and change modules.",
+  "role": "Role",
+  "remove": "Remove access",
+  "remove_confirm": "Remove {{user}}'s access to the project?",
+  "shared": "The project was shared with {{user}}.",
+  "in_project": "in project",
+  "no_members": "The project is not shared with anyone yet.",
+  "no_friends": "You have no friends yet.",
+  "all_shared": "The project is shared with all your friends.",
+  "go_dashboard": "Add friends on the dashboard.",
+  "share_btn": "Share"
+}

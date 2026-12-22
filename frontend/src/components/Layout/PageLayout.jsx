@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import InfoBox from "../InfoBox";
 import LanguageSwitch from "./LanguageSwitch";
+import PresenceBar from "../../live/PresenceBar";
 
 // Znak logo: trzy połączone węzły sieci
 const LogoMark = () => (
@@ -18,6 +19,7 @@ const LogoMark = () => (
 
 /**
  * Wspólny szkielet strony: nagłówek, panel "Info", treść i stopka.
+ * Na stronach projektu nagłówek pokazuje też stan połączenia i osoby obecne w projekcie.
  *
  * @param backTo        ścieżka przycisku "Cofnij" (brak = bez przycisku)
  * @param info          klucze tłumaczeń akapitów panelu Info (brak = bez przycisku Info)
@@ -41,6 +43,7 @@ const PageLayout = ({ backTo, info, actions, showLanguage = false, guest = false
           </span>
         </div>
         <div className="header_buttons">
+          <PresenceBar />
           {backTo && <button onClick={() => navigate(backTo)}>← {t("common:back_btn")}</button>}
           {info && <button onClick={() => setInfoOpen(true)}>ⓘ Info</button>}
           {actions}

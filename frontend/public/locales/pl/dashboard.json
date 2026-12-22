@@ -22,5 +22,15 @@
   "invite_sent": "Zaproszenie wysłane.",
   "accept": "Akceptuj",
   "reject": "Odrzuć",
-  "prediction": "Wydźwięk wg modelu: {{label}} (język: {{lang}})"
+  "prediction": "Wydźwięk wg modelu: {{label}} (język: {{lang}})",
+
+  "shared_title": "Udostępnione mi",
+  "tab_owner": "Właściciel",
+  "tab_role": "Uprawnienia",
+  "now_friends": "Jesteście teraz znajomymi.",
+  "remove_friend": "Usuń znajomego",
+  "remove_friend_confirm": "Usunąć {{user}} ze znajomych? Udostępnione między wami projekty przestaną być dostępne.",
+  "sent": "Wysłane zaproszenia",
+  "waiting": "oczekuje",
+  "cancel_invite": "Wycofaj"
 }
