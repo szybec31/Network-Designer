@@ -1,16 +1,22 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import useImage from "use-image";
 import { Stage, Layer, Image as KonvaImage, Text, Line, Rect } from "react-konva";
 import PageLayout from "../Layout/PageLayout";
 import EditModal from "./EditModal.jsx";
-import { api, API_URL } from "../../api/client";
-import { useApiNotify } from "../../hooks/useApiError";
+import { API_URL } from "../../api/client";
+import LiveNote from "../../live/LiveNote";
+import { useLiveDocument } from "../../live/ProjectLive";
+import { newKey } from "../../live/ops";
 import "./Diagram.css";
 import { notify } from "../../ui/notify";
 
-const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick }) => {
+// Unikalny identyfikator elementu schematu – dwie osoby dodające urządzenie w tej samej chwili
+// nie mogą dostać tego samego id (na nim opierają się połączenia).
+const uniqueId = () => Date.now() * 100 + Math.floor(Math.random() * 100);
+
+const Device = ({ id, x, y, name, img, draggable, onDragMove, onDoubleClick, onClick }) => {
     const [image] = useImage(img);
     return(
     <>
@@ -20,7 +26,7 @@ const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick }) => 
       width={64}
       height={64}
       image={image}
-      draggable
+      draggable={draggable}
       onClick={onClick}
       onDragMove={onDragMove}
       dragBoundFunc={(pos) => {
@@ -50,8 +56,29 @@ const Device = ({ id, x, y, name, img, onDragMove, onDoubleClick, onClick }) => 
 const Diagram = () => {
   const { t } = useTranslation();
   const { id } = useParams();
-  const notifyError = useApiNotify();
   const stageRef = useRef(null);
+
+  // Schemat edytowany na żywo: {devices, connections, zones, notes} – zmiany zapisują się automatycznie.
+  const { data: topology, setData: setTopology, canEdit, lastChange } = useLiveDocument("topology");
+  const devices = topology?.devices ?? [];
+  const connections = topology?.connections ?? [];
+  const zones = topology?.zones ?? [];
+  const notes = topology?.notes ?? [];
+  // settery części schematu o tej samej postaci co setState (wartość albo funkcja)
+  const setPart = useCallback(
+    (part) => (next) =>
+      setTopology((prev) => {
+        const current = prev?.[part] ?? [];
+        return { ...prev, [part]: typeof next === "function" ? next(current) : next };
+      }),
+    [setTopology]
+  );
+  const setDevices = setPart("devices");
+  const setConnections = setPart("connections");
+  const setZones = setPart("zones");
+  const setNotes = setPart("notes");
+  // podgląd rysowanej strefy wymaga odświeżania przy ruchu myszy
+  const [, rerender] = useReducer((x) => x + 1, 0);
 
 const DEVICE_TYPES = {
   Router: { name: 'Router', image: "/icons/ruter.png" },
@@ -72,11 +99,8 @@ const DEVICE_TYPES = {
   Modem: { name: 'Modem', image: "/icons/modem.png" },
 };
 
-  const [devices, setDevices] = useState([]);
-
   const [linkType, setLinkType] = useState(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState(null);
-  const [connections, setConnections] = useState([]);
   const CONNECTION_TYPES = {
       copper: {
         label: t('diagram:twisted'),
@@ -123,7 +147,6 @@ const DEVICE_TYPES = {
 
   const [zoneDrawing, setZoneDrawing] = useState(false);
   const [zoneStart, setZoneStart] = useState(null); // {x, y}
-  const [zones, setZones] = useState([]);
   const [zoneStroke, setZoneStroke] = useState("#0000ff");
 
 const hexToRgba = (hex, alpha = 0.3) => {
@@ -135,22 +158,8 @@ const hexToRgba = (hex, alpha = 0.3) => {
 
 const [deleteMode, setDeleteMode] = useState(false);
 
-const [notes, setNotes] = useState([]);
 const [editingItem, setEditingItem] = useState(null);
 
-
-
-
-useEffect(() => {
-  api.get(`/api/projects/${id}/topology/`)
-    .then((data) => {
-      setDevices(data.devices || []);
-      setConnections(data.connections || []);
-      setZones(data.zones || []);
-      setNotes(data.notes || []);
-    })
-    .catch(notifyError);
-}, [id, notifyError]);
 
 
 
@@ -185,7 +194,7 @@ const handleDeviceClick = (clickedId) => {
 
     setConnections(prev => [
       ...prev,
-      { fromId, toId, type: linkType }
+      { _key: newKey(), fromId, toId, type: linkType }
     ]);
 
     setSelectedDeviceId(null);
@@ -195,8 +204,7 @@ const handleDeviceClick = (clickedId) => {
     useEffect(() => {
         const handleMove = () => {
         if (zoneDrawing && zoneStart) {
-          // wymuś re-render przez ustawienie jakiegoś stanu
-          setZones(z => [...z]); // pseudo-trigger, może być osobny stan np. zonePreview
+          rerender();
         }
         };
 
@@ -214,7 +222,7 @@ const handleDeviceClick = (clickedId) => {
       };
 
     const addDevice = (type) => {
-      const newId = devices.length ? Math.max(...devices.map(d => d.id)) + 1 : 1;
+      const newId = uniqueId();
       const config = DEVICE_TYPES[type];
       if (!config) return;
 
@@ -252,26 +260,8 @@ const handleDeviceClick = (clickedId) => {
 };
 /* Wyczyść projekt - poza tłem i rozmiarami */
 const handleClear = () => {
-    setDevices([]);
-    setConnections([]);
-    setZones([]);
-    setNotes([]);
+    setTopology((prev) => ({ ...prev, devices: [], connections: [], zones: [], notes: [] }));
     setEditingItem(null);
-};
-const saveDiagram = async () => {
-  const diagramData = {
-    devices,
-    connections,
-    zones,
-    notes
-  };
-
-  try {
-    await api.put(`/api/projects/${id}/topology/`, diagramData);
-    notify.success(t("diagram:saved"));
-  } catch (err) {
-    notifyError(err);
-  }
 };
 
     return(
@@ -282,7 +272,7 @@ const saveDiagram = async () => {
                   <h4 className="section-label">{t("diagram:device_header")}</h4>
                   <div className="palette">
                     {Object.entries(DEVICE_TYPES).map(([type, { name, image }]) => (
-                      <button key={type} className="palette-item" onClick={() => addDevice(type)}>
+                      <button key={type} className="palette-item" disabled={!canEdit} onClick={() => addDevice(type)}>
                         {image && (
                           <span className="icon-tile">
                             <img src={image} alt="" />
@@ -317,7 +307,7 @@ const saveDiagram = async () => {
 
                 <Stage ref={stageRef} width={1000} height={1000}
                   onMouseDown={(e) => {
-                    if (!zoneDrawing) return;
+                    if (!zoneDrawing || !canEdit) return;
                     const pos = e.target.getStage().getPointerPosition();
                     setZoneStart(pos);
                   }}
@@ -329,11 +319,12 @@ const saveDiagram = async () => {
                       y: Math.min(zoneStart.y, end.y),
                       width: Math.abs(zoneStart.x - end.x),
                       height: Math.abs(zoneStart.y - end.y),
+                      _key: newKey(),
                       name: `${t("diagram:zone")} ${zones.length + 1}`,
                       fill: hexToRgba(zoneStroke, 0.1),
                       stroke: zoneStroke,
                     };
-                    setZones([...zones, newZone]);
+                    setZones((prev) => [...prev, newZone]);
                     setZoneStart(null);
                   }}
                   >
@@ -341,7 +332,7 @@ const saveDiagram = async () => {
                       <Layer>
                         <Rect x={0} y={0} width={1000} height={1000} fill="white" />
                         {zones.map((zone, i) => (
-                        <Fragment key={i}>
+                        <Fragment key={zone._key ?? i}>
                           <Rect
                             x={zone.x}
                             y={zone.y}
@@ -356,7 +347,7 @@ const saveDiagram = async () => {
                                 setZones((prev) => prev.filter((_, index2) => index2 !== i));
                                 }
                             }}
-                            onDblClick={() => setEditingItem({ type: "zone", index: i, name: zone.name })}
+                            onDblClick={() => canEdit && setEditingItem({ type: "zone", index: i, name: zone.name })}
                           />
                           <Text
                             x={zone.x + 5}
@@ -402,7 +393,7 @@ const saveDiagram = async () => {
 
                               return (
                                 <Line
-                                  key={i}
+                                  key={conn._key ?? i}
                                   points={[
                                       from.x + 32 + offsetX,
                                       from.y + 32 + offsetY,
@@ -431,7 +422,7 @@ const saveDiagram = async () => {
                               text={note.text}
                               fontSize={note.fontSize}
                               fill={note.fill}
-                              draggable
+                              draggable={canEdit}
                               dragBoundFunc={(pos) => {
                                 const textWidth = note.text.length * (note.fontSize / 2); // uproszczone oszacowanie szerokości
                                 const textHeight = note.fontSize + 6; // wysokość linii
@@ -453,7 +444,7 @@ const saveDiagram = async () => {
                                   )
                                 );
                               }}
-                              onDblClick={() => setEditingItem({ type: "note", id: note.id, text: note.text })}
+                              onDblClick={() => canEdit && setEditingItem({ type: "note", id: note.id, text: note.text })}
                               onClick={() => {
                                 if (deleteMode) {
                                   setNotes(prev => prev.filter(n => n.id !== note.id));
@@ -476,8 +467,9 @@ const saveDiagram = async () => {
                               y={d.y}
                               name={d.name}
                               img={d.img}
+                              draggable={canEdit}
                               onDragMove={(e) => handleDragMove(d.id, e)}
-                              onDoubleClick={() => setEditingItem({ type: "device", id: d.id, name: d.name })}
+                              onDoubleClick={() => canEdit && setEditingItem({ type: "device", id: d.id, name: d.name })}
                               onClick={() => {
                                 if (deleteMode) {
                                       setDevices((prev) => prev.filter((dev) => dev.id !== d.id));
@@ -497,15 +489,16 @@ const saveDiagram = async () => {
                 </div>
 
                 <aside className="card editor-panel">
-                    <button className="btn-primary btn-block" onClick={saveDiagram}>{t("diagram:btn_save")}</button>
+                    <LiveNote lastChange={lastChange} canEdit={canEdit} />
 
                     <h4 className="section-label">{t("diagram:tool_header")}</h4>
                     <div className="tool-list">
                         <button
                           className="tool-btn"
+                          disabled={!canEdit}
                           onClick={() => {
                             const newNote = {
-                              id: Date.now(),
+                              id: uniqueId(),
                               x: 200,
                               y: 200,
                               text: t("diagram:note_placeholeder"),
@@ -521,17 +514,19 @@ const saveDiagram = async () => {
                         <button className="tool-btn" onClick={handleDownloadLegend}>{t("diagram:btn_legend")}</button>
                         <button
                           className={`tool-btn ${deleteMode ? "active danger" : ""}`}
+                          disabled={!canEdit}
                           onClick={() => setDeleteMode(!deleteMode)}
                         >
                             {deleteMode ? t("diagram:del_off_mode") : t("diagram:del_on_mode")}
                         </button>
-                        <button className="tool-btn danger" onClick={handleClear}>{t("diagram:clear_all")}</button>
+                        <button className="tool-btn danger" disabled={!canEdit} onClick={handleClear}>{t("diagram:clear_all")}</button>
                     </div>
 
                     <h4 className="section-label">{t("diagram:zone_header")}</h4>
                     <div className="tool-row">
                         <button
                           onClick={() => setZoneDrawing(!zoneDrawing)}
+                          disabled={!canEdit}
                           className={`tool-btn ${zoneDrawing ? "active" : ""}`}
                         >
                           {zoneDrawing ? t("diagram:btn_off_mode_zone") : t("diagram:btn_on_mode_zone")}
@@ -558,6 +553,7 @@ const saveDiagram = async () => {
                         <button
                           key={type}
                           className={`palette-item ${linkType === type ? "active" : ""}`}
+                          disabled={!canEdit}
                           onClick={() => {
                             setLinkType(linkType === type ? null : type);
                             setSelectedDeviceId(null);

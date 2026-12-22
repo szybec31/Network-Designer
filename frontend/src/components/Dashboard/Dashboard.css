@@ -76,6 +76,30 @@
   background: var(--accent-soft);
 }
 
+.friend-row.pending {
+  border-style: dashed;
+}
+
+.friend-note {
+  font-size: 0.8rem;
+}
+
+.friend-remove {
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.friend-row:hover .friend-remove,
+.friend-remove:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .friend-remove {
+    opacity: 1;
+  }
+}
+
 .friend-name {
   flex: 1;
   min-width: 0;
@@ -83,19 +107,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 550;
-}
-
-.avatar {
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--accent-contrast);
-  background: linear-gradient(135deg, var(--accent), var(--secondary));
 }
 
 /* ---------- Opinia ---------- */

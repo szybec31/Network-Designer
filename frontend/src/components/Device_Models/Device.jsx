@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageLayout from "../Layout/PageLayout";
-import { api } from "../../api/client";
-import { useApiNotify } from "../../hooks/useApiError";
+import LiveNote from "../../live/LiveNote";
+import { useLiveDocument } from "../../live/ProjectLive";
+import { newKey, withKeys } from "../../live/ops";
 import "./Device.css";
 import { confirmDelete, notify } from "../../ui/notify";
 
@@ -86,64 +87,42 @@ const DeviceModelForm = ({ onSave, onClose }) => {
   );
 };
 
+// Modele urządzeń i ich przypisanie do urządzeń ze schematu logicznego – oba edytowane na żywo.
 const DeviceModels = () => {
   const { t } = useTranslation();
   const { id } = useParams();
-  const notifyError = useApiNotify();
   const [showForm, setShowForm] = useState(false);
-  const [deviceModels, setDeviceModels] = useState([]);
-  const [topology, setTopology] = useState({ devices: [], connections: [], zones: [], notes: [] });
+  const { data: models, setData: setModels, canEdit, lastChange } = useLiveDocument("devices");
+  const { data: topology, setData: setTopology } = useLiveDocument("topology");
+  const deviceModels = models ?? [];
+  const diagramDevices = topology?.devices ?? [];
 
-  useEffect(() => {
-    Promise.all([api.get(`/api/projects/${id}/devices/`), api.get(`/api/projects/${id}/topology/`)])
-      .then(([models, diagram]) => {
-        setDeviceModels(models);
-        setTopology({
-          devices: diagram.devices || [],
-          connections: diagram.connections || [],
-          zones: diagram.zones || [],
-          notes: diagram.notes || [],
-        });
-      })
-      .catch(notifyError);
-  }, [id, notifyError]);
-
-  const addDeviceModel = async (model) => {
-    try {
-      setDeviceModels(await api.post(`/api/projects/${id}/devices/`, model));
-      setShowForm(false);
-      notify.success(t("device:addModelSuccess"));
-    } catch (err) {
-      notifyError(err);
-    }
+  const addDeviceModel = (model) => {
+    setModels((prev) => [...withKeys(prev), { _key: newKey(), ...model }]);
+    setShowForm(false);
+    notify.success(t("device:addModelSuccess"));
   };
 
   const deleteDeviceModel = async (index) => {
+    const target = deviceModels[index];
     if (!(await confirmDelete(t("device:confirmDelete")))) return;
-    try {
-      setDeviceModels(await api.delete(`/api/projects/${id}/devices/${index}/`));
-    } catch (err) {
-      notifyError(err);
-    }
+    // w czasie pytania lista mogła się zmienić (inna osoba) – usuwamy po kluczu, jeśli jest
+    setModels((prev) => prev.filter((model, i) => (target?._key ? model._key !== target._key : i !== index)));
   };
 
-  // Przypisanie modelu do urządzenia na schemacie logicznym (zapis całej topologii)
-  const assignModel = async (index, model) => {
-    const updated = {
-      ...topology,
-      devices: topology.devices.map((device, i) => (i === index ? { ...device, model } : device)),
-    };
-    setTopology(updated);
-    try {
-      await api.put(`/api/projects/${id}/topology/`, updated);
-    } catch (err) {
-      notifyError(err);
-    }
+  // Przypisanie modelu do urządzenia na schemacie logicznym
+  const assignModel = (index, model) => {
+    const deviceId = diagramDevices[index]?.id;
+    setTopology((prev) => ({
+      ...prev,
+      devices: (prev.devices ?? []).map((device, i) =>
+        (deviceId !== undefined ? device.id === deviceId : i === index) ? { ...device, model } : device
+      ),
+    }));
   };
 
-  
   return (
-    <PageLayout backTo={`/project/${id}`} info={["device:info_p1", "device:info_p2"]} >
+    <PageLayout backTo={`/project/${id}`} info={["device:info_p1", "device:info_p2"]}>
       <main className="main-content">
         {showForm && <DeviceModelForm onSave={addDeviceModel} onClose={() => setShowForm(false)} />}
 
@@ -151,7 +130,9 @@ const DeviceModels = () => {
           <section className="card">
             <div className="card-header">
               <h2>{t("device:modelsTitle")}</h2>
-              <button className="btn-primary" onClick={() => setShowForm(true)}>+ {t("device:addDeviceBtn")}</button>
+              {canEdit && (
+                <button className="btn-primary" onClick={() => setShowForm(true)}>+ {t("device:addDeviceBtn")}</button>
+              )}
             </div>
 
             {deviceModels.length === 0 ? (
@@ -159,7 +140,7 @@ const DeviceModels = () => {
             ) : (
               <div className="models-grid">
                 {deviceModels.map((model, index) => (
-                  <div key={index} className="model-card">
+                  <div key={model._key ?? index} className="model-card">
                     <h3>{model.name}</h3>
                     <a href={model.shop_url} target="_blank" rel="noopener noreferrer" className="shop-link">
                       {t("device:shopLink")} ↗
@@ -174,16 +155,19 @@ const DeviceModels = () => {
                         </ul>
                       </div>
                     )}
-                    <button onClick={() => deleteDeviceModel(index)} className="btn-danger btn-sm delete-model-btn">
-                      {t("device:deleteBtn")}
-                    </button>
+                    {canEdit && (
+                      <button onClick={() => deleteDeviceModel(index)} className="btn-danger btn-sm delete-model-btn">
+                        {t("device:deleteBtn")}
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
             )}
+            <LiveNote lastChange={lastChange} canEdit={canEdit} />
           </section>
 
-          {topology.devices.length > 0 && (
+          {diagramDevices.length > 0 && (
             <section className="card">
               <h2>{t("device:assignmentTitle")}</h2>
               <div className="table-wrap">
@@ -196,7 +180,7 @@ const DeviceModels = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {topology.devices.map((device, index) => (
+                    {diagramDevices.map((device, index) => (
                       <tr key={device.id ?? index}>
                         <td>
                           {device.img && (
@@ -209,11 +193,12 @@ const DeviceModels = () => {
                         <td>
                           <select
                             value={device.model || ""}
+                            disabled={!canEdit}
                             onChange={(e) => assignModel(index, e.target.value)}
                           >
                             <option value="">{t("device:selectModel")}</option>
                             {deviceModels.map((model, i) => (
-                              <option key={i} value={model.name}>{model.name}</option>
+                              <option key={model._key ?? i} value={model.name}>{model.name}</option>
                             ))}
                           </select>
                         </td>

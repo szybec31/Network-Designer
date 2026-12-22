@@ -44,5 +44,18 @@
   "permission_denied": "Brak uprawnień.",
   "not_found": "Nie znaleziono zasobu.",
   "method_not_allowed": "Niedozwolona operacja.",
-  "parse_error": "Niepoprawne dane żądania."
+  "parse_error": "Niepoprawne dane żądania.",
+
+  "project_read_only": "Masz dostęp do tego projektu tylko do odczytu.",
+  "project_owner_only": "Tę operację może wykonać tylko właściciel projektu.",
+  "invalid_role": "Nieprawidłowa rola.",
+  "member_self": "Jesteś właścicielem tego projektu.",
+  "member_not_friend": "Projekt możesz udostępnić tylko znajomym.",
+  "member_exists": "Ten użytkownik ma już dostęp do projektu.",
+  "member_not_found": "Ten użytkownik nie jest członkiem projektu.",
+  "friend_already": "Ten użytkownik jest już Twoim znajomym.",
+  "friend_not_found": "Ten użytkownik nie jest Twoim znajomym.",
+  "invalid_ops": "Nie udało się zapisać zmiany. Dane zostały odświeżone.",
+  "unknown_module": "Nieznany moduł projektu.",
+  "document_too_large": "Dane modułu są zbyt duże."
 }

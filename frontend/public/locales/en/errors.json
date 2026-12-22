@@ -44,5 +44,18 @@
   "permission_denied": "Permission denied.",
   "not_found": "Resource not found.",
   "method_not_allowed": "Operation not allowed.",
-  "parse_error": "Invalid request data."
+  "parse_error": "Invalid request data.",
+
+  "project_read_only": "You have read-only access to this project.",
+  "project_owner_only": "Only the project owner can do this.",
+  "invalid_role": "Invalid role.",
+  "member_self": "You are the owner of this project.",
+  "member_not_friend": "You can share a project only with friends.",
+  "member_exists": "This user already has access to the project.",
+  "member_not_found": "This user is not a member of the project.",
+  "friend_already": "This user is already your friend.",
+  "friend_not_found": "This user is not your friend.",
+  "invalid_ops": "The change could not be saved. The data has been refreshed.",
+  "unknown_module": "Unknown project module.",
+  "document_too_large": "The module data is too large."
 }

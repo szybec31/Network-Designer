@@ -1,42 +1,31 @@
-import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageLayout from "../Layout/PageLayout";
-import { api, downloadFile } from "../../api/client";
+import LiveNote from "../../live/LiveNote";
+import { useLiveDocument } from "../../live/ProjectLive";
+import { newKey, withKeys } from "../../live/ops";
+import { downloadFile } from "../../api/client";
 import { useApiNotify } from "../../hooks/useApiError";
 import { blockNegativeNumberKeys } from "../../utils/inputs";
 import "./VLAN.css";
-import { notify } from "../../ui/notify";
 
-const emptyRow = () => ({ id: "", work_group: "", hosts: "" });
+const emptyRow = () => ({ _key: newKey(), id: "", work_group: "", hosts: "" });
 
+// Tabela VLAN-ów edytowana na żywo – zmiany zapisują się automatycznie.
 const VLAN = () => {
   const { t } = useTranslation();
   const { id } = useParams();
   const notifyError = useApiNotify();
-  const [rows, setRows] = useState([emptyRow()]);
+  const { data, setData, loaded, canEdit, lastChange } = useLiveDocument("vlan");
+  const rows = data ?? [];
 
-  useEffect(() => {
-    api.get(`/api/projects/${id}/vlans/`)
-      .then((data) => data.length > 0 && setRows(data))
-      .catch(notifyError);
-  }, [id, notifyError]);
+  const update = (change) => setData((prev) => change(withKeys(prev)));
 
-  const handleChange = (index, field, value) => {
-    setRows((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
-  };
-
-  const addRow = () => setRows((prev) => [...prev, emptyRow()]);
-  const removeRow = () => setRows((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
-
-  const handleSave = async () => {
-    try {
-      setRows(await api.put(`/api/projects/${id}/vlans/`, rows));
-      notify.success(t("vlan:saveSuccess"));
-    } catch (err) {
-      notifyError(err);
-    }
-  };
+  // indeks dotyczy aktualnie wyświetlanych wierszy; diff i tak rozpoznaje wiersze po kluczu _key
+  const handleChange = (index, field, value) =>
+    update((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
+  const addRow = () => update((prev) => [...prev, emptyRow()]);
+  const removeRow = (index) => update((prev) => prev.filter((_, i) => i !== index));
 
   const downloadCSV = () => downloadFile(`/api/projects/${id}/vlans/export/`, `vlan_projekt_${id}.csv`).catch(notifyError);
 
@@ -53,48 +42,66 @@ const VLAN = () => {
                   <th>{t("vlan:vlanId")}</th>
                   <th>{t("vlan:name")}</th>
                   <th>{t("vlan:quantity")}</th>
+                  {canEdit && <th aria-label={t("vlan:removeRow")} />}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row, index) => (
-                  <tr key={index}>
+                  <tr key={row._key ?? index}>
                     <td>
                       <input
                         type="number"
                         min="0"
                         value={row.id}
+                        disabled={!canEdit}
                         onKeyDown={blockNegativeNumberKeys}
                         onChange={(e) => handleChange(index, "id", e.target.value)}
                       />
                     </td>
                     <td>
-                      <input value={row.work_group} onChange={(e) => handleChange(index, "work_group", e.target.value)} />
+                      <input
+                        value={row.work_group}
+                        disabled={!canEdit}
+                        onChange={(e) => handleChange(index, "work_group", e.target.value)}
+                      />
                     </td>
                     <td>
                       <input
                         type="number"
                         min="0"
                         value={row.hosts}
+                        disabled={!canEdit}
                         onKeyDown={blockNegativeNumberKeys}
                         onChange={(e) => handleChange(index, "hosts", e.target.value)}
                       />
                     </td>
+                    {canEdit && (
+                      <td className="row-actions">
+                        <button
+                          className="btn-sm btn-icon btn-ghost"
+                          title={t("vlan:removeRow")}
+                          onClick={() => removeRow(index)}
+                        >
+                          ✕
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
             </table>
+            {loaded && rows.length === 0 && <p className="empty-state">{t("live:no_rows")}</p>}
           </div>
 
           <div className="toolbar">
             <div className="actions">
-              <button onClick={addRow}>+ {t("vlan:addRow")}</button>
-              <button className="btn-ghost" onClick={removeRow}>− {t("vlan:removeRow")}</button>
+              {canEdit && <button onClick={addRow}>+ {t("vlan:addRow")}</button>}
             </div>
             <div className="actions">
               <button onClick={downloadCSV}>⤓ {t("vlan:downloadCSV")}</button>
-              <button className="btn-primary" onClick={handleSave}>{t("vlan:handleSave")}</button>
             </div>
           </div>
+          <LiveNote lastChange={lastChange} canEdit={canEdit} />
         </div>
       </main>
     </PageLayout>

@@ -22,5 +22,15 @@
   "invite_sent": "Invitation sent.",
   "accept": "Accept",
   "reject": "Reject",
-  "prediction": "Model sentiment: {{label}} (language: {{lang}})"
+  "prediction": "Model sentiment: {{label}} (language: {{lang}})",
+
+  "shared_title": "Shared with me",
+  "tab_owner": "Owner",
+  "tab_role": "Access",
+  "now_friends": "You are now friends.",
+  "remove_friend": "Remove friend",
+  "remove_friend_confirm": "Remove {{user}} from friends? Projects shared between you will no longer be accessible.",
+  "sent": "Sent invitations",
+  "waiting": "pending",
+  "cancel_invite": "Cancel"
 }

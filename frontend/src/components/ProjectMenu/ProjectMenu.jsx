@@ -1,39 +1,54 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageLayout from "../Layout/PageLayout";
 import ProjectProgress from "./ProjectProgress";
 import { MENU_SECTIONS } from "./menuConfig";
+import { api } from "../../api/client";
+import { useApiNotify } from "../../hooks/useApiError";
+import { useProjectLive } from "../../live/ProjectLive";
+import { confirmDialog, confirmDelete, notify } from "../../ui/notify";
+import "./ProjectMenu.css";
 
+// Narzędzia pod tytułem projektu (przewodnik, AI, członkowie, tytuł, usuwanie) – tylko dla właściciela.
 const TOOLS = MENU_SECTIONS.find((section) => section.id === "tools");
 const STAGES = MENU_SECTIONS.filter((section) => section.id !== "tools");
 const COLUMNS = [0, 1];
-import { api } from "../../api/client";
-import { useApiNotify } from "../../hooks/useApiError";
-import { confirmDelete, notify } from "../../ui/notify";
-import "./ProjectMenu.css";
 
 const ProjectMenu = () => {
   const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const notifyError = useApiNotify();
-  const [project, setProject] = useState(null);
-  const [completedSteps, setCompletedSteps] = useState([]);
+  // dane projektu z kontekstu – zmiany innych osób (tytuł, etapy) przychodzą na żywo
+  const { project, setProject, isOwner, canEdit, role, loadFailed } = useProjectLive();
+  const completedSteps = project?.approved_steps ?? [];
 
+  // błąd dostępu (403/404): komunikat i powrót na dashboard
   useEffect(() => {
-    api.get(`/api/projects/${id}/`)
-      .then((data) => {
-        setProject(data);
-        setCompletedSteps(data.approved_steps || []);
-      })
-      .catch(notifyError);
-  }, [id, notifyError]);
+    if (loadFailed) api.get(`/api/projects/${id}/`).catch(notifyError);
+  }, [loadFailed, id, notifyError]);
 
   const toggleStep = async (step) => {
     try {
       const data = await api.post(`/api/projects/${id}/steps/toggle/`, { step });
-      setCompletedSteps(data.approved_steps);
+      setProject((current) => ({ ...current, approved_steps: data.approved_steps }));
+    } catch (err) {
+      notifyError(err);
+    }
+  };
+
+  const leaveProject = async () => {
+    const confirmed = await confirmDialog({
+      title: t("live:leave_project"),
+      message: t("live:leave_confirm", { title: project?.title }),
+      confirmLabel: t("live:leave_project"),
+      danger: true,
+    });
+    if (!confirmed) return;
+    try {
+      await api.delete(`/api/projects/${id}/members/me/`);
+      navigate("/dashboard");
     } catch (err) {
       notifyError(err);
     }
@@ -85,6 +100,7 @@ const ProjectMenu = () => {
                   className="module-check"
                   aria-pressed={isDone}
                   title={t("menu:toggle_step")}
+                  disabled={!canEdit}
                   onClick={() => toggleStep(item.step)}
                 >
                   ✓
@@ -113,21 +129,33 @@ const ProjectMenu = () => {
             <h1>{project?.title}</h1>
             {project?.description && <p className="muted">{project.description}</p>}
 
-            <nav className="project-tools" aria-label={t(TOOLS.title)}>
-              {TOOLS.items.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  className={`tool-tile ${item.action === "delete" ? "danger" : ""}`}
-                  onClick={() => openItem(item)}
-                >
-                  <span className="icon-tile">
-                    <img src={item.icon} alt="" />
-                  </span>
-                  <span>{t(item.label)}</span>
+            {project && !isOwner && (
+              <div className="project-membership">
+                <span className="badge accent">{t(`live:role_${role}`)}</span>
+                <span className="muted">{t("live:owner_is", { owner: project.owner })}</span>
+                <button className="btn-ghost btn-sm" onClick={leaveProject}>
+                  {t("live:leave_project")}
                 </button>
-              ))}
-            </nav>
+              </div>
+            )}
+
+            {isOwner && (
+              <nav className="project-tools" aria-label={t(TOOLS.title)}>
+                {TOOLS.items.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className={`tool-tile ${item.action === "delete" ? "danger" : ""}`}
+                    onClick={() => openItem(item)}
+                  >
+                    <span className="icon-tile">
+                      <img src={item.icon} alt="" />
+                    </span>
+                    <span>{t(item.label)}</span>
+                  </button>
+                ))}
+              </nav>
+            )}
           </div>
 
           <ProjectProgress completed={completedSteps} />

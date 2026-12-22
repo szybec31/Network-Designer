@@ -4,7 +4,7 @@ from django.utils.timezone import now
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
-from .models import Building, FloorPlans, Friendship, Opinions, Projects, Threat, UserModel
+from .models import Building, FloorPlans, Friendship, Opinions, Projects, ProjectShare, Threat, UserModel
 
 # Użytkownik jest "online", jeśli odezwał się (ping co 30 s) w tym oknie czasowym
 ONLINE_THRESHOLD_SECONDS = 60
@@ -70,9 +70,14 @@ class PasswordChangeSerializer(serializers.Serializer):
 # --- Projekty ---
 
 class ProjectSerializer(serializers.ModelSerializer):
+    owner = serializers.CharField(source="user.username", read_only=True)
+    # rola zalogowanego użytkownika: "owner", "editor" albo "viewer" (ustawiana w widoku)
+    role = serializers.SerializerMethodField()
+
     class Meta:
         model = Projects
-        fields = ["project_id", "user", "title", "description", "date_created", "last_visited", "approved_steps"]
+        fields = ["project_id", "user", "owner", "role", "title", "description", "date_created", "last_visited",
+                  "approved_steps"]
         read_only_fields = ["project_id", "user", "date_created", "last_visited", "approved_steps"]
         extra_kwargs = {
             "title": {"error_messages": {"max_length": "Tytuł nie może mieć więcej niż 30 znaków."}},
@@ -81,6 +86,9 @@ class ProjectSerializer(serializers.ModelSerializer):
                 "error_messages": {"max_length": "Opis nie może mieć więcej niż 200 znaków."},
             },
         }
+
+    def get_role(self, obj):
+        return getattr(obj, "role", "owner")
 
 
 class ThreatSerializer(serializers.ModelSerializer):
@@ -108,26 +116,50 @@ class BuildingSerializer(serializers.ModelSerializer):
 
 # --- Znajomi i opinie ---
 
+def is_online(user):
+    last_seen = user.last_seen
+    return bool(last_seen) and (now() - last_seen).total_seconds() < ONLINE_THRESHOLD_SECONDS
+
+
 class FriendSerializer(serializers.ModelSerializer):
+    """Znajomy (relacja Friendship od zalogowanego użytkownika)."""
+    user_id = serializers.IntegerField(source="to_user.id", read_only=True)
     username = serializers.CharField(source="to_user.username", read_only=True)
     last_seen = serializers.DateTimeField(source="to_user.last_seen", read_only=True)
     is_online = serializers.SerializerMethodField()
 
     class Meta:
         model = Friendship
-        fields = ["id", "username", "status", "last_seen", "is_online"]
+        fields = ["id", "user_id", "username", "status", "last_seen", "is_online"]
 
     def get_is_online(self, obj):
-        last_seen = obj.to_user.last_seen
-        return bool(last_seen) and (now() - last_seen).total_seconds() < ONLINE_THRESHOLD_SECONDS
+        return is_online(obj.to_user)
 
 
 class FriendRequestSerializer(serializers.ModelSerializer):
-    username = serializers.CharField(source="from_user.username", read_only=True)
+    """Zaproszenie; `username` to druga osoba (nadawca otrzymanego albo adresat wysłanego)."""
+    username = serializers.SerializerMethodField()
 
     class Meta:
         model = Friendship
-        fields = ["id", "username"]
+        fields = ["id", "username", "created_at"]
+
+    def get_username(self, obj):
+        other = obj.to_user if obj.from_user_id == self.context["user"].id else obj.from_user
+        return other.username
+
+
+class ProjectMemberSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField(source="user.id", read_only=True)
+    username = serializers.CharField(source="user.username", read_only=True)
+    is_online = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProjectShare
+        fields = ["user_id", "username", "role", "is_online", "created_at"]
+
+    def get_is_online(self, obj):
+        return is_online(obj.user)
 
 
 class OpinionSerializer(serializers.ModelSerializer):

@@ -1,0 +1,78 @@
+/* Współpraca na żywo: pasek obecności w nagłówku, znaczniki zmian. */
+
+.presence-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.presence-avatars {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.presence-avatar {
+  width: 30px;
+  height: 30px;
+  margin-left: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: linear-gradient(135deg, var(--secondary), var(--accent));
+  color: var(--accent-contrast);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+.presence-avatar:first-child {
+  margin-left: 0;
+}
+
+.presence-avatar.more {
+  background: var(--surface-3);
+  color: var(--text-muted);
+}
+
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.live-status.open .live-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 25%, transparent);
+}
+
+.live-status.connecting .live-dot {
+  background: var(--warning);
+}
+
+/* Informacja o ostatniej zmianie innej osoby (np. nad tabelą modułu) */
+.live-change {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.live-change strong {
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .live-status-text {
+    display: none;
+  }
+}

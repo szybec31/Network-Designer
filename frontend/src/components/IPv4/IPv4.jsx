@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageLayout from "../Layout/PageLayout";
+import LiveNote from "../../live/LiveNote";
+import { useLiveDocument } from "../../live/ProjectLive";
 import { api, downloadFile } from "../../api/client";
 import { useApiNotify } from "../../hooks/useApiError";
 import "./IPv4.css";
@@ -17,17 +19,9 @@ const Addressing = () => {
   const [network, setNetwork] = useState("");
   const [counts, setCounts] = useState(SUBNET_SIZES.map(() => 0));
   const [includeVlans, setIncludeVlans] = useState(false);
-  const [vlans, setVlans] = useState([]);
-  const [table, setTable] = useState([]);
-
-  useEffect(() => {
-    Promise.all([api.get(`/api/projects/${id}/vlans/`), api.get(`/api/projects/${id}/ipv4/`)])
-      .then(([vlanData, ipv4Data]) => {
-        setVlans(vlanData);
-        setTable(ipv4Data);
-      })
-      .catch(notifyError);
-  }, [id, notifyError]);
+  // tabela adresacji liczona jest na serwerze; wynik trafia na żywo do wszystkich osób w projekcie
+  const { data: table = [], canEdit, lastChange } = useLiveDocument("ipv4");
+  const { data: vlans = [] } = useLiveDocument("vlan");
 
   const handleCountChange = (index, value) => {
     setCounts((prev) => prev.map((count, i) => (i === index ? Math.max(0, parseInt(value, 10) || 0) : count)));
@@ -53,7 +47,7 @@ const Addressing = () => {
     }
 
     try {
-      setTable(await api.post(`/api/projects/${id}/ipv4/`, { network: network.trim(), subnets }));
+      await api.post(`/api/projects/${id}/ipv4/`, { network: network.trim(), subnets });
       notify.success(t("ipv4:addressingSuccess"));
     } catch (err) {
       notifyError(err);
@@ -65,48 +59,50 @@ const Addressing = () => {
 
   return (
     <PageLayout backTo={`/project/${id}`} info={["ipv4:info_p1", "ipv4:info_p2"]}>
-      <main className="main-content ipv4-layout">
-        <div className="card ipv4-form-card">
-          <form onSubmit={handleSubmit} className="ipv4-form">
-            <h2>{t("ipv4:networkAddress")}</h2>
-            <input
-              type="text"
-              className="network-input"
-              value={network}
-              placeholder="150.48.128.0/18"
-              onChange={(e) => setNetwork(e.target.value)}
-              required
-            />
-            <div>
-              <label className="check">
-                <input type="checkbox" checked={includeVlans} onChange={(e) => setIncludeVlans(e.target.checked)} />
-                {t("ipv4:includeVlans")}
-              </label>
-            </div>
-
-            <h3 className="section-label">{t("ipv4:usableAddresses")}</h3>
-            <div className="subnet-sizes">
-            {SUBNET_SIZES.map((hosts, index) => (
-              <div key={hosts} className="subnet-size">
-                <span className="subnet-hosts">{hosts}</span>
-                <span className="muted">×</span>
-                <input
-                  type="number"
-                  className="number-of-networks"
-                  min="0"
-                  max="10000"
-                  value={counts[index]}
-                  onChange={(e) => handleCountChange(index, e.target.value)}
-                />
+      <main className={`main-content ipv4-layout ${canEdit ? "" : "read-only"}`}>
+        {canEdit && (
+          <div className="card ipv4-form-card">
+            <form onSubmit={handleSubmit} className="ipv4-form">
+              <h2>{t("ipv4:networkAddress")}</h2>
+              <input
+                type="text"
+                className="network-input"
+                value={network}
+                placeholder="150.48.128.0/18"
+                onChange={(e) => setNetwork(e.target.value)}
+                required
+              />
+              <div>
+                <label className="check">
+                  <input type="checkbox" checked={includeVlans} onChange={(e) => setIncludeVlans(e.target.checked)} />
+                  {t("ipv4:includeVlans")}
+                </label>
               </div>
-            ))}
-            </div>
 
-            <button type="submit" className="btn-primary btn-block">
-              {t("ipv4:performAddressing")}
-            </button>
-          </form>
-        </div>
+              <h3 className="section-label">{t("ipv4:usableAddresses")}</h3>
+              <div className="subnet-sizes">
+              {SUBNET_SIZES.map((hosts, index) => (
+                <div key={hosts} className="subnet-size">
+                  <span className="subnet-hosts">{hosts}</span>
+                  <span className="muted">×</span>
+                  <input
+                    type="number"
+                    className="number-of-networks"
+                    min="0"
+                    max="10000"
+                    value={counts[index]}
+                    onChange={(e) => handleCountChange(index, e.target.value)}
+                  />
+                </div>
+              ))}
+              </div>
+
+              <button type="submit" className="btn-primary btn-block">
+                {t("ipv4:performAddressing")}
+              </button>
+            </form>
+          </div>
+        )}
 
         <div className="card ipv4-table-card">
           <div className="card-header">
@@ -150,6 +146,7 @@ const Addressing = () => {
           ) : (
             <p className="empty-state">—</p>
           )}
+          <LiveNote lastChange={lastChange} canEdit={canEdit} />
         </div>
       </main>
     </PageLayout>

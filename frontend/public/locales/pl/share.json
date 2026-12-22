@@ -1,0 +1,17 @@
+{
+  "info_p1": "Udostępnij projekt znajomym. Rola „Odczyt” pozwala przeglądać wszystkie moduły, a „Edycja” – także je zmieniać. Narzędzia zarządzające projektem (asystent AI, tytuł, członkowie, usuwanie) pozostają tylko dla Ciebie.",
+  "info_p2": "Zmiany wprowadzane przez członków są widoczne na żywo u wszystkich osób, które mają projekt otwarty.",
+  "members_title": "Członkowie projektu",
+  "add_title": "Udostępnij znajomemu",
+  "roles_hint": "Odczyt – podgląd wszystkich modułów. Edycja – podgląd i zmiany w modułach.",
+  "role": "Rola",
+  "remove": "Odbierz dostęp",
+  "remove_confirm": "Odebrać dostęp do projektu użytkownikowi {{user}}?",
+  "shared": "Udostępniono projekt użytkownikowi {{user}}.",
+  "in_project": "w projekcie",
+  "no_members": "Projekt nie jest jeszcze nikomu udostępniony.",
+  "no_friends": "Nie masz jeszcze znajomych.",
+  "all_shared": "Projekt jest udostępniony wszystkim znajomym.",
+  "go_dashboard": "Dodaj znajomych na pulpicie.",
+  "share_btn": "Udostępnij"
+}

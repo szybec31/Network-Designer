@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageLayout from "../Layout/PageLayout";
 import { api, mediaUrl } from "../../api/client";
 import { useApiError } from "../../hooks/useApiError";
 import "../FloorPlan/Buildings.css";
+import { useLiveEvent } from "../../live/ProjectLive";
 
 // Wybór piętra przed otwarciem edytora: schematu fizycznego (mode="physical") lub planu WiFi (mode="wifi").
 const MODES = {
@@ -21,11 +22,16 @@ const FloorSelect = ({ mode }) => {
   const [error, setError] = useState(null);
   const { ns } = MODES[mode];
 
-  useEffect(() => {
+  const fetchBuildings = useCallback(() => {
     api.get(`/api/projects/${id}/buildings/`)
       .then(setBuildings)
       .catch((err) => setError(handleError(err)));
   }, [id, handleError]);
+
+  useEffect(() => {
+    fetchBuildings();
+  }, [fetchBuildings]);
+  useLiveEvent("buildings.changed", fetchBuildings);
 
   return (
     <PageLayout backTo={`/project/${id}`} info={[`${ns}:info_p1`, `${ns}:info_p2`]}>

@@ -6,6 +6,7 @@ import { api, mediaUrl } from "../../api/client";
 import { useApiNotify } from "../../hooks/useApiError";
 import "./Buildings.css";
 import { confirmDelete, notify } from "../../ui/notify";
+import { useLiveEvent, useProjectLive } from "../../live/ProjectLive";
 
 // Budynki projektu i plany ich pięter (obrazy).
 const FloorPlansPage = () => {
@@ -36,6 +37,10 @@ const FloorPlansPage = () => {
   useEffect(() => {
     fetchBuildings();
   }, [fetchBuildings]);
+
+  // budynki i piętra zmienione przez inną osobę w projekcie
+  const { canEdit } = useProjectLive() ?? {};
+  useLiveEvent("buildings.changed", fetchBuildings);
 
   const updateBuilding = (buildingId, update) =>
     setBuildings((prev) => prev.map((b) => (b.building_id === buildingId ? update(b) : b)));
@@ -125,16 +130,18 @@ const FloorPlansPage = () => {
             {/* =========================
                 PANEL DODAWANIA BUDYNKU
             ========================= */}
-            <div className="add-building-panel">
-              <form className="add-building-form" onSubmit={handleAddBuilding}>
-                <input
-                  placeholder={t("floorplan:buildingPlaceholder")}
-                  value={buildingName}
-                  onChange={(e) => setBuildingName(e.target.value)}
-                />
-                <button type="submit" className="btn-primary">+ {t("floorplan:addBuildingBtn")}</button>
-              </form>
-            </div>
+            {canEdit && (
+              <div className="add-building-panel">
+                <form className="add-building-form" onSubmit={handleAddBuilding}>
+                  <input
+                    placeholder={t("floorplan:buildingPlaceholder")}
+                    value={buildingName}
+                    onChange={(e) => setBuildingName(e.target.value)}
+                  />
+                  <button type="submit" className="btn-primary">+ {t("floorplan:addBuildingBtn")}</button>
+                </form>
+              </div>
+            )}
           </div>
 
           <div className="buildings-list">
@@ -150,12 +157,14 @@ const FloorPlansPage = () => {
                 <div className="building-header">
                   <h2 className="building-title">{building.name}</h2>
 
-                  <button
-                    className="btn-danger btn-sm"
-                    onClick={() => handleDeleteBuilding(building.building_id)}
-                  >
-                    {t("floorplan:deleteBuildingBtn")}
-                  </button>
+                  {canEdit && (
+                    <button
+                      className="btn-danger btn-sm"
+                      onClick={() => handleDeleteBuilding(building.building_id)}
+                    >
+                      {t("floorplan:deleteBuildingBtn")}
+                    </button>
+                  )}
                 </div>
 
                 <div className="floor-grid">
@@ -165,15 +174,17 @@ const FloorPlansPage = () => {
                       className="floor-tile selectable"
                       onClick={() => setPreview({ buildingId: building.building_id, index })}
                     >
-                      <button
-                        className="btn-danger btn-icon floor-delete"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteFloor(plan.floor_id, building.building_id);
-                        }}
-                      >
-                        ✕
-                      </button>
+                      {canEdit && (
+                        <button
+                          className="btn-danger btn-icon floor-delete"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteFloor(plan.floor_id, building.building_id);
+                          }}
+                        >
+                          ✕
+                        </button>
+                      )}
                       <img
                         src={mediaUrl(plan.image)}
                         alt={plan.title}
@@ -182,45 +193,47 @@ const FloorPlansPage = () => {
                     </div>
                   ))}
 
-                  <div className="floor-tile add-floor-tile">
-                    {activeBuildingId === building.building_id ? (
-                      <form
-                        className="inline-floor-form"
-                        onSubmit={(e) => handleAddFloor(e, building.building_id)}
-                      >
-                        <input
-                          placeholder={t("floorplan:floorPlaceholder")}
-                          value={floorTitle}
-                          onChange={(e) => setFloorTitle(e.target.value)}
-                        />
+                  {canEdit && (
+                    <div className="floor-tile add-floor-tile">
+                      {activeBuildingId === building.building_id ? (
+                        <form
+                          className="inline-floor-form"
+                          onSubmit={(e) => handleAddFloor(e, building.building_id)}
+                        >
+                          <input
+                            placeholder={t("floorplan:floorPlaceholder")}
+                            value={floorTitle}
+                            onChange={(e) => setFloorTitle(e.target.value)}
+                          />
 
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg"
-                          onChange={(e) => setFloorImage(e.target.files[0])}
-                        />
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg"
+                            onChange={(e) => setFloorImage(e.target.files[0])}
+                          />
 
-                        <div className="form-actions">
-                          <button type="button" className="btn-ghost" onClick={resetFloorForm}>
-                            ✕
-                          </button>
-                          <button type="submit" className="btn-primary" disabled={loading}>
-                            ✓
-                          </button>
+                          <div className="form-actions">
+                            <button type="button" className="btn-ghost" onClick={resetFloorForm}>
+                              ✕
+                            </button>
+                            <button type="submit" className="btn-primary" disabled={loading}>
+                              ✓
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
+                        <div
+                          className="add-floor-trigger"
+                          onClick={() =>
+                            setActiveBuildingId(building.building_id)
+                          }
+                        >
+                          <span>+</span>
+                          <p>{t("floorplan:addFloorBtn")}</p>
                         </div>
-                      </form>
-                    ) : (
-                      <div
-                        className="add-floor-trigger"
-                        onClick={() =>
-                          setActiveBuildingId(building.building_id)
-                        }
-                      >
-                        <span>+</span>
-                        <p>{t("floorplan:addFloorBtn")}</p>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </section>
             ))}

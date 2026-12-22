@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useCallback, useState, useEffect, useMemo, useRef } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {Stage,Layer,Image as KonvaImage,Line,Circle,Group,Text,Rect,} from "react-konva";
 import useImage from "use-image";
 import PageLayout from "../Layout/PageLayout";
@@ -7,6 +8,8 @@ import { api, mediaUrl } from "../../api/client";
 import { useApiNotify } from "../../hooks/useApiError";
 import "./PhysicalDiagram.css";
 import { notify } from "../../ui/notify";
+import { useLiveEvent, useProjectLive } from "../../live/ProjectLive";
+import { live } from "../../live/connection";
 
 /* =========================
    KONFIGURACJA URZĄDZEŃ
@@ -197,6 +200,7 @@ const getObjectSize = (category) => {
    GŁÓWNY KOMPONENT
 ========================= */
 const PhysicalDiagram = () => {
+  const { t } = useTranslation();
   const { id: projectId, floorId } = useParams();
   const notifyError = useApiNotify();
 
@@ -903,7 +907,7 @@ const PhysicalDiagram = () => {
   const isCalibrateMode = mode === MODES.CALIBRATE;
 
 // Pobierz dane fizyczne z backendu
-useEffect(() => {
+const loadPhysicalData = useCallback(() => {
   api.get(physicalUrl)
     .then((data) => {
       setFloor(data.floor);
@@ -917,6 +921,19 @@ useEffect(() => {
     })
     .catch(notifyError);
 }, [physicalUrl, notifyError]);
+
+useEffect(() => {
+  loadPhysicalData();
+}, [loadPhysicalData]);
+
+// Inna osoba zapisała schemat tego piętra – wczytujemy jej wersję.
+// (Moduł zapisuje całość przyciskiem "Zapisz"; edycja na żywo – po przebudowie modułu.)
+const { canEdit } = useProjectLive() ?? {};
+useLiveEvent("physical.changed", (message) => {
+  if (String(message.floor) !== String(floorId) || message.by?.id === live.user?.id) return;
+  loadPhysicalData();
+  notify.info(t("live:physical_reloaded", { user: message.by?.username }));
+});
 
 // Zapisz dane fizyczne do backendu
 const savePhysicalData = async () => {
@@ -1242,13 +1259,15 @@ return (
                 <div className="mode-icon">📷</div>
                 <span>Export</span>
               </button>
-              <button
-                onClick={savePhysicalData}
-                className={`mode-btn export-btn`}
-              >
-                <div className="mode-icon">💾</div>
-                <span>Zapisz</span>
-              </button>
+              {canEdit && (
+                <button
+                  onClick={savePhysicalData}
+                  className={`mode-btn export-btn`}
+                >
+                  <div className="mode-icon">💾</div>
+                  <span>Zapisz</span>
+                </button>
+              )}
             </div>
 
             <div className="mode-info">

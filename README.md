@@ -60,9 +60,17 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
 
 - Wybór języka (polski lub angielski)
 - Wysyłanie zaproszeń do znajomych innym użytkownikom
-  - Akceptacja lub odrzucenie zaproszenia
+  - Akceptacja lub odrzucenie zaproszenia, wycofanie wysłanego zaproszenia
+  - Usuwanie znajomych
 - Wyświetlanie listy znajomych
   - Bieżące wyświetlanie statusu znajomego (Online/Offline)
+- Współpraca nad projektem na żywo
+  - Udostępnianie projektu znajomym z rolą „Odczyt” albo „Edycja”
+  - Członkowie mają dostęp do wszystkich modułów; narzędzia zarządzające projektem
+    (asystent AI, tytuł i opis, członkowie, usuwanie) pozostają dla właściciela
+  - Zmiany w kosztorysie, VLAN-ach, adresacji IPv4, modelach urządzeń i schemacie logicznym
+    są widoczne u innych osób od razu (WebSocket), bez przycisku „Zapisz”
+  - Widać, kto jest w projekcie i w którym module
 - Dodawanie planów Budynków/Pięter
   - Tworzenie budynków (podanie nazwy)
   - Tworzenie pięter w obrębie budynku (dodanie planów)
@@ -98,13 +106,14 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
     DEEPSEEK_API_KEY=                # klucz API z https://openrouter.ai
     GOOGLE_CLIENT_ID=                # client_id z Google Cloud Console
     GOOGLE_CLIENT_SECRET=            # secret z Google Cloud Console
+    REDIS_URL=                       # opcjonalnie, np. redis://127.0.0.1:6379/0 (patrz niżej)
     ```
 7. Stwórz plik .env dla Frontendu:
     ```
     REACT_APP_API_URL=http://127.0.0.1:8000    # adres backendu do endpointów
     REACT_APP_GOOGLE_CLIENT_ID=                # client_id Google Cloud Console
     ```
-8. Uruchom Backend:
+8. Uruchom Backend (runserver obsługuje też WebSockety – działa przez Daphne):
     ```
     python manage.py runserver
     ```
@@ -113,8 +122,36 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
     cd frontend
     npm start
     ```
+## Współpraca na żywo na serwerze (WebSockety)
+
+Backend jest aplikacją ASGI (`Network_Designer/asgi.py`): HTTP obsługuje Django, a połączenie
+`ws/live/` – Django Channels. Na serwerze:
+
+1. Uruchom backend serwerem ASGI zamiast WSGI, np.:
+    ```
+    daphne -b 127.0.0.1 -p 8000 Network_Designer.asgi:application
+    ```
+2. Przy więcej niż jednym procesie serwera zainstaluj Redis i ustaw `REDIS_URL` w `.env`
+   (bez niego zdarzenia trafiają tylko do osób połączonych z tym samym procesem).
+3. Dodaj adres frontendu do `CORS_ALLOWED_ORIGINS` w `settings.py` – ta sama lista określa,
+   skąd wolno łączyć się z WebSocketem.
+4. Przekaż WebSockety przez nginx:
+    ```
+    location /ws/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 3600s;
+    }
+    ```
+
+Bez działających WebSocketów aplikacja nadal działa: moduły wczytują się i zapisują przez REST,
+ale zmiany innych osób widać dopiero po odświeżeniu strony.
+
 ## Stos technologiczny:
-- Python – framework Django, REST framework
+- Python – framework Django, REST framework, Django Channels (WebSockety)
 - HTML, CSS, React.js
 - Baza danych MySQL
 

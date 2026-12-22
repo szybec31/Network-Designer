@@ -6,6 +6,11 @@ django-cors-headers==4.7.0
 mysqlclient==2.2.7
 pillow==12.0.0
 
+# WebSockety – współpraca na żywo (channels-redis tylko gdy ustawiono REDIS_URL)
+channels==4.3.2
+channels-redis==4.3.0
+daphne==4.2.3
+
 # Konfiguracja, integracje zewnętrzne
 python-dotenv==1.1.0
 requests==2.32.4
