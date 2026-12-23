@@ -1,4 +1,5 @@
 import os
+import uuid
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
@@ -76,6 +77,13 @@ class Projects(models.Model):
     approved_steps = models.JSONField(default=list, blank=True)
 
     cost_estimate = models.JSONField(null=True, blank=True)
+    # mapa myśli: {nodes: [{id, parent, text, x, y, kind, color, note, collapsed}]}
+    mindmap = models.JSONField(null=True, blank=True)
+    workgroups = models.JSONField(null=True, blank=True)
+    # szacowanie ruchu: {settings: {...}, profiles: {zasób: {...}}, groups: {klucz grupy: {...}}}
+    traffic = models.JSONField(null=True, blank=True)
+    # waluta podsumowań i kursy walut: {display, rates: {EUR, USD}, date, source}
+    currency = models.JSONField(null=True, blank=True)
     vlan = models.JSONField(null=True, blank=True)
     ipv4 = models.JSONField(null=True, blank=True)
     devices = models.JSONField(default=list)
@@ -115,28 +123,40 @@ class Building(models.Model):
     building_id = models.BigAutoField(primary_key=True,db_column="building_id")
     project_id = models.ForeignKey(Projects, on_delete=models.CASCADE, db_column="project_id")
     name = models.CharField(max_length=150,db_column="title")
+    # adres, przeznaczenie, uwagi (np. "Biurowiec, ul. Prosta 1")
+    description = models.CharField(max_length=300, blank=True, default="")
+
     class Meta:
         db_table = "buildings"
+        ordering = ["building_id"]
 
 
 def numbered_upload_path(instance, filename):
-    ext = filename.split('.')[-1]
-    building = instance.building.building_id if instance.building else 'new'
-    existing_images = FloorPlans.objects.filter(building=instance.building).count()
-    next_number = existing_images + 1
-    filename = f"project_B{building}_img_nr_{next_number}.{ext}"
-    return os.path.join("UserPlans", filename)
+    """Unikalna nazwa pliku planu: project_B<budynek>_<losowy fragment>.<rozszerzenie>."""
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else 'png'
+    building = instance.building.building_id if instance.building_id else 'new'
+    return os.path.join("UserPlans", f"project_B{building}_{uuid.uuid4().hex[:12]}.{ext}")
 
 
 class FloorPlans(models.Model):
     floor_id = models.BigAutoField(primary_key=True,db_column="floor_id")
     title = models.CharField(max_length=150,db_column="title")
+    # kondygnacja: -1 piwnica, 0 parter, 1 pierwsze piętro...
+    level = models.IntegerField(default=0)
     image = models.ImageField(upload_to=numbered_upload_path,validators=[validate_image_type,validate_image_size],db_column="image")
+    # wymiary obrazu ustawiane przy wgraniu pliku (bez odczytu pliku przy każdym pobraniu piętra)
+    image_width = models.PositiveIntegerField(null=True, blank=True)
+    image_height = models.PositiveIntegerField(null=True, blank=True)
+    # skala planu w pikselach oryginalnego obrazu:
+    # {points: [[x1, y1], [x2, y2]], distance_m, px_per_m}
+    scale = models.JSONField(null=True, blank=True)
     building = models.ForeignKey(Building,on_delete=models.CASCADE,db_column="building_id", related_name="floorplans",)
     physical = models.JSONField(null=True, blank=True)
     wifi = models.JSONField(null=True, blank=True, db_column="wifi")
+
     class Meta:
         db_table = "floorplans"
+        ordering = ["level", "floor_id"]
 
 
 User = settings.AUTH_USER_MODEL

@@ -1,0 +1,291 @@
+/* Mapa myśli: płótno | panel węzła */
+
+.main-content.mindmap-page {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 20px;
+  max-width: 1680px;
+}
+
+.mindmap-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+}
+
+.mindmap-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mindmap-toolbar .toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoom-level {
+  min-width: 46px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mindmap-canvas {
+  position: relative;
+  height: calc(100vh - var(--header-height) - 230px);
+  min-height: 480px;
+  overflow: hidden;
+  cursor: grab;
+  background-color: #0b1220;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  touch-action: none;
+}
+
+.mindmap-canvas:focus-visible {
+  border-color: rgba(34, 211, 238, 0.5);
+}
+
+.mindmap-canvas.panning {
+  cursor: grabbing;
+}
+
+.mindmap-canvas svg {
+  display: block;
+  user-select: none;
+}
+
+.mm-node {
+  cursor: pointer;
+}
+
+.mm-node.editable {
+  cursor: move;
+}
+
+.mm-node:hover > rect:not(.mm-selection) {
+  filter: brightness(1.15);
+}
+
+.mm-toggle {
+  cursor: pointer;
+}
+
+.mm-edit {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.15), var(--shadow-lg);
+}
+
+.mindmap-empty {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+}
+
+.mindmap-empty p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.mindmap-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+
+/* --- Panel boczny --- */
+.mindmap-panel {
+  display: flex;
+  flex: 0 0 300px;
+  flex-direction: column;
+  gap: 14px;
+  align-self: flex-start;
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+  max-height: calc(100vh - var(--header-height) - 40px);
+  overflow-y: auto;
+}
+
+.mindmap-panel h3 {
+  margin: 0;
+}
+
+.mindmap-panel textarea {
+  resize: vertical;
+}
+
+.kind-picker,
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kind-picker .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 550;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.kind-picker .chip.selected {
+  color: var(--text);
+  border-color: rgba(34, 211, 238, 0.55);
+  background: rgba(34, 211, 238, 0.1);
+}
+
+.kind-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #0b1220;
+  background: var(--text-faint);
+  border-radius: 50%;
+}
+
+.kind-question .kind-dot,
+.kind-dot.kind-question { background: #fbbf24; }
+.kind-requirement .kind-dot,
+.kind-dot.kind-requirement { background: #34d399; }
+.kind-risk .kind-dot,
+.kind-dot.kind-risk { background: #f87171; }
+.kind-dot.kind-idea { background: var(--surface-3); color: var(--text-muted); }
+
+.swatch {
+  width: 26px;
+  min-width: 0;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.swatch.selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kind-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kind-summary li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.kind-summary strong {
+  margin-left: auto;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mindmap-panel .link-button {
+  display: block;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 6px 8px;
+  width: 100%;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: normal;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.mindmap-panel .link-button:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.mindmap-panel .small {
+  font-size: 0.82rem;
+}
+
+.panel-hint {
+  margin-top: auto;
+  line-height: 1.5;
+}
+
+@media (max-width: 1000px) {
+  .main-content.mindmap-page {
+    flex-direction: column;
+  }
+
+  .mindmap-panel {
+    position: static;
+    flex-basis: auto;
+    max-height: none;
+  }
+}

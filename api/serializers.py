@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.timezone import now
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
+from PIL import Image
 
 from .models import Building, FloorPlans, Friendship, Opinions, Projects, ProjectShare, Threat, UserModel
 
@@ -99,11 +100,48 @@ class ThreatSerializer(serializers.ModelSerializer):
 
 # --- Infrastruktura fizyczna ---
 
+def _validate_scale(value):
+    """Skala planu: dwa punkty na obrazie i odległość między nimi w metrach."""
+    if value is None:
+        return None
+    try:
+        points = value["points"]
+        (x1, y1), (x2, y2) = [(float(x), float(y)) for x, y in points]
+        distance_m = float(value["distance_m"])
+    except (KeyError, TypeError, ValueError):
+        raise serializers.ValidationError("Skala musi zawierać dwa punkty i odległość w metrach.", "invalid_scale")
+    pixels = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+    if distance_m <= 0 or pixels < 1:
+        raise serializers.ValidationError("Punkty skali muszą być różne, a odległość większa od zera.", "invalid_scale")
+    return {"points": [[x1, y1], [x2, y2]], "distance_m": distance_m, "px_per_m": round(pixels / distance_m, 4)}
+
+
 class FloorPlanSerializer(serializers.ModelSerializer):
+    """Piętro bez schematu fizycznego (ten ma własny endpoint) – lista budynków zostaje lekka."""
+
     class Meta:
         model = FloorPlans
-        fields = ["floor_id", "title", "image", "building", "physical"]
-        read_only_fields = ["floor_id", "building", "physical"]
+        fields = ["floor_id", "title", "level", "image", "image_width", "image_height", "scale", "building"]
+        read_only_fields = ["floor_id", "image_width", "image_height", "building"]
+        extra_kwargs = {"title": {"error_messages": {"blank": "Nazwa piętra jest wymagana."}}}
+
+    def validate_scale(self, value):
+        return _validate_scale(value)
+
+    @staticmethod
+    def _with_dimensions(validated_data):
+        image = validated_data.get("image")
+        if image:
+            image.seek(0)
+            validated_data["image_width"], validated_data["image_height"] = Image.open(image).size
+            image.seek(0)
+        return validated_data
+
+    def create(self, validated_data):
+        return super().create(self._with_dimensions(validated_data))
+
+    def update(self, instance, validated_data):
+        return super().update(instance, self._with_dimensions(validated_data))
 
 
 class BuildingSerializer(serializers.ModelSerializer):
@@ -111,7 +149,8 @@ class BuildingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Building
-        fields = ["building_id", "name", "floors"]
+        fields = ["building_id", "name", "description", "floors"]
+        extra_kwargs = {"name": {"error_messages": {"blank": "Nazwa budynku jest wymagana."}}}
 
 
 # --- Znajomi i opinie ---

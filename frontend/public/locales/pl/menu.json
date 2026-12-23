@@ -28,5 +28,7 @@
   "info_lab": "Przewodnik",
   "toggle_step": "Kliknij, aby oznaczyć moduł jako wykonany",
   "soon": "Wkrótce",
-  "steps_done": "{{done}} z {{total}} modułów wykonanych"
+  "steps_done": "{{done}} z {{total}} modułów wykonanych",
+  "workgroups_lab": "Grupy robocze",
+  "traffic_lab": "Szacowanie ruchu"
 }

@@ -1,0 +1,261 @@
+/* Grupy robocze */
+
+/* karty jedna pod drugą, na pełną szerokość, strona wyśrodkowana */
+.main-content.workgroups-page {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  max-width: 1480px;
+}
+
+.workgroups-header {
+  align-items: flex-start;
+}
+
+.workgroups-header p {
+  margin: 6px 0 0;
+  max-width: 640px;
+}
+
+/* --- Podsumowanie --- */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* --- Tabela --- */
+.workgroups-table td {
+  vertical-align: top;
+}
+
+.group-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.group-location {
+  margin-top: 2px;
+  font-size: 0.82rem;
+}
+
+.warn-icon {
+  color: var(--warning);
+  cursor: help;
+}
+
+.workgroups-table .spec-chips {
+  min-width: 180px;
+  max-width: 340px;
+}
+
+.group-notes {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.priority::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.priority-medium::before {
+  background: var(--warning);
+}
+
+.priority-high::before {
+  background: var(--danger);
+}
+
+.workgroups-page .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.workgroups-page .empty-state p {
+  margin: 0;
+}
+
+/* --- Formularz grupy --- */
+.workgroup-modal {
+  width: min(760px, 100%);
+}
+
+.workgroup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.hosts-estimate {
+  margin-top: -6px;
+}
+
+.hosts-estimate strong {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.chip-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-picker .chip {
+  min-height: 0;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 550;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.chip-picker .chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.chip-picker .chip.selected {
+  color: var(--accent);
+  background: rgba(34, 211, 238, 0.1);
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+.custom-resource {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.custom-resource input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --- Szablony --- */
+.templates-intro {
+  margin: -8px 0 16px;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.template-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 0;
+  padding: 14px;
+  text-align: left;
+  white-space: normal;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.template-card:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+.template-card .muted {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.template-resources {
+  font-size: 0.8rem;
+  font-weight: 450;
+  color: var(--text-faint);
+}
+
+/* --- Pytania pomocnicze --- */
+.workgroup-hints summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.workgroup-hints ol {
+  margin: 14px 0 10px;
+  padding-left: 20px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .stat-row,
+  .form-grid,
+  .form-grid.three,
+  .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .form-grid,
+  .form-grid.three,
+  .template-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.workgroup-form .field-hint {
+  text-align: left;
+}

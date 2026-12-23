@@ -1,6 +1,9 @@
 /* Kosztorys – karta i pasek akcji: .module-card / .toolbar w styles/theme.css */
 
-.cost-card .device { width: 46%; }
-.cost-card .quantity { width: 16%; }
-.cost-card .cost { width: 20%; }
-.cost-card .total { width: 18%; }
+.cost-card .device { width: 40%; }
+.cost-card .quantity { width: 13%; }
+.cost-card .cost { width: 17%; }
+.cost-card .currency { width: 10%; }
+.cost-card .total { width: 20%; }
+
+.cost-card .summary .num { vertical-align: top; }

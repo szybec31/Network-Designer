@@ -21,7 +21,9 @@ export const MENU_SECTIONS = [
     id: "discovery",
     title: "menu:info_gather",
     items: [
-      { step: "mind", label: "menu:mind", icon: "/icons/mind.png", globalPath: "/placeholder" },
+      { step: "mind", label: "menu:mind", icon: "/icons/mind.png", path: "mind-map" },
+      { step: "workgroups", label: "menu:workgroups_lab", icon: "/icons/workgroups.svg", path: "workgroups" },
+      { step: "traffic", label: "menu:traffic_lab", icon: "/icons/traffic.svg", path: "traffic" },
       { step: "security", label: "menu:sec_lab", icon: "/icons/security.png", globalPath: "/placeholder" },
       { step: "floor-plan", label: "menu:add_plan_lab", icon: "/icons/floor.png", path: "floor-plan" },
     ],

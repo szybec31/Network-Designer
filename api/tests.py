@@ -1,15 +1,22 @@
+import io
+import shutil
+import tempfile
 from unittest import mock
+
+from PIL import Image
 
 from channels.db import database_sync_to_async
 from channels.routing import URLRouter
 from channels.testing import WebsocketCommunicator
 from django.core.cache import cache
-from django.test import TransactionTestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TransactionTestCase, override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from api.addressing import generate_subnets
+from api.live.documents import LiveError, apply_module_ops
 from api.live.ops import OpError, apply_ops
 from api.live.routing import websocket_urlpatterns
 from api.models import Building, FloorPlans, Friendship, Projects, ProjectShare, UserModel
@@ -185,6 +192,74 @@ class ModuleTests(AuthenticatedTestCase):
                 self.assertEqual(self.client.put(url, data, format="json").data, data)
                 self.assertEqual(self.client.get(url).data, data)
 
+    def test_workgroups_roundtrip_and_csv(self):
+        url = f"/api/projects/{self.pk}/workgroups/"
+        group = {"_key": "k1", "name": "Księgowość", "users": 6, "devices_per_user": 1.5, "shared_devices": 2,
+                 "resources": ["erp", "Program płacowy"], "location": "Budynek A, p. 1", "access": "wired",
+                 "sensitivity": "confidential", "priority": "high", "notes": ""}
+        self.assertEqual(self.client.put(url, [group], format="json").data, [group])
+        self.assertEqual(self.client.get(url).data, [group])
+        csv = self.client.get(f"{url}export/").content.decode("utf-8-sig")
+        self.assertIn('Księgowość,6,1.5,2,11,"System ERP / księgowy, Program płacowy"', csv)
+        self.assertIn("Poufne,Wysoki", csv)
+
+    def test_mindmap_roundtrip(self):
+        url = f"/api/projects/{self.pk}/mindmap/"
+        self.assertEqual(self.client.get(url).data, {})
+        data = {"nodes": [{"id": "root", "parent": None, "text": "Biuro", "x": 0, "y": 0},
+                          {"id": "n1", "parent": "root", "text": "Ilu pracowników?", "x": 240, "y": 0,
+                           "kind": "question"}]}
+        self.assertEqual(self.client.put(url, data, format="json").data, data)
+        self.assertEqual(self.client.get(url).data, data)
+        self.assertEqual(self.client.put(url, [], format="json").data["code"], "invalid_format")
+
+    def test_traffic_roundtrip(self):
+        url = f"/api/projects/{self.pk}/traffic/"
+        self.assertEqual(self.client.get(url).data, {})
+        data = {"settings": {"concurrency": 60, "growth": 30, "utilization": 70},
+                "profiles": {"erp": {"dest": "server", "down": 400, "up": 150, "basis": "user"}},
+                "groups": {"g1": {"concurrency": 80}}}
+        self.assertEqual(self.client.put(url, data, format="json").data, data)
+        self.assertEqual(self.client.get(url).data, data)
+        self.assertEqual(self.client.put(url, [], format="json").data["code"], "invalid_format")
+
+    def test_currency_roundtrip_and_cost_csv(self):
+        url = f"/api/projects/{self.pk}/currency/"
+        self.assertEqual(self.client.get(url).data, {})
+        settings_ = {"display": "EUR", "rates": {"EUR": 4.25, "USD": 3.9}, "date": "2026-12-21", "source": "manual"}
+        self.assertEqual(self.client.put(url, settings_, format="json").data, settings_)
+        self.assertEqual(self.client.put(url, [1], format="json").data["code"], "invalid_format")
+
+        cost = f"/api/projects/{self.pk}/cost-estimate/"
+        self.client.put(cost, [{"item": "Switch", "quantity": "2", "price": "100", "currency": "EUR", "total": 200},
+                               {"item": "Kabel", "quantity": "1", "price": "5", "total": 5}], format="json")
+        csv = self.client.get(f"{cost}export/").content.decode("utf-8-sig")
+        self.assertIn("Nazwa,Liczba,Koszt,Waluta,Suma", csv)
+        self.assertIn("Switch,2,100,EUR,200", csv)
+        self.assertIn("Kabel,1,5,PLN,5", csv)  # wiersze bez waluty to złotówki
+
+    def test_exchange_rates(self):
+        from unittest import mock
+        from django.core.cache import cache
+        import requests as http
+
+        cache.delete("nbp_rates")
+        table = [{"effectiveDate": "2026-12-21", "rates": [
+            {"code": "USD", "mid": 3.91}, {"code": "EUR", "mid": 4.26}, {"code": "CHF", "mid": 4.5}]}]
+        with mock.patch("api.views.modules.requests.get") as get:
+            get.return_value.json.return_value = table
+            get.return_value.raise_for_status.return_value = None
+            res = self.client.get("/api/exchange-rates/")
+            self.assertEqual(res.data, {"rates": {"USD": 3.91, "EUR": 4.26}, "date": "2026-12-21", "source": "NBP"})
+            self.client.get("/api/exchange-rates/")
+            self.assertEqual(get.call_count, 1)  # drugi raz z pamięci podręcznej
+
+        cache.delete("nbp_rates")
+        with mock.patch("api.views.modules.requests.get", side_effect=http.ConnectionError):
+            res = self.client.get("/api/exchange-rates/")
+        self.assertEqual(res.status_code, status.HTTP_502_BAD_GATEWAY)
+        self.assertEqual(res.data["code"], "rates_unavailable")
+
     def test_put_rejects_wrong_type(self):
         res = self.client.put(f"/api/projects/{self.pk}/vlans/", {"a": 1}, format="json")
         self.assertEqual(res.data["code"], "invalid_format")
@@ -231,25 +306,108 @@ class ModuleTests(AuthenticatedTestCase):
         self.assertEqual((res.status_code, res.data["code"]), (502, "ai_error"))
 
 
+def png_upload(width=40, height=20, name="plan.png"):
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), "white").save(buffer, "PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
+
+
+class BuildingTests(AuthenticatedTestCase):
+    def setUp(self):
+        super().setUp()
+        self.media = tempfile.mkdtemp()
+        self.override = override_settings(MEDIA_ROOT=self.media)
+        self.override.enable()
+        self.project = self.make_project()
+        self.url = f"/api/projects/{self.project.pk}/buildings/"
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.media, ignore_errors=True)
+        super().tearDown()
+
+    def test_building_crud_and_floor_order(self):
+        res = self.client.post(self.url, {"name": "A", "description": "Biurowiec"}, format="json")
+        bid = res.data["building_id"]
+        self.assertEqual(res.data["description"], "Biurowiec")
+        self.assertEqual(self.client.post(self.url, {"name": ""}, format="json").status_code, 400)
+
+        floors = f"{self.url}{bid}/floors/"
+        first = self.client.post(floors, {"title": "Piętro 1", "level": 1, "image": png_upload()}, format="multipart")
+        self.assertEqual((first.data["image_width"], first.data["image_height"]), (40, 20))
+        self.client.post(floors, {"title": "Parter", "level": 0, "image": png_upload()}, format="multipart")
+
+        res = self.client.patch(f"{self.url}{bid}/", {"name": "Budynek A"}, format="json")
+        self.assertEqual(res.data["name"], "Budynek A")
+        listing = self.client.get(self.url).data[0]
+        self.assertEqual([f["title"] for f in listing["floors"]], ["Parter", "Piętro 1"])
+        self.assertNotIn("physical", listing["floors"][0])
+
+    def test_floor_scale_and_image_replacement(self):
+        building = Building.objects.create(project_id=self.project, name="A")
+        base = f"{self.url}{building.pk}/floors/"
+        fid = self.client.post(base, {"title": "Parter", "image": png_upload()}, format="multipart").data["floor_id"]
+        url = f"{base}{fid}/"
+
+        res = self.client.patch(url, {"scale": {"points": [[0, 0], [30, 40]], "distance_m": 10}}, format="json")
+        self.assertEqual(res.data["scale"]["px_per_m"], 5.0)
+        res = self.client.patch(url, {"scale": {"points": [[0, 0], [0, 0]], "distance_m": 10}}, format="json")
+        self.assertEqual(res.status_code, 400)
+        res = self.client.patch(url, {"title": "Parter A", "level": -1}, format="json")
+        self.assertEqual((res.data["title"], res.data["level"], res.data["scale"]["px_per_m"]), ("Parter A", -1, 5.0))
+
+        old_name = FloorPlans.objects.get(pk=fid).image.name
+        res = self.client.patch(url, {"image": png_upload(100, 50)}, format="multipart")
+        self.assertEqual((res.data["image_width"], res.data["scale"]), (100, None))
+        storage = FloorPlans.objects.get(pk=fid).image.storage
+        self.assertFalse(storage.exists(old_name))
+
+    def test_viewer_cannot_edit(self):
+        building = Building.objects.create(project_id=self.project, name="A")
+        ProjectShare.objects.create(project=self.project, user=self.other, shared_by=self.user, role="viewer")
+        self.login_as(self.other)
+        self.assertEqual(len(self.client.get(self.url).data), 1)
+        res = self.client.patch(f"{self.url}{building.pk}/", {"name": "X"}, format="json")
+        self.assertEqual(res.status_code, 403)
+
+
 class PhysicalDiagramTests(AuthenticatedTestCase):
-    def test_get_includes_floor_and_put_computes_cable_length(self):
-        project = self.make_project()
-        building = Building.objects.create(project_id=project, name="A")
-        floor = FloorPlans.objects.create(building=building, title="Parter", image="UserPlans/plan.png")
-        url = f"/api/projects/{project.pk}/floors/{floor.pk}/physical/"
+    def setUp(self):
+        super().setUp()
+        self.project = self.make_project()
+        building = Building.objects.create(project_id=self.project, name="A")
+        self.floor = FloorPlans.objects.create(building=building, title="Parter", image="UserPlans/brak.png")
+        self.url = f"/api/projects/{self.project.pk}/floors/{self.floor.pk}/physical/"
 
-        res = self.client.get(url)
-        self.assertEqual(res.data["floor"]["title"], "Parter")
-        self.assertEqual(res.data["edges"], [])
+    def test_rest_roundtrip_uses_live_versions(self):
+        self.assertEqual(self.client.get(self.url).data, {})
+        data = {"version": 2, "items": [{"id": "r1", "kind": "rack", "x": 10, "y": 20}], "routes": [], "cables": []}
+        self.assertEqual(self.client.put(self.url, data, format="json").data, data)
+        self.assertEqual(self.client.get(self.url).data, data)
+        module = f"physical:{self.floor.pk}"
+        self.assertEqual(Projects.objects.get(pk=self.project.pk).live_versions, {module: 1})
+        self.assertEqual(self.client.put(self.url, [], format="json").data["code"], "invalid_format")
 
-        data = {
-            "sockets": [{"id": 1, "x": 0, "y": 0}],
-            "racks": [{"id": 2, "x": 30, "y": 40}],
-            "edges": [{"from": 1, "fromType": "socket", "to": 2, "toType": "rack"}],
-            "scale": {"isCalibrated": True, "ratio": 10},
-        }
-        res = self.client.put(url, data, format="json")
-        self.assertEqual(res.data["edges"][0]["length_m"], 5.0)
+    def test_live_ops_on_floor_document(self):
+        module = f"physical:{self.floor.pk}"
+        ops = [{"op": "set", "path": ["items"], "value": [{"id": "o1", "kind": "outlet", "x": 1, "y": 2}]}]
+        self.assertEqual(apply_module_ops(self.project.pk, module, ops, self.user), 1)
+        self.assertEqual(FloorPlans.objects.get(pk=self.floor.pk).physical["items"][0]["id"], "o1")
+
+        other_floor = FloorPlans.objects.create(
+            building=Building.objects.create(project_id=self.make_project(user=self.other), name="B"),
+            title="Obce", image="UserPlans/x.png")
+        for bad in (f"physical:{other_floor.pk}", "physical:abc", "walls:1"):
+            with self.subTest(module=bad), self.assertRaises(LiveError):
+                apply_module_ops(self.project.pk, bad, ops, self.user)
+
+    def test_viewer_cannot_write(self):
+        ProjectShare.objects.create(project=self.project, user=self.other, shared_by=self.user, role="viewer")
+        self.login_as(self.other)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.assertEqual(self.client.put(self.url, {"items": []}, format="json").status_code, 403)
+        with self.assertRaises(LiveError):
+            apply_module_ops(self.project.pk, f"physical:{self.floor.pk}", [], self.other)
 
 
 class FriendTests(AuthenticatedTestCase):

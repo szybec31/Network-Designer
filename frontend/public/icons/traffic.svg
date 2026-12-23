@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Szacowanie ruchu: strzałki pobierania i wysyłania nad wykresem -->
+  <rect x="6" y="44" width="8" height="14" rx="2" fill="#818cf8"/>
+  <rect x="18" y="36" width="8" height="22" rx="2" fill="#818cf8"/>
+  <rect x="30" y="40" width="8" height="18" rx="2" fill="#fbbf24"/>
+  <rect x="42" y="28" width="8" height="30" rx="2" fill="#22d3ee"/>
+  <rect x="54" y="34" width="6" height="24" rx="2" fill="#22d3ee"/>
+  <path d="M18 6v20M10 18l8 8 8-8" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M44 24V4M36 12l8-8 8 8" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

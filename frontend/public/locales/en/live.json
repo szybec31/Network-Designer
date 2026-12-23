@@ -15,7 +15,6 @@
   "note_read_only": "You have read-only access – you see others' changes live.",
   "last_change": "Last change:",
   "no_rows": "No rows.",
-  "physical_reloaded": "{{user}} saved changes on this floor – the current version was loaded.",
   "leave_project": "Leave project",
   "leave_confirm": "Leave the project “{{title}}”? You will lose access to it.",
   "owner_is": "Owner: {{owner}}",
@@ -33,5 +32,8 @@
   "module_share": "Team members",
   "module_ai": "AI assistant",
   "module_info": "Guide",
-  "module_modification": "Title and description"
+  "module_modification": "Title and description",
+  "module_workgroups": "Workgroups",
+  "module_mind_map": "Mind map",
+  "module_traffic": "Traffic estimation"
 }

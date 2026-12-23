@@ -14,5 +14,5 @@
   "noModels": "No devices available to load",
   "unknownDevice": "Unknown device",
   "info_p1": "Here you can create a cost estimate for your project.",
-  "info_p2": "Add items, specify quantities and prices to calculate the total cost."
+  "info_p2": "Add items with quantities, prices and currencies. The sum is converted to the summary currency using NBP rates or rates entered manually."
 }

@@ -23,11 +23,26 @@ const REST_SAVE_MS = 600;
 // moduł -> [adres REST względem /api/projects/:id/, wartość domyślna]
 const MODULES = {
   cost: ["cost-estimate", () => []],
+  workgroups: ["workgroups", () => []],
   vlan: ["vlans", () => []],
   ipv4: ["ipv4", () => []],
   devices: ["devices", () => []],
   topology: ["topology", () => ({})],
+  currency: ["currency", () => ({})],
+  mindmap: ["mindmap", () => ({})],
+  traffic: ["traffic", () => ({})],
 };
+
+// dokumenty pięter: "physical:<floor_id>" -> /api/projects/:id/floors/<floor_id>/physical/
+const FLOOR_MODULES = { physical: ["physical", () => ({})] };
+
+/** Adres REST i wartość domyślna dokumentu albo null dla nieznanego modułu. */
+export function moduleSpec(module) {
+  if (MODULES[module]) return MODULES[module];
+  const [kind, floorId] = String(module).split(":");
+  const spec = FLOOR_MODULES[kind];
+  return spec && /^\d+$/.test(floorId ?? "") ? [`floors/${floorId}/${spec[0]}`, spec[1]] : null;
+}
 
 const pathKey = (path) => JSON.stringify(path);
 
@@ -38,11 +53,12 @@ const related = (a, b) => {
 
 export class LiveDocument {
   constructor(projectId, module) {
-    if (!MODULES[module]) throw new Error(`Nieznany moduł: ${module}`);
+    const spec = moduleSpec(module);
+    if (!spec) throw new Error(`Nieznany moduł: ${module}`);
     this.projectId = projectId;
     this.module = module;
-    this.url = `/api/projects/${projectId}/${MODULES[module][0]}/`;
-    this.confirmed = MODULES[module][1]();
+    this.url = `/api/projects/${projectId}/${spec[0]}/`;
+    this.confirmed = spec[1]();
     this.view = this.confirmed;
     this.version = -1;
     this.loaded = false; // dane wczytane (z serwera WS albo REST)

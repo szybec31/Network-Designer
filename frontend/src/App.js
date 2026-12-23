@@ -9,10 +9,13 @@ import NewProject from "./components/New_project/New_project";
 import ProjectMenu from "./components/ProjectMenu/ProjectMenu";
 import CostTable from "./components/Cost/Cost";
 import VLAN from "./components/VLAN/VLAN";
+import Workgroups from "./components/Workgroups/Workgroups";
 import Addressing from "./components/IPv4/IPv4";
 import Mod from "./components/Modification/Mod";
 import Diagram from "./components/Diagram/Diagram";
 import DeviceModels from "./components/Device_Models/Device";
+import MindMap from "./components/MindMap/MindMap";
+import Traffic from "./components/Traffic/Traffic";
 import Security from "./components/Security/Security";
 import Ai from "./components/AI/Ai";
 import Info from "./components/Info/Info";
@@ -48,6 +51,9 @@ function App() {
           <Route path="/project/:id" element={<ProjectLiveProvider />}>
             <Route index element={<ProjectMenu />} />
             <Route path="cost" element={<CostTable />} />
+            <Route path="mind-map" element={<MindMap />} />
+            <Route path="workgroups" element={<Workgroups />} />
+            <Route path="traffic" element={<Traffic />} />
             <Route path="vlan" element={<VLAN />} />
             <Route path="ipv4-addressing" element={<Addressing />} />
             <Route path="logical-diagram" element={<Diagram />} />

@@ -878,3 +878,9 @@ input[type="number"] {
   color: var(--accent-contrast);
   background: linear-gradient(135deg, var(--accent), var(--secondary));
 }
+
+.badge.danger {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.32);
+}
