@@ -1,17 +1,71 @@
 /* Modele urządzeń */
 
-.devices-container {
-  display: flex;
+/* karty jedna pod drugą, strona wyśrodkowana */
+.main-content.devices-page {
   flex-direction: column;
-  gap: 24px;
-  width: 100%;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  max-width: 1480px;
 }
 
-/* ---------- Formularz w modalu ---------- */
-.device-form {
+.devices-page .card-header {
+  align-items: flex-start;
+}
+
+.devices-page .card-header p {
+  margin: 6px 0 0;
+  max-width: 680px;
+}
+
+.stat-tile.warn .stat-value {
+  color: var(--warning);
+}
+
+/* ---------- Formularz modelu ---------- */
+.model-modal {
+  width: min(780px, 100%);
+}
+
+.model-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.form-grid.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.price-input {
+  display: flex;
+  gap: 8px;
+}
+
+.price-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.param-group {
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.param-group legend {
+  padding: 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.poe-check {
+  align-self: end;
+  min-height: 40px;
 }
 
 .spec-input-group {
@@ -24,21 +78,98 @@
   min-width: 0;
 }
 
-.specs-list .section-label {
-  margin-bottom: 8px;
+.spec-chips.removable {
+  margin-top: 10px;
 }
 
-/* ---------- Karty modeli ---------- */
+.spec-chips .chip-remove {
+  min-height: 0;
+  margin-left: 6px;
+  padding: 0;
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  background: none;
+  border: none;
+}
+
+.spec-chips .chip-remove:hover {
+  color: var(--danger);
+}
+
+/* ---------- Wspólne ---------- */
+.spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spec-chips li {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.spec-chips li.param {
+  color: var(--accent);
+  background: rgba(34, 211, 238, 0.08);
+  border-color: rgba(34, 211, 238, 0.25);
+}
+
+.type-icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.type-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
+}
+
+.type-icon.small {
+  width: 28px;
+  height: 28px;
+}
+
+/* ---------- Katalog modeli ---------- */
+.model-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.model-filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.model-filters select {
+  width: auto;
+  min-width: 200px;
+}
+
 .models-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
 }
 
 .model-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding: 18px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -50,58 +181,222 @@
   border-color: var(--border-strong);
 }
 
+.model-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.model-title {
+  min-width: 0;
+}
+
+.model-type {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
 .model-card h3 {
-  margin: 0;
+  margin: 2px 0 0;
+  font-size: 1.05rem;
   overflow-wrap: anywhere;
 }
 
+.model-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.model-price {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.model-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .shop-link {
-  align-self: flex-start;
   font-size: 0.88rem;
   font-weight: 600;
 }
 
-.model-specs {
-  flex: 1;
+.devices-page .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
 }
 
-.model-specs .section-label {
-  margin-bottom: 8px;
+/* ---------- Szablony ---------- */
+.templates-modal {
+  width: min(720px, 100%);
 }
 
-.spec-chips {
+.device-template .template-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+
+.device-template .template-params {
+  font-size: 0.8rem;
+  font-weight: 450;
+  color: var(--text-faint);
+}
+
+/* ---------- Przypisanie ---------- */
+.bulk-assign {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.spec-chips li {
-  padding: 3px 10px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  background: var(--surface-3);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
 }
 
-.delete-model-btn {
-  align-self: flex-end;
+.bulk-label {
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
-/* ---------- Przypisanie modeli do urządzeń ---------- */
+.bulk-assign select {
+  width: auto;
+  min-width: 200px;
+}
+
 .assignment-table th:first-child {
   width: 80px;
 }
 
-.assignment-table th:nth-child(2) {
-  width: 30%;
+.assign-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.assign-cell select {
+  min-width: 220px;
+}
+
+.assignment-table tr.unassigned td:nth-child(2) {
+  color: var(--warning);
 }
 
 .device-thumb {
   width: 44px;
   height: 44px;
   border-radius: 10px;
+}
+
+/* ---------- Zestawienie i analiza ---------- */
+.devices-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.bom-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bom-table tr.idle td {
+  color: var(--text-faint);
+}
+
+.bom-table .strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bom-table tfoot td {
+  font-weight: 650;
+  white-space: nowrap;
+  border-top: 1px solid var(--border-strong);
+}
+
+.spare-input {
+  width: 72px;
+  text-align: right;
+}
+
+.findings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.finding-icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  border-radius: 50%;
+}
+
+.finding.error { border-left-color: var(--danger); }
+.finding.error .finding-icon { color: var(--danger); background: rgba(248, 113, 113, 0.14); }
+.finding.warning { border-left-color: var(--warning); }
+.finding.warning .finding-icon { color: var(--warning); background: rgba(251, 191, 36, 0.14); }
+.finding.ok { border-left-color: var(--success); }
+.finding.ok .finding-icon { color: var(--success); background: rgba(52, 211, 153, 0.14); }
+.finding.info { border-left-color: var(--accent); }
+.finding.info .finding-icon { color: var(--accent); background: rgba(34, 211, 238, 0.12); }
+
+@media (max-width: 1100px) {
+  .devices-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .form-grid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .model-filters {
+    flex-direction: column;
+  }
 }

@@ -15,7 +15,6 @@
   "note_read_only": "Masz dostęp tylko do odczytu – widzisz zmiany innych na żywo.",
   "last_change": "Ostatnia zmiana:",
   "no_rows": "Brak wierszy.",
-  "physical_reloaded": "{{user}} zapisał(a) zmiany na tym piętrze – wczytano aktualną wersję.",
   "leave_project": "Opuść projekt",
   "leave_confirm": "Opuścić projekt „{{title}}”? Stracisz do niego dostęp.",
   "owner_is": "Właściciel: {{owner}}",
@@ -33,5 +32,8 @@
   "module_share": "Członkowie zespołu",
   "module_ai": "Asystent AI",
   "module_info": "Przewodnik",
-  "module_modification": "Tytuł i opis"
+  "module_modification": "Tytuł i opis",
+  "module_workgroups": "Grupy robocze",
+  "module_mind_map": "Mapa myśli",
+  "module_traffic": "Szacowanie ruchu"
 }

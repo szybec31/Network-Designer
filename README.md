@@ -2,7 +2,7 @@
 
 Aplikacja ma formę webową - back-end został zrealizowany w Django, a front-end w React.
 Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
-[https://network-designer.szybec31.pl/login](https://network-designer.szybec31.pl/login)
+
 ## Podstawowe funkcje aplikacji:
 - Ręczna rejestracja i logowanie użytkownika 
   - Aktywacja konta przez link wysłany w automatycznym e-mailu
@@ -17,16 +17,17 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
 - Tworzenie nowego projektu sieci
 
 ## Funkjonalności do tworzenia projektu sieci:
-- Stworzenie schematu sieci komputerowej
-  - Dodanie urządzenia i przeciąganie go na schemacie
-  - Łączenie urządzeń
-  - Dodanie stref
-  - Dodanie i modyfikacja notatek użytkownika
-  - Zapis schematu i legendy do PNG
-  - Usunięcie pojedynczego elementu diagramu
-  - Wyczyszczenie całego schematu
-  - Zmiana nazwy strefy, urządzenia
-  - Zapis schematu do bazy danych
+- Stworzenie schematu logicznego sieci
+  - Dodawanie urządzeń z palety (kliknięcie lub przeciągnięcie), przyciąganie do siatki
+  - Przesuwanie widoku, powiększanie kółkiem myszy, „Dopasuj” do zawartości
+  - Zaznaczanie wielu elementów (Shift + klik, Shift + przeciągnięcie, Ctrl+A), przesuwanie, powielanie (Ctrl+D) i usuwanie grupy
+  - Cofanie i ponawianie zmian (Ctrl+Z / Ctrl+Y)
+  - Połączenia 8 rodzajów (skrętka, światłowód, VPN, Wi-Fi…) z portami po obu stronach i opisem; kilka połączeń między tymi samymi urządzeniami
+  - Strefy rysowane myszą, ze zmianą rozmiaru i koloru; notatki z wyborem koloru i rozmiaru tekstu
+  - Panel właściwości: nazwa, VLAN (z modułu VLAN), adres IP z podpowiedzią wolnego adresu w podsieci (z modułu IPv4), model z katalogu urządzeń, opis
+  - Kontrola schematu: urządzenia bez połączeń, powtórzone nazwy i adresy IP, adresy spoza podsieci VLAN-u, nieznane VLAN-y, Wi-Fi bez punktu dostępowego
+  - Eksport do PNG z legendą użytych rodzajów połączeń
+  - Zapis automatyczny i edycja na żywo z innymi członkami projektu
 - Stworzenie VLANów
   - W formie tabeli (id VLAN, nazwa WorkGroup, ilość hostów)
   - Zapis do bazy danych
@@ -45,14 +46,20 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
 - Bezpieczeństwo
   - Odczyt informacji na temat typowych zagrożeń w sieciach
 - Modele rzeczywistych urządzeń
-  - Dodanie rzeczywistych modeli urządzeń sieciowych
-  - Przypisanie modeli do danych urządzeń na schemacie
+  - Katalog modeli z parametrami: typ, producent, cena, porty i ich prędkości, PoE, Wi-Fi, wysokość w szafie, pobór mocy
+  - Edycja, duplikowanie, wyszukiwanie i filtrowanie modeli; ogólne szablony na start
+  - Przypisanie modeli do urządzeń na schemacie (pojedynczo i zbiorczo dla danego typu)
+  - Zestawienie sprzętu: sztuki ze schematu i zapas, wartość, przeniesienie do kosztorysu
+  - Analiza: porty a połączenia, uplinki światłowodowe, budżet PoE, porty dostępowe i Wi-Fi wobec grup roboczych, miejsce w szafie i pobór mocy
 - Kosztorys
   - W formie tabeli (nazwa, ilość, cena)
   - Automatyczne wyliczanie ceny i sumy całego kosztorysu
   - Zapis kosztorysu do CSV
-  - Pobranie nazw rzeczywistych modeli do kosztorysu
+  - Pobranie rzeczywistych modeli do kosztorysu (nazwa, cena, waluta)
   - Zapis do bazy danych
+- Waluty w kosztorysie i modelach urządzeń
+  - Cena w PLN, EUR albo USD; suma przeliczana na wybraną walutę podsumowania
+  - Średnie kursy NBP pobierane przez backend (z pamięcią podręczną na godzinę) albo wpisane ręcznie
 - Modyfikacja tytułu i opisu projektu
 - Usunięcie projektu
 
@@ -64,17 +71,40 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
   - Usuwanie znajomych
 - Wyświetlanie listy znajomych
   - Bieżące wyświetlanie statusu znajomego (Online/Offline)
+- Mapa myśli (etap zbierania informacji)
+  - Edytor na żywo: gałęzie, węzły podrzędne, przeciąganie, zwijanie, przybliżanie, automatyczne układanie
+  - Rodzaje węzłów: pomysł, pytanie do klienta, wymaganie, ryzyko; notatki; lista otwartych pytań
+  - Szablon wywiadu z klientem, eksport do PNG, tworzenie grup roboczych z gałęzi
+- Grupy robocze (etap zbierania informacji)
+  - Tabela grup: liczba użytkowników, szacowana liczba hostów, zasoby, dostęp, poufność danych, priorytet ruchu
+  - Szablony typowych działów, ostrzeżenia o problemach, pytania pomocnicze
+  - Przeniesienie grup do modułu VLAN i eksport do CSV
+- Szacowanie ruchu sieciowego (etap zbierania informacji)
+  - Ruch grup roboczych do i z Internetu, do i z serwerowni oraz w sieci lokalnej, liczony z liczby aktywnych użytkowników i zasobów
+  - Edytowalne profile zasobów (kierunek, kb/s pobierania i wysyłania na użytkownika lub urządzenie), jednoczesność ogólna i dla grupy
+  - Zalecane łącze internetowe, łącze serwerowni i uplinki grup z zapasem na rozwój i dopuszczalnym obciążeniem
+  - Udział zasobów w ruchu, ostrzeżenia (np. za duży ruch Wi-Fi na jeden AP) i eksport do CSV
 - Współpraca nad projektem na żywo
   - Udostępnianie projektu znajomym z rolą „Odczyt” albo „Edycja”
   - Członkowie mają dostęp do wszystkich modułów; narzędzia zarządzające projektem
     (asystent AI, tytuł i opis, członkowie, usuwanie) pozostają dla właściciela
-  - Zmiany w kosztorysie, VLAN-ach, adresacji IPv4, modelach urządzeń i schemacie logicznym
+  - Zmiany w kosztorysie, VLAN-ach, adresacji IPv4, modelach urządzeń, schemacie logicznym i okablowaniu pięter
     są widoczne u innych osób od razu (WebSocket), bez przycisku „Zapisz”
   - Widać, kto jest w projekcie i w którym module
-- Dodawanie planów Budynków/Pięter
-  - Tworzenie budynków (podanie nazwy)
-  - Tworzenie pięter w obrębie budynku (dodanie planów)
-  - Usuwanie pięter lub budynków
+- Budynki i plany pięter
+  - Budynki z nazwą i opisem (adres, przeznaczenie), edycja i usuwanie
+  - Piętra z nazwą, kondygnacją (parter, piętro, poziom podziemny) i obrazem planu PNG/JPG; przeciąganie pliku, podmiana planu
+  - Skala planu: dwa punkty na planie i odległość w metrach – aplikacja zna wymiary i powierzchnię pięter
+  - Podgląd planów z przechodzeniem między kondygnacjami i przejściem do torów kablowych
+  - Budynki i piętra jako lokalizacje w grupach roboczych oraz wybór piętra w torach kablowych i planie Wi-Fi
+- Okablowanie strukturalne pięter (tory kablowe)
+  - Na planie piętra: szafy (punkty dystrybucyjne), gniazda abonenckie (1/2/4 porty), punkty dostępowe, kamery, drukarki, telefony i inne urządzenia
+  - Trasy kablowe (koryta, listwy, kanały sufitowe i podłogowe) rysowane punkt po punkcie, z przyciąganiem do innych tras i liniami prostopadłymi (Shift); trasy łączą się w odgałęzieniach i na skrzyżowaniach
+  - Kable prowadzone automatycznie po trasach do najbliższej (albo wybranej) szafy; długość w metrach ze skali piętra z zapasem stałym i procentowym; limit 90 m dla miedzi
+  - Numeracja gniazd według szaf (np. PD1-03/04), zestawienie: metry i szpule kabla, porty i panele krosowe w szafach, długość tras
+  - Kontrola: brak skali, brak szafy, punkty bez kabla, za długie kable, kable poza trasami
+  - Cofanie i ponawianie zmian, eksport planu do PNG i listy kabli do CSV, edycja na żywo z innymi członkami projektu
+  - Rozplanowanie z poprzedniej wersji edytora jest przenoszone automatycznie (dawne połączenia stają się trasami kablowymi)
 
 ## Instalacja i uruchomienie lokalne
 1. Sklonuj repozytorium:
@@ -85,7 +115,7 @@ Gotowa wersja aplikacji jest dostępna publicznie pod linkiem:
 2. Stwórz wirtualne środowisko:
     ```
     python -m venv myenv
-    myenv\Scripts\activate       # Dla systemu operacyjnego Windows
+    myvenv\Scripts\activate       # Dla systemu operacyjnego Windows
     source myenv/bin/activate    # Linux/Mac 
     ```
 3. Zainstaluj serwer bazy danych i klienta MySQL

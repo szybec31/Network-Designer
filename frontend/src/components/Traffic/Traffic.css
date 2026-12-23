@@ -1,0 +1,329 @@
+/* Szacowanie ruchu */
+
+.main-content.traffic-page {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  max-width: 1480px;
+}
+
+/* kolory kierunków ruchu */
+.dest-internet { --dest: #22d3ee; }
+.dest-server { --dest: #818cf8; }
+.dest-lan { --dest: #fbbf24; }
+
+.dest-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dest, var(--text-muted));
+  flex: none;
+}
+
+/* --- Nagłówek i ustawienia --- */
+.traffic-header {
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.traffic-header p {
+  margin: 6px 0 0;
+  max-width: 620px;
+}
+
+.traffic-settings {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.traffic-settings .field.compact {
+  gap: 4px;
+  width: 150px;
+}
+
+.traffic-settings .field.compact > span:first-child {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: help;
+}
+
+.num-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.num-field input {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+}
+
+.num-suffix {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* --- Podsumowanie --- */
+.traffic-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.traffic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--dest);
+  border-radius: var(--radius);
+}
+
+.traffic-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.traffic-card-flows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.traffic-card-flows > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.traffic-card-flows .muted {
+  font-size: 0.78rem;
+}
+
+.flow-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.traffic-card-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.traffic-card-link strong {
+  font-size: 1.05rem;
+  color: var(--dest);
+  white-space: nowrap;
+}
+
+.traffic-formula {
+  margin: 10px 0 18px;
+  font-size: 0.8rem;
+}
+
+/* --- Tabela przepływów --- */
+.traffic-table th.group-head {
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.traffic-table th.group-head .dest-dot {
+  margin-right: 4px;
+}
+
+.traffic-table th.sub-head {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  cursor: help;
+}
+
+.traffic-table th:not(:first-child),
+.traffic-table td:not(:first-child) {
+  border-left: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.traffic-table td.rate {
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.traffic-table td.total {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.traffic-table tfoot td {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.row-meta {
+  margin-top: 2px;
+  font-size: 0.8rem;
+}
+
+.active-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.active-cell .num-field {
+  width: 84px;
+}
+
+.active-cell input,
+.profiles-table input {
+  padding: 5px 8px;
+  font-size: 0.85rem;
+}
+
+.traffic-warnings {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.traffic-warnings li {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: var(--radius);
+}
+
+.traffic-warnings .warn-icon {
+  color: var(--warning);
+}
+
+/* --- Zasoby i profile --- */
+.traffic-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.traffic-columns h3 {
+  margin: 0 0 4px;
+}
+
+.traffic-columns > .card > .muted {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+}
+
+.resource-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resource-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+  font-size: 0.88rem;
+}
+
+.resource-bar-label > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resource-bar-label .muted {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.resource-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resource-bar span {
+  display: block;
+  height: 5px;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--dest);
+}
+
+.resource-bar .bar-up {
+  opacity: 0.45;
+}
+
+.profiles-table td {
+  padding: 6px 10px;
+}
+
+.profiles-table select {
+  padding: 5px 8px;
+  font-size: 0.85rem;
+}
+
+.profiles-table .num-field {
+  width: 84px;
+}
+
+.profiles-table select {
+  min-width: 128px;
+}
+
+.profiles-table tr.customized td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.traffic-hints summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.traffic-hints ol {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1100px) {
+  .traffic-summary,
+  .traffic-columns {
+    grid-template-columns: 1fr;
+  }
+}

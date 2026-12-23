@@ -28,5 +28,7 @@
   "info_lab": "Guide",
   "toggle_step": "Click to mark the module as done",
   "soon": "Soon",
-  "steps_done": "{{done}} of {{total}} modules done"
+  "steps_done": "{{done}} of {{total}} modules done",
+  "workgroups_lab": "Workgroups",
+  "traffic_lab": "Traffic estimation"
 }

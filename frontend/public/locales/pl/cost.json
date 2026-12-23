@@ -14,5 +14,5 @@
   "noModels": "Brak urządzeń do wczytania",
   "unknownDevice": "Nieznane urządzenie",
   "info_p1": "Tutaj możesz stworzyć kosztorys dla swojego projektu.",
-  "info_p2": "Dodaj przedmioty, określ ilości i ceny, aby obliczyć całkowity koszt."
+  "info_p2": "Dodaj przedmioty, określ ilości, ceny i waluty. Suma jest przeliczana na walutę podsumowania według kursów NBP albo wpisanych ręcznie."
 }

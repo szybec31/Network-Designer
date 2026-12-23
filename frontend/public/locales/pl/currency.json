@@ -1,0 +1,13 @@
+{
+  "currency": "Waluta",
+  "display": "Waluta podsumowania",
+  "rate_for": "Kurs {{code}} w złotych",
+  "source_nbp": "Średnie kursy NBP z {{date}}",
+  "source_manual": "Kursy wpisane ręcznie",
+  "source_none": "Brak kursów – pobierz je z NBP albo wpisz ręcznie",
+  "fetch": "Pobierz kursy NBP",
+  "fetching": "Pobieranie…",
+  "rates_fetched": "Pobrano średnie kursy NBP z {{date}}.",
+  "including": "w tym",
+  "missing_rate": "Brak kursu {{codes}} – te kwoty nie są wliczone do sumy."
+}

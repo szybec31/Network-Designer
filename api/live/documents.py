@@ -2,7 +2,8 @@
 Moduły projektu edytowane na żywo.
 
 Każdy moduł to jeden dokument JSON w modelu Projects z własnym numerem wersji
-(Projects.live_versions). Każda zmiana – operacje z WebSocketu albo zapis przez REST –
+(Projects.live_versions). Schemat fizyczny piętra to dokument "physical:<floor_id>" zapisany
+w FloorPlans.physical (wersja również w Projects.live_versions). Każda zmiana – operacje z WebSocketu albo zapis przez REST –
 przechodzi przez apply_module_ops() / replace_module(): w transakcji z blokadą wiersza
 zwiększa wersję, a po zatwierdzeniu transakcji rozsyła zmianę do wszystkich osób w projekcie.
 """
@@ -13,7 +14,7 @@ from django.db import transaction
 from api.exceptions import ApiError
 from api.live import broadcast
 from api.live.ops import OpError, apply_ops
-from api.models import Projects
+from api.models import FloorPlans, Projects
 
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 
@@ -29,10 +30,14 @@ def _dict():
 # moduł -> (pole w Projects, wartość domyślna, wymagany typ dokumentu)
 MODULES = {
     "cost": ("cost_estimate", _list, list),
+    "workgroups": ("workgroups", _list, list),
     "vlan": ("vlan", _list, list),
     "ipv4": ("ipv4", _list, list),
     "devices": ("devices", _list, list),
     "topology": ("topology", _dict, dict),
+    "currency": ("currency", _dict, dict),
+    "mindmap": ("mindmap", _dict, dict),
+    "traffic": ("traffic", _dict, dict),
 }
 
 
@@ -45,16 +50,38 @@ class LiveError(Exception):
         self.code = code
 
 
+# dokumenty pięter: "physical:<floor_id>" -> FloorPlans.physical
+FLOOR_MODULES = {"physical": ("physical", _dict, dict)}
+
+
 def _spec(module):
     try:
         return MODULES[module]
     except KeyError:
-        raise LiveError("Nieznany moduł.", "unknown_module")
+        pass
+    kind, _, floor_id = str(module).partition(":")
+    if kind in FLOOR_MODULES and floor_id.isdigit():
+        return FLOOR_MODULES[kind]
+    raise LiveError("Nieznany moduł.", "unknown_module")
+
+
+def _target(project, module):
+    """Obiekt, w którym zapisany jest dokument: projekt albo piętro tego projektu."""
+    if module in MODULES:
+        return project
+    floor = FloorPlans.objects.filter(pk=int(module.partition(":")[2]), building__project_id=project).first()
+    if floor is None:
+        raise LiveError("Plan piętra nie istnieje.", "floor_not_found")
+    return floor
+
+
+def floor_module(floor_id, kind="physical"):
+    return f"{kind}:{floor_id}"
 
 
 def module_data(project, module):
     field, default, _ = _spec(module)
-    value = getattr(project, field)
+    value = getattr(_target(project, module), field)
     return default() if value is None else value
 
 
@@ -81,9 +108,15 @@ def _save(project, module, data, user, ops, client_id=None, batch=None):
     version = versions.get(module, 0) + 1
     versions[module] = version
 
-    setattr(project, field, data)
-    project.live_versions = versions
-    project.save(update_fields=[field, "live_versions"])
+    target = _target(project, module)
+    setattr(target, field, data)
+    if target is project:
+        project.live_versions = versions
+        project.save(update_fields=[field, "live_versions"])
+    else:
+        target.save(update_fields=[field])
+        project.live_versions = versions
+        project.save(update_fields=["live_versions"])
 
     message = {
         "type": "ops",
@@ -130,5 +163,8 @@ def replace_module(project, module, data, user):
 
     with transaction.atomic():
         locked = Projects.objects.select_for_update().get(pk=project.pk)
-        _save(locked, module, data, user, [{"op": "set", "path": [], "value": data}])
+        try:
+            _save(locked, module, data, user, [{"op": "set", "path": [], "value": data}])
+        except LiveError as e:
+            raise ApiError(e.detail, e.code)
     return data

@@ -10,6 +10,7 @@ const NAMESPACES = [
   "common", "errors", "login", "code", "registration", "dashboard", "profile",
   "new_project", "menu", "info", "security", "diagram", "ai", "vlan", "ipv4",
   "cost", "device", "floorplan", "physicalSelect", "wifiSelect", "live", "share",
+  "workgroups", "currency", "mindmap", "traffic", "physical",
 ];
 
 i18n
@@ -23,6 +24,7 @@ i18n
     debug: false,
     ns: NAMESPACES,
     defaultNS: "common",
+    interpolation: { escapeValue: false }, // React sam zabezpiecza wstawiany tekst
     backend: {
       loadPath: "/locales/{{lng}}/{{ns}}.json",
     },

@@ -1,0 +1,13 @@
+{
+  "currency": "Currency",
+  "display": "Summary currency",
+  "rate_for": "{{code}} rate in PLN",
+  "source_nbp": "NBP average rates of {{date}}",
+  "source_manual": "Rates entered manually",
+  "source_none": "No rates – fetch them from NBP or enter them manually",
+  "fetch": "Fetch NBP rates",
+  "fetching": "Fetching…",
+  "rates_fetched": "NBP average rates of {{date}} fetched.",
+  "including": "including",
+  "missing_rate": "No {{codes}} rate – these amounts are not included in the sum."
+}

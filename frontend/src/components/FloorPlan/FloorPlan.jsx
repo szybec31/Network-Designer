@@ -1,289 +1,315 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import PageLayout from "../Layout/PageLayout";
 import { api, mediaUrl } from "../../api/client";
 import { useApiNotify } from "../../hooks/useApiError";
-import "./Buildings.css";
 import { confirmDelete, notify } from "../../ui/notify";
-import { useLiveEvent, useProjectLive } from "../../live/ProjectLive";
+import { useProjectLive } from "../../live/ProjectLive";
+import FloorForm from "./FloorForm";
+import FloorViewer from "./FloorViewer";
+import useBuildings from "./useBuildings";
+import { floorSize, formatMeters, levelLabel, nextLevel, sortFloors } from "./buildingsModel";
+import "./Buildings.css";
 
-// Budynki projektu i plany ich pięter (obrazy).
-const FloorPlansPage = () => {
+const EMPTY_BUILDING = { name: "", description: "" };
+
+/** Formularz nazwy i opisu budynku (dodawanie i edycja). */
+const BuildingFields = ({ value, onChange, onSubmit, onCancel, submitLabel, autoFocus }) => {
   const { t } = useTranslation();
+  return (
+    <form className="building-form" onSubmit={onSubmit}>
+      <input value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })}
+        placeholder={t("floorplan:buildingPlaceholder")} maxLength={150} autoFocus={autoFocus}
+        aria-label={t("floorplan:building_name")} />
+      <input value={value.description} onChange={(e) => onChange({ ...value, description: e.target.value })}
+        placeholder={t("floorplan:descriptionPlaceholder")} maxLength={300} className="building-description-input"
+        aria-label={t("floorplan:building_description")} />
+      <div className="actions">
+        {onCancel && <button type="button" className="btn-ghost" onClick={onCancel}>{t("common:cancel")}</button>}
+        <button type="submit" className="btn-primary">{submitLabel}</button>
+      </div>
+    </form>
+  );
+};
+
+// Budynki projektu i plany ich pięter. Piętra mają kondygnację i skalę (metry), dzięki czemu
+// inne moduły (tory kablowe, Wi-Fi, grupy robocze) mogą korzystać z planów i wymiarów.
+const FloorPlansPage = () => {
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const notifyError = useApiNotify();
+  const { canEdit } = useProjectLive() ?? {};
+  const { buildings, setBuildings, loaded } = useBuildings(id, { onError: notifyError });
 
-  const [buildings, setBuildings] = useState([]);
-  const [buildingName, setBuildingName] = useState("");
-
-  const [activeBuildingId, setActiveBuildingId] = useState(null);
-  const [floorTitle, setFloorTitle] = useState("");
-  const [floorImage, setFloorImage] = useState(null);
-  const [loading, setLoading] = useState(false);
-
-  // podgląd planu piętra: budynek + indeks piętra
-  const [preview, setPreview] = useState(null);
-  const previewBuilding = preview && buildings.find((b) => b.building_id === preview.buildingId);
-  const previewFloors = previewBuilding?.floors || [];
-  const selectedPlan = preview ? previewFloors[preview.index] : null;
+  const [newBuilding, setNewBuilding] = useState(EMPTY_BUILDING);
+  const [editingBuilding, setEditingBuilding] = useState(null); // { id, name, description }
+  const [floorForm, setFloorForm] = useState(null); // { building, floor | null }
+  const [viewer, setViewer] = useState(null); // { buildingId, floorId }
 
   const buildingsUrl = `/api/projects/${id}/buildings/`;
+  const floorsUrl = (buildingId) => `${buildingsUrl}${buildingId}/floors/`;
 
-  const fetchBuildings = useCallback(() => {
-    api.get(buildingsUrl).then(setBuildings).catch(notifyError);
-  }, [buildingsUrl, notifyError]);
-
-  useEffect(() => {
-    fetchBuildings();
-  }, [fetchBuildings]);
-
-  // budynki i piętra zmienione przez inną osobę w projekcie
-  const { canEdit } = useProjectLive() ?? {};
-  useLiveEvent("buildings.changed", fetchBuildings);
-
-  const updateBuilding = (buildingId, update) =>
+  const replaceBuilding = (buildingId, update) =>
     setBuildings((prev) => prev.map((b) => (b.building_id === buildingId ? update(b) : b)));
+  const replaceFloor = (buildingId, floor) =>
+    replaceBuilding(buildingId, (b) => ({
+      ...b,
+      floors: sortFloors((b.floors ?? []).map((f) => (f.floor_id === floor.floor_id ? floor : f))),
+    }));
 
-  const handleAddBuilding = async (e) => {
+  // --- budynki ---
+  const addBuilding = async (e) => {
     e.preventDefault();
-    if (!buildingName.trim()) {
+    if (!newBuilding.name.trim()) {
       notify.warning(t("floorplan:buildingNameRequired"));
       return;
     }
     try {
-      const building = await api.post(buildingsUrl, { name: buildingName.trim() });
+      const building = await api.post(buildingsUrl, {
+        name: newBuilding.name.trim(),
+        description: newBuilding.description.trim(),
+      });
       setBuildings((prev) => [...prev, { ...building, floors: [] }]);
-      setBuildingName("");
+      setNewBuilding(EMPTY_BUILDING);
     } catch (err) {
       notifyError(err);
     }
   };
 
-  const resetFloorForm = () => {
-    setActiveBuildingId(null);
-    setFloorTitle("");
-    setFloorImage(null);
-  };
-
-  const handleAddFloor = async (e, buildingId) => {
+  const saveBuilding = async (e) => {
     e.preventDefault();
-    if (!floorTitle.trim()) {
-      notify.warning(t("floorplan:floorTitleRequired"));
+    if (!editingBuilding.name.trim()) {
+      notify.warning(t("floorplan:buildingNameRequired"));
       return;
     }
-    if (!floorImage) {
-      notify.warning(t("floorplan:floorImageRequired"));
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("title", floorTitle.trim());
-    formData.append("image", floorImage);
-
-    setLoading(true);
     try {
-      const floor = await api.post(`${buildingsUrl}${buildingId}/floors/`, formData);
-      updateBuilding(buildingId, (b) => ({ ...b, floors: [...(b.floors || []), floor] }));
-      resetFloorForm();
-    } catch (err) {
-      notifyError(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDeleteBuilding = async (buildingId) => {
-    if (!(await confirmDelete(t("floorplan:confirmDeleteBuilding")))) return;
-    try {
-      await api.delete(`${buildingsUrl}${buildingId}/`);
-      setBuildings((prev) => prev.filter((b) => b.building_id !== buildingId));
+      const saved = await api.patch(`${buildingsUrl}${editingBuilding.id}/`, {
+        name: editingBuilding.name.trim(),
+        description: editingBuilding.description.trim(),
+      });
+      replaceBuilding(editingBuilding.id, (b) => ({ ...b, ...saved }));
+      setEditingBuilding(null);
     } catch (err) {
       notifyError(err);
     }
   };
 
-  const handleDeleteFloor = async (floorId, buildingId) => {
-    if (!(await confirmDelete(t("floorplan:confirmDeleteFloor")))) return;
+  const deleteBuilding = async (building) => {
+    const floors = building.floors?.length ?? 0;
+    const message = floors
+      ? t("floorplan:confirmDeleteBuilding", { name: building.name, count: floors })
+      : t("floorplan:confirmDeleteBuildingEmpty", { name: building.name });
+    if (!(await confirmDelete(message))) return;
     try {
-      await api.delete(`${buildingsUrl}${buildingId}/floors/${floorId}/`);
-      updateBuilding(buildingId, (b) => ({ ...b, floors: b.floors.filter((f) => f.floor_id !== floorId) }));
+      await api.delete(`${buildingsUrl}${building.building_id}/`);
+      setBuildings((prev) => prev.filter((b) => b.building_id !== building.building_id));
     } catch (err) {
       notifyError(err);
     }
   };
 
-  const closePreview = () => setPreview(null);
-  const goPrevFloor = () => setPreview((p) => ({ ...p, index: Math.max(0, p.index - 1) }));
-  const goNextFloor = () => setPreview((p) => ({ ...p, index: Math.min(previewFloors.length - 1, p.index + 1) }));
+  // --- piętra ---
+  const saveFloor = async ({ title, level, image }) => {
+    const { building, floor } = floorForm;
+    const form = new FormData();
+    form.append("title", title);
+    form.append("level", String(level));
+    if (image) form.append("image", image);
+    try {
+      if (floor) {
+        const saved = await api.patch(`${floorsUrl(building.building_id)}${floor.floor_id}/`, form);
+        replaceFloor(building.building_id, saved);
+        if (image && floor.scale) notify.info(t("floorplan:scale_reset"));
+      } else {
+        const saved = await api.post(floorsUrl(building.building_id), form);
+        replaceBuilding(building.building_id, (b) => ({ ...b, floors: sortFloors([...(b.floors ?? []), saved]) }));
+        notify.success(t("floorplan:floor_added", { title }));
+      }
+      setFloorForm(null);
+    } catch (err) {
+      notifyError(err);
+    }
+  };
 
-  /* =========================
-     RENDER
-  ========================= */
+  const deleteFloor = async (building, floor) => {
+    if (!(await confirmDelete(t("floorplan:confirmDeleteFloor", { title: floor.title })))) return;
+    try {
+      await api.delete(`${floorsUrl(building.building_id)}${floor.floor_id}/`);
+      replaceBuilding(building.building_id, (b) => ({ ...b, floors: b.floors.filter((f) => f.floor_id !== floor.floor_id) }));
+      setViewer(null);
+    } catch (err) {
+      notifyError(err);
+    }
+  };
+
+  const saveScale = async (building, floor, scale) => {
+    try {
+      const saved = await api.patch(`${floorsUrl(building.building_id)}${floor.floor_id}/`, { scale });
+      // wynik (wymiary w metrach) widać od razu w podglądzie – bez dodatkowego powiadomienia
+      replaceFloor(building.building_id, saved);
+      return true;
+    } catch (err) {
+      notifyError(err);
+      return false;
+    }
+  };
+
+  // --- widok ---
+  const lang = i18n.language;
+  const allFloors = buildings.flatMap((b) => b.floors ?? []);
+  const stats = {
+    buildings: buildings.length,
+    floors: allFloors.length,
+    scaled: allFloors.filter((f) => f.scale).length,
+    area: allFloors.reduce((sum, f) => sum + (floorSize(f)?.area ?? 0), 0),
+  };
+
+  const viewerBuilding = viewer && buildings.find((b) => b.building_id === viewer.buildingId);
+  const viewerFloors = viewerBuilding ? sortFloors(viewerBuilding.floors) : [];
+  const viewerIndex = viewerFloors.findIndex((f) => f.floor_id === viewer?.floorId);
+
   return (
     <PageLayout backTo={`/project/${id}`} info={["floorplan:info_p1", "floorplan:info_p2"]}>
-      <main className="main-content">
+      <main className="main-content buildings-main">
         <div className="buildings-page">
-          <div className="buildings-header">
-            <h1>{t("floorplan:title")}</h1>
-
-            {/* =========================
-                PANEL DODAWANIA BUDYNKU
-            ========================= */}
+          <section className="card buildings-intro">
+            <div className="buildings-intro-text">
+              <h2>{t("floorplan:title")}</h2>
+              <p className="muted">{t("floorplan:subtitle")}</p>
+            </div>
+            <div className="stat-row buildings-stats">
+              <div className="stat-tile">
+                <span className="stat-value">{stats.buildings}</span>
+                <span className="stat-label">{t("floorplan:stat_buildings")}</span>
+              </div>
+              <div className="stat-tile">
+                <span className="stat-value">{stats.floors}</span>
+                <span className="stat-label">{t("floorplan:stat_floors")}</span>
+              </div>
+              <div className="stat-tile">
+                <span className="stat-value">{stats.scaled}/{stats.floors}</span>
+                <span className="stat-label">{t("floorplan:stat_scaled")}</span>
+              </div>
+              <div className="stat-tile">
+                <span className="stat-value">{stats.area ? `${formatMeters(stats.area, lang)} m²` : "—"}</span>
+                <span className="stat-label">{t("floorplan:stat_area")}</span>
+              </div>
+            </div>
             {canEdit && (
-              <div className="add-building-panel">
-                <form className="add-building-form" onSubmit={handleAddBuilding}>
-                  <input
-                    placeholder={t("floorplan:buildingPlaceholder")}
-                    value={buildingName}
-                    onChange={(e) => setBuildingName(e.target.value)}
-                  />
-                  <button type="submit" className="btn-primary">+ {t("floorplan:addBuildingBtn")}</button>
-                </form>
+              <div className="add-building">
+                <span className="section-label">{t("floorplan:addBuildingBtn")}</span>
+                <BuildingFields value={newBuilding} onChange={setNewBuilding} onSubmit={addBuilding}
+                  submitLabel={`+ ${t("floorplan:addBuildingBtn")}`} />
               </div>
             )}
-          </div>
+          </section>
+
+          {loaded && buildings.length === 0 && (
+            <div className="card empty-state">
+              <p>{t(canEdit ? "floorplan:noBuildings" : "floorplan:noBuildings_viewer")}</p>
+            </div>
+          )}
 
           <div className="buildings-list">
-            {buildings.length === 0 && (
-              <p className="empty-state">{t("floorplan:noBuildings")}</p>
-            )}
-
-            {buildings.map((building) => (
-              <section
-                key={building.building_id}
-                className="card building-section"
-              >
-                <div className="building-header">
-                  <h2 className="building-title">{building.name}</h2>
-
-                  {canEdit && (
-                    <button
-                      className="btn-danger btn-sm"
-                      onClick={() => handleDeleteBuilding(building.building_id)}
-                    >
-                      {t("floorplan:deleteBuildingBtn")}
-                    </button>
-                  )}
-                </div>
-
-                <div className="floor-grid">
-                  {(building.floors || []).map((plan, index) => (
-                    <div
-                      key={plan.floor_id}
-                      className="floor-tile selectable"
-                      onClick={() => setPreview({ buildingId: building.building_id, index })}
-                    >
-                      {canEdit && (
-                        <button
-                          className="btn-danger btn-icon floor-delete"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteFloor(plan.floor_id, building.building_id);
-                          }}
-                        >
-                          ✕
-                        </button>
-                      )}
-                      <img
-                        src={mediaUrl(plan.image)}
-                        alt={plan.title}
-                      />
-                      <div className="floor-title">{plan.title}</div>
-                    </div>
-                  ))}
-
-                  {canEdit && (
-                    <div className="floor-tile add-floor-tile">
-                      {activeBuildingId === building.building_id ? (
-                        <form
-                          className="inline-floor-form"
-                          onSubmit={(e) => handleAddFloor(e, building.building_id)}
-                        >
-                          <input
-                            placeholder={t("floorplan:floorPlaceholder")}
-                            value={floorTitle}
-                            onChange={(e) => setFloorTitle(e.target.value)}
-                          />
-
-                          <input
-                            type="file"
-                            accept="image/png,image/jpeg"
-                            onChange={(e) => setFloorImage(e.target.files[0])}
-                          />
-
-                          <div className="form-actions">
-                            <button type="button" className="btn-ghost" onClick={resetFloorForm}>
-                              ✕
+            {buildings.map((building) => {
+              const floors = sortFloors(building.floors);
+              const isEditing = editingBuilding?.id === building.building_id;
+              return (
+                <section key={building.building_id} className="card building-section">
+                  <div className="building-header">
+                    {isEditing ? (
+                      <BuildingFields value={editingBuilding} autoFocus
+                        onChange={(value) => setEditingBuilding({ ...editingBuilding, ...value })}
+                        onSubmit={saveBuilding} onCancel={() => setEditingBuilding(null)} submitLabel={t("common:save")} />
+                    ) : (
+                      <>
+                        <div className="building-heading">
+                          <span className="building-icon" aria-hidden="true">🏢</span>
+                          <div>
+                            <h2 className="building-title">{building.name}</h2>
+                            <span className="muted building-meta">
+                              {building.description ? `${building.description} · ` : ""}
+                              {t("floorplan:floor_count", { count: floors.length })}
+                            </span>
+                          </div>
+                        </div>
+                        {canEdit && (
+                          <div className="actions">
+                            <button className="btn-sm btn-ghost"
+                              onClick={() => setEditingBuilding({ id: building.building_id, name: building.name, description: building.description ?? "" })}>
+                              {t("floorplan:edit")}
                             </button>
-                            <button type="submit" className="btn-primary" disabled={loading}>
-                              ✓
+                            <button className="btn-sm btn-danger" onClick={() => deleteBuilding(building)}>
+                              {t("floorplan:deleteBuildingBtn")}
                             </button>
                           </div>
-                        </form>
-                      ) : (
-                        <div
-                          className="add-floor-trigger"
-                          onClick={() =>
-                            setActiveBuildingId(building.building_id)
-                          }
-                        >
-                          <span>+</span>
-                          <p>{t("floorplan:addFloorBtn")}</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </section>
-            ))}
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <div className="floor-grid">
+                    {floors.map((floor) => {
+                      const size = floorSize(floor);
+                      return (
+                        <button key={floor.floor_id} type="button" className="floor-tile selectable"
+                          onClick={() => setViewer({ buildingId: building.building_id, floorId: floor.floor_id })}>
+                          <span className="floor-thumb">
+                            <img src={mediaUrl(floor.image)} alt="" loading="lazy" />
+                            <span className="badge accent floor-level">{levelLabel(floor.level, t)}</span>
+                          </span>
+                          <span className="floor-title">{floor.title}</span>
+                          <span className="floor-meta">
+                            {size ? (
+                              <>📏 {formatMeters(size.width, lang)} × {formatMeters(size.height, lang)} m</>
+                            ) : (
+                              <span className="muted">{t("floorplan:no_scale")}</span>
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    {canEdit && (
+                      <button type="button" className="floor-tile add-floor-tile"
+                        onClick={() => setFloorForm({ building, floor: null })}>
+                        <span className="add-floor-plus">+</span>
+                        <span>{t("floorplan:addFloorBtn")}</span>
+                        <span className="muted">{levelLabel(nextLevel(floors), t)}</span>
+                      </button>
+                    )}
+                    {!canEdit && floors.length === 0 && <p className="muted">{t("floorplan:noFloors")}</p>}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </div>
 
-        {/* =========================
-            MODAL PODGLĄDU
-        ========================= */}
-        {selectedPlan && (
-          <div
-            className="modal-backdrop"
-            onClick={closePreview}
-          >
-            <div
-              className="modal preview-modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <img
-                src={mediaUrl(selectedPlan.image)}
-                alt={selectedPlan.title}
-                className="modal-image"
-              />
-              <div className="modal-title">
-                {selectedPlan.title}
-              </div>
-              <button
-                className="btn-ghost btn-icon modal-close"
-                onClick={closePreview}
-              >
-                ✕
-              </button>
+        {floorForm && (
+          <FloorForm
+            isNew={!floorForm.floor}
+            buildingName={floorForm.building.name}
+            initial={floorForm.floor ?? { title: "", level: nextLevel(floorForm.building.floors) }}
+            onSave={saveFloor}
+            onClose={() => setFloorForm(null)}
+          />
+        )}
 
-              <div className="modal-nav">
-                <button
-                  onClick={goPrevFloor}
-                  disabled={preview.index === 0}
-                >
-                  ← {t("floorplan:prevFloor")}
-                </button>
-
-                <button
-                  onClick={goNextFloor}
-                  disabled={preview.index === previewFloors.length - 1}
-                >
-                  {t("floorplan:nextFloor")} →
-                </button>
-              </div>
-            </div>
-          </div>
+        {viewerBuilding && viewerIndex >= 0 && !floorForm && (
+          <FloorViewer
+            projectId={id}
+            building={viewerBuilding}
+            floors={viewerFloors}
+            index={viewerIndex}
+            canEdit={canEdit}
+            onIndex={(index) => setViewer({ buildingId: viewerBuilding.building_id, floorId: viewerFloors[index].floor_id })}
+            onClose={() => setViewer(null)}
+            onEdit={(floor) => setFloorForm({ building: viewerBuilding, floor })}
+            onDelete={(floor) => deleteFloor(viewerBuilding, floor)}
+            onSaveScale={(floor, scale) => saveScale(viewerBuilding, floor, scale)}
+          />
         )}
       </main>
     </PageLayout>

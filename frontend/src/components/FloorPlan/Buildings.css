@@ -1,5 +1,13 @@
 /* Budynki i piętra: zarządzanie planami (FloorPlan) oraz wybór piętra (FloorSelect) */
 
+.main-content.buildings-main {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  max-width: 1480px;
+}
+
 .buildings-page {
   display: flex;
   flex-direction: column;
@@ -19,15 +27,53 @@
   margin: 0;
 }
 
-.add-building-form {
+/* ---------- Nagłówek modułu ---------- */
+.buildings-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.buildings-intro h2 {
+  margin: 0;
+}
+
+.buildings-intro-text p {
+  margin: 6px 0 0;
+  max-width: 760px;
+}
+
+.buildings-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.add-building {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.building-form {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
-.add-building-form input {
-  width: 260px;
+.building-form input {
+  flex: 1 1 220px;
 }
 
+.building-form .building-description-input {
+  flex: 2 1 320px;
+}
+
+/* ---------- Budynek ---------- */
 .buildings-list {
   display: flex;
   flex-direction: column;
@@ -40,11 +86,34 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.building-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.building-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  flex: none;
 }
 
 .building-title {
   margin: 0;
   font-size: 1.2rem;
+}
+
+.building-meta {
+  font-size: 0.86rem;
 }
 
 /* ---------- Kafle pięter ---------- */
@@ -58,8 +127,14 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
   min-height: 250px;
   padding: 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -70,68 +145,72 @@
   cursor: pointer;
 }
 
-.floor-tile.selectable:hover {
+.floor-tile.selectable:hover,
+.floor-tile.selectable:focus-visible {
   border-color: var(--accent);
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }
 
+.floor-thumb {
+  position: relative;
+  display: block;
+}
+
 .floor-tile img {
+  display: block;
   width: 100%;
-  height: 190px;
-  object-fit: cover;
+  height: 180px;
+  object-fit: contain;
   background: #fff;
   border-radius: var(--radius-sm);
 }
 
-.floor-title {
-  margin-top: 10px;
-  padding: 0 4px;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.floor-delete {
+.floor-thumb .badge.floor-level {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  min-width: 30px;
-  min-height: 30px;
-  font-size: 0.8rem;
-  opacity: 0;
-  backdrop-filter: blur(4px);
+  top: 8px;
+  left: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  background: rgba(3, 20, 25, 0.85);
 }
 
-.floor-tile:hover .floor-delete,
-.floor-delete:focus-visible {
-  opacity: 1;
+.floor-title {
+  margin-top: 4px;
+  padding: 0 4px;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.floor-meta {
+  padding: 0 4px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 /* ---------- Kafel „dodaj piętro” ---------- */
 .floor-tile.add-floor-tile {
+  align-items: center;
   justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--text-muted);
   background: transparent;
   border: 1px dashed var(--border-strong);
+  cursor: pointer;
 }
 
 .floor-tile.add-floor-tile:hover {
+  color: var(--text);
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 
-.add-floor-trigger {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 100%;
-  min-height: 228px;
-  color: var(--text-muted);
-  cursor: pointer;
+.floor-tile.add-floor-tile .muted {
+  font-weight: 400;
+  font-size: 0.82rem;
 }
 
-.add-floor-trigger span {
+.add-floor-plus {
   display: grid;
   place-items: center;
   width: 48px;
@@ -142,69 +221,237 @@
   border-radius: 50%;
 }
 
-.add-floor-trigger p {
-  margin: 0;
-  font-weight: 600;
-}
-
-.inline-floor-form {
+/* ---------- Formularz piętra ---------- */
+.floor-form {
+  width: min(560px, 94vw);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  height: 100%;
+  gap: 16px;
 }
 
-.inline-floor-form .form-actions {
+.floor-form h3 {
+  margin: 0;
+  padding-right: 40px;
+}
+
+.plan-drop {
   display: flex;
-  gap: 8px;
-  margin-top: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 180px;
+  padding: 16px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
 }
 
-.inline-floor-form .form-actions button {
-  flex: 1;
+.plan-drop:hover,
+.plan-drop.dragging,
+.plan-drop:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
-/* ---------- Podgląd planu ---------- */
-.preview-modal {
-  width: auto;
-  padding-top: 58px;
-  max-width: min(1100px, 94vw);
-}
-
-.modal-image {
-  display: block;
+.plan-drop img {
   max-width: 100%;
-  max-height: 68vh;
-  margin: 0 auto;
+  max-height: 220px;
   background: #fff;
   border-radius: var(--radius-sm);
 }
 
-.modal-title {
-  margin-top: 14px;
-  font-size: 1.05rem;
-  font-weight: 650;
-  text-align: center;
+.plan-drop-icon {
+  font-size: 2rem;
+  color: var(--accent);
 }
 
-.modal-nav {
+.plan-drop-text {
+  font-weight: 600;
+}
+
+.plan-drop-hint {
+  font-size: 0.8rem;
+}
+
+.floor-form-note {
+  margin: -8px 0 0;
+  text-align: left;
+}
+
+.floor-form-fields {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 12px;
+}
+
+.floor-level-field .field-hint {
+  text-align: left;
+  min-height: 1em;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Podgląd planu ---------- */
+.floor-viewer {
+  width: min(1200px, 96vw);
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.viewer-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 44px;
+  flex-wrap: wrap;
+}
+
+.viewer-header h3 {
+  margin: 0;
+}
+
+.viewer-header .muted {
+  font-size: 0.85rem;
+}
+
+.viewer-size {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  text-align: right;
+}
+
+.viewer-size .muted {
+  font-size: 0.8rem;
+}
+
+.viewer-stage {
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.viewer-plan {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.viewer-plan img {
+  display: block;
+  max-width: 100%;
+  max-height: 64vh;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  user-select: none;
+}
+
+.viewer-plan svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.viewer-stage.calibrating svg {
+  cursor: crosshair;
+}
+
+.viewer-stage.calibrating {
+  border-color: var(--accent);
+}
+
+.scale-line {
+  stroke: #ef4444;
+  stroke-width: 3;
+  stroke-dasharray: 8 5;
+}
+
+.scale-point {
+  fill: rgba(239, 68, 68, 0.25);
+  stroke: #ef4444;
+  stroke-width: 2.5;
+}
+
+.scale-label {
+  fill: #b91c1c;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.viewer-actions,
+.calibration-bar {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-@media (max-width: 720px) {
-  .add-building-form,
-  .modal-nav {
-    flex-direction: column;
+.viewer-actions .actions,
+.calibration-bar .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.viewer-counter {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.calibration-bar {
+  padding: 10px 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.calibration-step {
+  font-weight: 600;
+}
+
+.calibration-distance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calibration-distance input {
+  width: 110px;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .buildings-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .add-building-form input {
-    width: 100%;
+  .floor-form-fields {
+    grid-template-columns: 1fr;
   }
 
-  .floor-delete {
-    opacity: 1;
+  .viewer-size {
+    align-items: flex-start;
+    margin-left: 0;
+    text-align: left;
   }
 }

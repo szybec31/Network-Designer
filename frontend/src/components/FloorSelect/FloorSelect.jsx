@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageLayout from "../Layout/PageLayout";
-import { api, mediaUrl } from "../../api/client";
+import { mediaUrl } from "../../api/client";
 import { useApiError } from "../../hooks/useApiError";
+import useBuildings from "../FloorPlan/useBuildings";
+import { floorSize, formatMeters, levelLabel, sortFloors } from "../FloorPlan/buildingsModel";
 import "../FloorPlan/Buildings.css";
-import { useLiveEvent } from "../../live/ProjectLive";
 
 // Wybór piętra przed otwarciem edytora: schematu fizycznego (mode="physical") lub planu WiFi (mode="wifi").
 const MODES = {
@@ -14,57 +15,69 @@ const MODES = {
 };
 
 const FloorSelect = ({ mode }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const handleError = useApiError();
-  const [buildings, setBuildings] = useState([]);
   const [error, setError] = useState(null);
+  const { buildings, loaded } = useBuildings(id, { onError: (err) => setError(handleError(err)) });
   const { ns } = MODES[mode];
-
-  const fetchBuildings = useCallback(() => {
-    api.get(`/api/projects/${id}/buildings/`)
-      .then(setBuildings)
-      .catch((err) => setError(handleError(err)));
-  }, [id, handleError]);
-
-  useEffect(() => {
-    fetchBuildings();
-  }, [fetchBuildings]);
-  useLiveEvent("buildings.changed", fetchBuildings);
 
   return (
     <PageLayout backTo={`/project/${id}`} info={[`${ns}:info_p1`, `${ns}:info_p2`]}>
-      <main className="main-content">
+      <main className="main-content buildings-main">
         <div className="buildings-page">
           <div className="buildings-header">
             <h1>{t(`${ns}:title`)}</h1>
+            <button className="btn-ghost" onClick={() => navigate(`/project/${id}/floor-plan`)}>
+              {t("floorplan:manage_buildings")}
+            </button>
           </div>
 
           {error && <div className="error-text">{error}</div>}
-          {buildings.length === 0 && !error && <p className="empty-state">{t(`${ns}:noBuildings`)}</p>}
+          {loaded && buildings.length === 0 && !error && (
+            <p className="card empty-state">{t(`${ns}:noBuildings`)}</p>
+          )}
 
           <div className="buildings-list">
-            {buildings.map(({ building_id, name, floors = [] }) => (
+            {buildings.map(({ building_id, name, description, floors = [] }) => (
               <section key={building_id} className="card building-section">
                 <div className="building-header">
-                  <h2 className="building-title">{name}</h2>
+                  <div className="building-heading">
+                    <span className="building-icon" aria-hidden="true">🏢</span>
+                    <div>
+                      <h2 className="building-title">{name}</h2>
+                      {description && <span className="muted building-meta">{description}</span>}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="floor-grid">
                   {floors.length === 0 ? (
-                    <p className="empty-state">{t(`${ns}:noFloors`)}</p>
+                    <p className="muted">{t(`${ns}:noFloors`)}</p>
                   ) : (
-                    floors.map((floor) => (
-                      <div
-                        key={floor.floor_id}
-                        className="floor-tile selectable"
-                        onClick={() => navigate(`/project/${id}/building/${building_id}/floor/${floor.floor_id}/${mode}`)}
-                      >
-                        <img src={mediaUrl(floor.image)} alt={floor.title} />
-                        <div className="floor-title">{floor.title}</div>
-                      </div>
-                    ))
+                    sortFloors(floors).map((floor) => {
+                      const size = floorSize(floor);
+                      return (
+                        <button
+                          key={floor.floor_id}
+                          type="button"
+                          className="floor-tile selectable"
+                          onClick={() => navigate(`/project/${id}/building/${building_id}/floor/${floor.floor_id}/${mode}`)}
+                        >
+                          <span className="floor-thumb">
+                            <img src={mediaUrl(floor.image)} alt="" loading="lazy" />
+                            <span className="badge accent floor-level">{levelLabel(floor.level, t)}</span>
+                          </span>
+                          <span className="floor-title">{floor.title}</span>
+                          {size && (
+                            <span className="floor-meta">
+                              📏 {formatMeters(size.width, i18n.language)} × {formatMeters(size.height, i18n.language)} m
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })
                   )}
                 </div>
               </section>
